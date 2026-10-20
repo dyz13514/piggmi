@@ -1,0 +1,6 @@
+<view class="face mood-{{mood || 'empty'}} {{compact ? 'compact' : ''}} {{large ? 'large' : ''}} {{editor ? 'editor-face' : ''}} tone-{{tone}}" role="img" aria-label="{{label}}">
+  <text wx:if="{{emoji}}" class="custom-emoji">{{emoji}}</text>
+  <view wx:elif="{{mood === 'custom'}}" class="drawing"><view wx:for="{{lines}}" wx:key="key" class="drawn-line" style="{{item.style}}" /></view>
+  <view wx:elif="{{mood}}" class="features"><view class="eye eye-left" /><view class="eye eye-right" /><view class="mouth" /><view wx:if="{{mood === 'happy' || mood === 'miss'}}" class="cheek cheek-left" /><view wx:if="{{mood === 'happy' || mood === 'miss'}}" class="cheek cheek-right" /></view>
+  <text wx:else class="empty-mark">·</text>
+</view>

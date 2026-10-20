@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "心愿",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "avatar-entry": "/components/avatar-entry/index",
+    "bottom-sheet": "/components/bottom-sheet/index",
+    "compose-entry": "/components/compose-entry/index"
+  },
+  "enablePullDownRefresh": true
+}

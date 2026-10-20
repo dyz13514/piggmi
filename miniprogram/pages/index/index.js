@@ -1,185 +1,107 @@
-// index.js
+const homeLayout=require('../../services/home-layout.js');
+const {personView}=require('../../services/period-presentation.js');
+const { touch } = require('../../services/feedback.js');
+const { renewMedia } = require('../../services/media-refresh.js');
+const { readingClient, readPages } = require('../../services/read-cache.js');
+const invites = require('../../services/invite-state.js');
+const { loadOverview, refresh, runAction, hide, current, resultData } = require('../../services/page-state.js');
+const { go, select } = require('../../services/navigation.js');
+const { pair, layout } = require('../../services/presentation.js');
+const { timelineRows } = require('../../services/journal-presentation.js');
+const { moods } = require('../../domain/daily.js');
+const { today } = require('../../domain/calendar.js');
+const { festivalOn } = require('../../services/festivals.js');
+const widgets = require('../../services/home-widgets.js');
+const { subscribe } = require('../../services/cloud-interactions.js');
+const { stopInteractionMotion } = require('../../services/interaction-moments.js');
+const { setDockHidden } = require('../../services/dock-visibility.js');
 Page({
-  data: {
-    showTip: false,
-    powerList: [
-      {
-        title: "云托管",
-        tip: "不限语言的全托管容器服务",
-        showItem: false,
-        item: [
-          {
-            type: "cloudbaserun",
-            title: "云托管调用",
-          },
-        ],
-      },
-      {
-        title: "云函数",
-        tip: "安全、免鉴权运行业务代码",
-        showItem: false,
-        item: [
-          {
-            type: "getOpenId",
-            title: "获取OpenId",
-          },
-          {
-            type: "getMiniProgramCode",
-            title: "生成小程序码",
-          },
-        ],
-      },
-      {
-        title: "数据库",
-        tip: "安全稳定的文档型数据库",
-        showItem: false,
-        item: [
-          {
-            type: "createCollection",
-            title: "创建集合",
-          },
-          {
-            type: "selectRecord",
-            title: "增删改查记录",
-          },
-          // {
-          //   title: '聚合操作',
-          //   page: 'sumRecord',
-          // },
-        ],
-      },
-      {
-        title: "云存储",
-        tip: "自带CDN加速文件存储",
-        showItem: false,
-        item: [
-          {
-            type: "uploadFile",
-            title: "上传文件",
-          },
-        ],
-      },
-      {
-        title: "AI 接入能力",
-        tip: "云开发 AI 接入能力",
-        showItem: false,
-        item: [
-          {
-            type: "model-guide",
-            title: "大模型对话指引",
-          },
-        ],
-      },
-      {
-        title: "AI 智能开发小程序",
-        tip: "连接 AI 开发工具与 MCP 开发小程序",
-        type: "ai-assistant",
-        skipEnvCheck: true,
-        showItem: false,
-        item: [],
-      },
-    ],
-    haveCreateCollection: false,
-    title: "",
-    content: "",
+  updateTopics: ['moment','countdown','letter','period'],
+  data: { layoutSheet:false,layoutError:'',moduleOrder:homeLayout.positions(homeLayout.DEFAULT_ORDER),layoutRows:homeLayout.rows(homeLayout.DEFAULT_ORDER),periodCards:[],periodError:'',letterReady:0,...widgets.data, homeSection:'daily', moods, festival: '', weatherSheet: false, moodSheet: false, customMoodOpen:false, myCustomMood:null, partnerCustomMood:null, myMood: '', myMoodLabel: '', partnerMood: '', partnerMoodLabel: '', interactionError: '', loading: false, busy: false, error: '', profile: null, space: null, members: [], featured: null, items: [], nextCursor: null, timelineDate: '', headerUser: null, partner: null, navTop: 48, navHeight: 32 },
+  onPullDownRefresh() { return refresh(this); },
+  getRefreshChildren() {
+    if(!this.selectComponent || !this.data.space)return [];
+    const selectors=['#weather-card',...(this.data.homeSection==='checkins' ? ['#checkin-panel'] : [])];
+    return selectors.map(selector=>this.selectComponent(selector)).filter(Boolean);
   },
-  onClickPowerInfo(e) {
-    const app = getApp();
-    const index = e.currentTarget.dataset.index;
-    const powerList = this.data.powerList;
-    const selectedItem = powerList[index];
-    
-    // 检查是否跳过环境配置检测
-    if (!selectedItem.skipEnvCheck && !app.globalData.env) {
-      wx.showModal({
-        title: "提示",
-        content: "请在 `miniprogram/app.js` 中正确配置 `env` 参数",
-      });
-      return;
+  getApplication() { return getApp(); },
+  getPlatform() { return wx; },
+  ...widgets.methods,
+  onShow() {
+    if(this._interactionStop) this._interactionStop();select(this,0);
+    const date=today(Date.now()), changed=this.data.timelineDate && this.data.timelineDate!==date;
+    this.setData({...layout(wx),interactionError:'',timelineDate:date,festival:festivalOn(date),...(changed ? {items:[],nextCursor:null} : {})});
+    if(typeof setTimeout==='function') {
+      if(this._midnightTimer)clearTimeout(this._midnightTimer);
+      const remaining=86400000-((Date.now()+8*3600000)%86400000);
+      this._midnightTimer=setTimeout(()=>{if(this._visible)return this.onShow();},remaining+50);
+      if(this._midnightTimer && this._midnightTimer.unref)this._midnightTimer.unref();
     }
-    if (selectedItem.link) {
-      wx.navigateTo({
-        url: `../web/index?url=${selectedItem.link}&title=${selectedItem.title}`,
-      });
-    } else if (selectedItem.type) {
-      wx.navigateTo({
-        url: `/pages/example/index?envId=${this.data.selectedEnv?.envId}&type=${selectedItem.type}`,
-      });
-    } else if (selectedItem.page) {
-      wx.navigateTo({
-        url: `/pages/${selectedItem.page}/index`,
-      });
-    } else if (
-      selectedItem.title === "数据库" &&
-      !this.data.haveCreateCollection
-    ) {
-      this.onClickDatabase(powerList, selectedItem);
-    } else {
-      selectedItem.showItem = !selectedItem.showItem;
-      this.setData({
-        powerList,
-      });
-    }
+    this.onWeatherSheet({detail:{open:this.data.weatherSheet}});return loadOverview(this);
   },
-
-  jumpPage(e) {
-    const { type, page } = e.currentTarget.dataset;
-    console.log("jump page", type, page);
-    if (type) {
-      wx.navigateTo({
-        url: `/pages/example/index?envId=${this.data.selectedEnv?.envId}&type=${type}`,
-      });
-    } else {
-      wx.navigateTo({
-        url: `/pages/${page}/index?envId=${this.data.selectedEnv?.envId}`,
-      });
-    }
+  async onOverviewLoaded(profile, space, ticket) {
+    this.loadHomeLayout(profile);
+    this.setData(pair(profile, space ? space.members : []));
+    if (!space) { if (invites.pending(getApp(),wx)) wx.navigateTo({url:'/pages/join/index'}); return; }
+    const [, moments, interactions,letters,periods] = await Promise.all([widgets.loadCountdowns(this, ticket.state.client, ticket), readPages(ticket.state.client,'moment.list',{date:this.data.timelineDate},this.data.items.length), ticket.state.client.call('interaction.list'),ticket.state.client.call('letter.summary',{}).catch(()=>({ok:false})),ticket.state.client.call('period.get',{month:this.data.timelineDate.slice(0,7)}).catch(()=>({ok:false}))]);
+    if (!current(this, ticket)) return;
+    const result = resultData(moments);
+    const checkins = result.items.filter(item => item.checkin);
+    const mine = checkins.find(item => item.ownerId === profile._id), partnerCheckin = checkins.find(item => item.ownerId !== profile._id);
+    this.setData({periodCards:periods && periods.ok ? periods.data.people.filter(p=>p.enabled).map(p=>personView({...p,nickname:(space.members.find(m=>m._id===p.ownerId) || {}).nickname || p.nickname},profile)):this.data.periodCards,periodError:periods && periods.ok ? '':'经期提示暂不可用，点此重试',letterReady:letters && letters.ok ? letters.data.ready || 0 : 0, items: timelineRows(result.items, profile, space.members), nextCursor: result.nextCursor, ...widgets.received(resultData(interactions)),
+      myCustomMood:mine ? mine.customMood || null : null, partnerCustomMood:partnerCheckin ? partnerCheckin.customMood || null : null, myMood: mine ? mine.mood : '', myMoodLabel: mine ? mine.moodLabel : '', partnerMood: partnerCheckin ? partnerCheckin.mood : '', partnerMoodLabel: partnerCheckin ? partnerCheckin.moodLabel : '' });
+    subscribe(this, ticket.state);
   },
-
-  onClickDatabase(powerList, selectedItem) {
-    wx.showLoading({
-      title: "",
-    });
-    wx.cloud
-      .callFunction({
-        name: "quickstartFunctions",
-        data: {
-          type: "createCollection",
-        },
-      })
-      .then((resp) => {
-        if (resp.result.success) {
-          this.setData({
-            haveCreateCollection: true,
-          });
-        }
-        selectedItem.showItem = !selectedItem.showItem;
-        this.setData({
-          powerList,
-        });
-        wx.hideLoading();
-      })
-      .catch((e) => {
-        wx.hideLoading();
-        const { errCode, errMsg } = e;
-        if (errMsg.includes("Environment not found")) {
-          this.setData({
-            showTip: true,
-            title: "云开发环境未找到",
-            content:
-              "如果已经开通云开发，请检查环境ID与 `miniprogram/app.js` 中的 `env` 参数是否一致。",
-          });
-          return;
-        }
-        if (errMsg.includes("FunctionName parameter could not be found")) {
-          this.setData({
-            showTip: true,
-            title: "请上传云函数",
-            content:
-              "在'cloudfunctions/quickstartFunctions'目录右键，选择【上传并部署-云端安装依赖】，等待云函数上传完成后重试。",
-          });
-          return;
-        }
-      });
+  onHide() { if(this._midnightTimer)clearTimeout(this._midnightTimer);stopInteractionMotion(this);hide(this); }, onUnload() { this.onHide(); },
+  onScopeCleared() {this._layoutScope=null;this._homeOrder=null;this._layoutDraft=null;this.setData({layoutSheet:false,layoutError:'',moduleOrder:homeLayout.positions(homeLayout.DEFAULT_ORDER),layoutRows:homeLayout.rows(homeLayout.DEFAULT_ORDER)});this.setData({periodCards:[],periodError:'',letterReady:0});stopInteractionMotion(this);this.setData({interactionPending:null,lastCaughtKind:'',interactionMessage:'',interactionDirection:'outbound',moodSheet:false,customMoodOpen:false,myMood:'',myMoodLabel:'',myCustomMood:null,partnerMood:'',partnerMoodLabel:'',partnerCustomMood:null});this.syncTabBar();},
+  onWeatherSheet(event) { const open=!!(event && event.detail && event.detail.open);if(this.data.weatherSheet!==open)this.setData({weatherSheet:open});this.syncTabBar(); },
+  onMoodSheet(event) { const open=!!(event && event.detail && event.detail.open);if(this.data.moodSheet!==open)this.setData({moodSheet:open});this.syncTabBar(); },
+  syncTabBar() {setDockHidden(this,'home-sheets',!!(this.data.weatherSheet || this.data.countdownSheet || this.data.moodSheet || this.data.layoutSheet));},
+  loadHomeLayout(profile){
+    const state=getApp().globalData,scope=JSON.stringify([profile._id,state.env || state.dataMode]);
+    if(this._layoutScope===scope)return;
+    this._layoutScope=scope;this._homeOrder=homeLayout.load(wx,profile._id,state.env || state.dataMode);this._layoutDraft=null;
+    this.setData({layoutSheet:false,layoutError:'',moduleOrder:homeLayout.positions(this._homeOrder),layoutRows:homeLayout.rows(this._homeOrder)});this.syncTabBar();
   },
+  onLayoutOpen(){if(this.data.busy || this.data.loading || !this.data.profile || !this.data.space)return;this._layoutDraft=(this._homeOrder || homeLayout.DEFAULT_ORDER).slice();this.setData({layoutSheet:true,layoutError:'',layoutRows:homeLayout.rows(this._layoutDraft)});touch(wx);this.syncTabBar();},
+  onLayoutClose(){this._layoutDraft=null;this.setData({layoutSheet:false,layoutError:''});this.syncTabBar();},
+  onLayoutMove(e){if(!this.data.layoutSheet || !this._layoutDraft)return;const {id,step}=e.currentTarget.dataset,next=homeLayout.move(this._layoutDraft,id,Number(step));if(next.join()===this._layoutDraft.join())return;this._layoutDraft=next;this.setData({layoutRows:homeLayout.rows(next),layoutError:''});touch(wx);},
+  onLayoutReset(){if(!this.data.layoutSheet)return;this._layoutDraft=homeLayout.DEFAULT_ORDER.slice();this.setData({layoutRows:homeLayout.rows(this._layoutDraft),layoutError:''});},
+  onLayoutSave(){if(!this.data.layoutSheet || !this._layoutDraft || !this.data.profile)return;const state=getApp().globalData;if(state.session.currentUserId()!==this.data.profile._id){this.onLayoutClose();return;}
+    try{const order=homeLayout.save(wx,this.data.profile._id,state.env || state.dataMode,this._layoutDraft);this._homeOrder=order;this.setData({moduleOrder:homeLayout.positions(order)});this.onLayoutClose();touch(wx);if(wx.showToast)wx.showToast({title:'首页顺序已保存',icon:'success'});}
+    catch(error){this.setData({layoutError:error.message});}
+  },
+  onMoodOpen() { if(this.data.busy || this.data.loading || !this.data.space)return;touch(wx); this.setData({ moodSheet: true }); this.syncTabBar(); },
+  onCustomMoodOpen() { if (!this.data.busy) this.setData({ customMoodOpen:!this.data.customMoodOpen }); },
+  onCustomMoodSave(event) { return this.saveMood(event.detail); },
+  saveMood(value) {
+    return runAction(this, client => client.call('moment.setMood', value), () => { this.setData({ moodSheet:false, customMoodOpen:false }); this.syncTabBar(); touch(wx); return loadOverview(this); });
+  },
+  onMoodPick(event) {
+    const mood = event.currentTarget.dataset.mood;
+    if (!moods.some(item => item.id === mood) || this.data.busy) return;
+    return this.saveMood({ mood });
+  },
+  onPeriod(e){wx.navigateTo({url:'/pages/period/index?owner='+encodeURIComponent(e.currentTarget.dataset.owner || '')});},
+  onPeriodHug(){return this.onInteraction({currentTarget:{dataset:{kind:'hug'}}});},
+  onMeeting(e){wx.navigateTo({url:'/pages/meeting/index?id='+encodeURIComponent(e.currentTarget.dataset.id)});},
+  onLetters(){wx.navigateTo({url:'/pages/letters/index'});},
+  onOpenMe() { wx.navigateTo({ url: '/pages/me/index' }); },
+  onOpenRelationship() { wx.navigateTo({ url: '/pages/relationship/index' }); },
+  onOpenWishes() { go(wx, '/pages/wishes/index'); },
+  onOpenCountdowns() { wx.navigateTo({ url: '/pages/countdowns/index' }); },
+  onOpenMoments() { wx.navigateTo({ url: '/pages/moments/index' }); },
+  onOpenMemories() { go(wx, '/pages/memories/index'); },
+  onHomeSection(event) {const value=event.currentTarget.dataset.section;if(!['daily','checkins'].includes(value) || value===this.data.homeSection)return;this.setData({homeSection:value});touch(wx);},
+  onOpenCalendar() { getApp().globalData.memoryCalendarSection=this.data.homeSection;getApp().globalData.memoryCalendarDate=this.data.timelineDate;go(wx, '/pages/memories/index'); },
+  onCreateMoment() { const entry=this.selectComponent('#create-entry');if(entry)entry.onOpen(); },
+  onCreated() { return this.onShow(); },
+  onOpenMoment(event) { wx.navigateTo({ url: `/pages/moment-detail/index?id=${encodeURIComponent(event.currentTarget.dataset.id)}` }); },
+  onTimelineOpen(event) { this.onOpenMoment({currentTarget:{dataset:event.detail}}); },
+  onTimelinePreview(event) { const item=this.data.items.find(value=>value._id===event.detail.id);if(item && item.photos.some(photo=>photo.path===event.detail.path))wx.previewImage({urls:item.photos.map(photo=>photo.path),current:event.detail.path}); },
+  onImageError(event) { const data=event.detail && event.detail.id ? event.detail : event.currentTarget.dataset,id=data.id,record=this.data.items.find(value=>value._id===id);if(!record)return;return renewMedia(this,'moment',id,data.path || (record.photos[0] && record.photos[0].path),fresh=>this.setData({items:this.data.items.map(value=>value._id===id ? {...value,photos:fresh.photos,photoFailed:false}:value)}),()=>this.setData({items:this.data.items.map(value=>value._id===id ? {...value,photoFailed:true}:value)})); },
+  onLoadMore() { if(this.data.timelineDate!==today(Date.now()))return this.onShow();if (this.data.nextCursor) return runAction(this, client => readingClient(client).call('moment.list', { date:this.data.timelineDate,cursor: this.data.nextCursor }), result => this.setData({items: timelineRows(this.data.items.concat(result.items),this.data.profile,this.data.members), nextCursor: result.nextCursor })); },
+  onJoinSpace() { wx.navigateTo({ url: '/pages/join/index' }); },
+  onRetry() { this._forceRefresh=true;return this.onShow(); },
+  onCreateSpace() { return runAction(this, client => client.call('space.create'), () => loadOverview(this)); }
 });

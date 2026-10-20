@@ -1,6 +1,15 @@
 {
-  "navigationBarTitleText": "基础能力",
+  "navigationBarTitleText": "此刻",
+  "navigationStyle": "custom",
   "usingComponents": {
-    "cloud-tip-modal": "/components/cloudTipModal/index"
-  }
+    "weather-card": "/components/weather-card/index",
+    "avatar-entry": "/components/avatar-entry/index",
+    "mood-face": "/components/mood-face/index",
+    "bottom-sheet": "/components/bottom-sheet/index",
+    "daily-timeline": "/components/daily-timeline/index",
+    "compose-entry": "/components/compose-entry/index",
+    "checkin-panel": "/components/checkin-panel/index",
+    "mood-editor": "/components/mood-editor/index"
+  },
+  "enablePullDownRefresh": true
 }

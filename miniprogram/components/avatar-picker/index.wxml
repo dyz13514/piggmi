@@ -1,0 +1,9 @@
+<view class="animal-picker {{motionClass}}">
+  <button class="picker-toggle" bindtap="onToggle" disabled="{{busy}}" hover-class="ui-pressed" aria-expanded="{{expanded}}"><text>{{expanded ? '收起动物头像' : '选择动物头像'}}</text><view class="picker-current"><text>{{selectedName ? '已选 · ' + selectedName : '20 个小伙伴'}}</text><text class="picker-chevron {{expanded ? 'expanded' : ''}}">⌄</text></view></button>
+  <view wx:if="{{expanded}}" class="picker-groups">
+    <view wx:for="{{groups}}" wx:for-item="group" wx:key="id" class="picker-group">
+      <text class="group-name">{{group.name}}</text>
+      <view class="animal-grid"><button wx:for="{{group.items}}" wx:key="id" class="animal-option {{selected === item.id ? 'chosen' : ''}}" bindtap="onSelect" data-kind="{{item.id}}" disabled="{{busy}}" hover-class="ui-pressed" aria-label="使用{{item.name}}头像" aria-pressed="{{selected === item.id}}"><view class="animal-portrait"><image src="{{item.src}}" mode="aspectFit" lazy-load /><text wx:if="{{selected === item.id}}" class="animal-check">✓</text></view><text class="animal-name">{{item.name}}</text></button></view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,5 @@
+@import '../../styles/record-editor.wxss';
+.editor-remind {margin-top:26rpx;padding:22rpx 24rpx;background:#f6f0f5;border-radius:18rpx;}
+.editor-remind-label {display:flex;align-items:center;font-size:25rpx;color:#756b7e;margin-bottom:14rpx;}
+.editor-remind .date-field {width:100%;}
+.editor-remind-hint {display:block;font-size:22rpx;line-height:1.7;color:#94899d;margin-top:14rpx;}

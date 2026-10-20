@@ -45,9 +45,8 @@
     "disableSWC": true
   },
   "appid": "wx939892de89dfca16",
-  "projectname": "quickstart-wx-cloud",
+  "projectname": "piggymi",
   "libVersion": "2.20.1",
-  "cloudfunctionTemplateRoot": "cloudfunctionTemplate/",
   "condition": {
     "search": {
       "list": []
@@ -62,20 +61,104 @@
       "list": []
     },
     "miniprogram": {
-      "list": [
-        {
-          "id": -1,
-          "name": "db guide",
-          "pathName": "pages/databaseGuide/databaseGuide"
-        }
-      ]
+      "list": []
     }
   },
   "compileType": "miniprogram",
   "srcMiniprogramRoot": "miniprogram/",
   "packOptions": {
-    "ignore": [],
-    "include": []
+    "ignore": [
+      {
+        "type": "file",
+        "value": "images/pair/pig.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/rabbit.png"
+      }
+    ],
+    "include": [
+      {
+        "type": "file",
+        "value": "images/pair/rat-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/ox-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/tiger-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/rabbit-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/dragon-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/snake-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/horse-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/goat-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/monkey-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/rooster-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/dog-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/pig-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/panda-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/cat-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/lion-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/capybara-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/elephant-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/giraffe-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/red-panda-small.png"
+      },
+      {
+        "type": "file",
+        "value": "images/pair/penguin-small.png"
+      }
+    ]
   },
   "editorSetting": {
     "tabIndent": "insertSpaces",

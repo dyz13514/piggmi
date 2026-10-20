@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "一封时光信",
+  "enablePullDownRefresh": true,
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-header": "/components/page-header/index"
+  }
+}

@@ -1,0 +1,30 @@
+<view class="checkin-panel {{motionClass}}">
+  <view class="checkin-heading"><view><text class="checkin-title">{{isToday ? '今天的打卡' : date}}</text><text class="checkin-subtitle">{{editable ? '轻点自己的格子，补记或修改这一天的完成' : '这一天，我们做到了什么'}}</text></view><button wx:if="{{canManage}}" class="checkin-add" hover-class="ui-pressed" bindtap="onCreate" disabled="{{busy}}">＋ 添加项目</button></view>
+  <view wx:if="{{error && !sheetOpen}}" class="checkin-error" role="status">{{error}}<button class="checkin-link" bindtap="onRetry">重试</button></view>
+  <view wx:if="{{loading}}" class="checkin-empty">正在看看今天的打卡…</view>
+  <view wx:elif="{{!items.length && !error}}" class="checkin-empty">{{canManage ? '从一个小小的习惯开始' : '这一天还没有打卡项目'}}<view wx:if="{{canManage}}" class="checkin-suggestions"><button wx:for="{{suggestions}}" wx:key="*this" class="checkin-suggestion" data-title="{{item}}" bindtap="onCreate" hover-class="ui-pressed">{{item}}</button></view></view>
+  <block wx:if="{{items.length}}"><view class="checkin-columns"><text class="checkin-column-label">一起坚持的小事</text><view class="checkin-person"><image src="{{me ? me.avatarSrc : '/images/pair/pig-small.png'}}" /><text>我</text></view><view class="checkin-person"><image src="{{partner ? partner.avatarSrc : '/images/pair/rabbit-small.png'}}" /><text>{{partner ? partner.displayName : '等你来'}}</text></view></view>
+    <view wx:for="{{items}}" wx:key="_id" class="checkin-row"><view class="checkin-row-copy"><text class="checkin-name">{{item.title}}</text><view wx:if="{{item.mineEmoji || item.mineNote || item.partnerEmoji || item.partnerNote}}" class="checkin-annotations"><text wx:if="{{item.mineEmoji || item.mineNote}}" class="checkin-annotation">我 {{item.mineEmoji}} {{item.mineNote}}</text><text wx:if="{{item.partnerEmoji || item.partnerNote}}" class="checkin-annotation partner-note">{{partner ? partner.displayName : '对方'}} {{item.partnerEmoji}} {{item.partnerNote}}</text></view><text wx:if="{{item.bothDone}}" class="checkin-together">今天都完成了 ✓</text><text wx:elif="{{item.archived}}" class="checkin-archived">已归档</text><button wx:if="{{canManage && item.canArchive}}" class="checkin-manage" data-id="{{item._id}}" bindtap="onManage" disabled="{{busy}}">管理</button></view><button wx:if="{{editable && item.mineDone && item.canEdit}}" class="checkin-mark-entry" hover-class="ui-pressed" data-id="{{item._id}}" bindtap="onAnnotate" disabled="{{busy}}" aria-label="编辑{{item.title}}的打卡标注">{{item.mineEmoji || item.mineNote ? '改标注' : '＋ 标注'}}</button><view class="checkin-cell"><button class="checkin-square mine {{item.mineDone ? 'checked' : ''}}" hover-class="ui-pressed" bindtap="onToggle" data-id="{{item._id}}" disabled="{{busy || !editable || !item.canEdit}}" aria-label="{{item.title}}，{{item.mineDone ? '我已完成，点击取消' : '点击完成'}}" aria-pressed="{{item.mineDone}}"><text>{{item.mineDone ? '✓' : ''}}</text></button></view><view class="checkin-cell"><view class="checkin-square partner {{item.partnerDone ? 'checked' : ''}}"><text>{{item.partnerDone ? '✓' : ''}}</text></view></view></view>
+  </block>
+  <bottom-sheet open="{{sheetOpen}}" title="{{annotation ? '给这次打卡加个标注' : managed ? '管理打卡' : '新打卡项目'}}" busy="{{busy}}" bindclose="onClose">
+    <view class="checkin-form">
+      <view wx:if="{{error}}" class="checkin-error" role="status">{{error}}</view>
+      <block wx:if="{{annotation}}">
+        <view class="checkin-title">{{annotation.title}}</view>
+        <view class="checkin-description">选一个小表情，也可以用键盘输入自己的表情。</view>
+        <view class="checkin-mark-options"><button wx:for="{{marks}}" wx:key="emoji" class="checkin-mark-option {{markEmoji === item.emoji ? 'chosen' : ''}}" hover-class="ui-pressed" data-emoji="{{item.emoji}}" bindtap="onMarkEmoji" disabled="{{busy}}" aria-label="{{item.label}}" aria-pressed="{{markEmoji === item.emoji}}"><text class="checkin-mark-symbol">{{item.emoji}}</text><text>{{item.label}}</text></button></view>
+        <text class="checkin-description checkin-mark-help">再点一下选中的表情就能取消，也可以清空下方输入。</text>
+        <input class="checkin-emoji-input" value="{{markEmoji}}" bindinput="onCustomEmoji" maxlength="48" placeholder="输入表情或颜文字，例如 🥹" disabled="{{busy}}" aria-label="自定义打卡表情" />
+        <textarea class="checkin-note-input" value="{{markNote}}" bindinput="onMarkNote" maxlength="80" placeholder="例如：今天多跑了五分钟" disabled="{{busy}}" aria-label="打卡短备注" />
+        <view class="checkin-note-count">{{markNote.length}} / 80 · 我们两个人可见</view>
+        <button class="checkin-save" hover-class="ui-pressed" bindtap="onSaveMark" disabled="{{busy}}" loading="{{busy}}">保存标注</button>
+      </block>
+      <block wx:elif="{{managed}}">
+        <view class="checkin-title">{{managed.title}}</view><view class="checkin-description">归档后不再出现在新的打卡中，以前的完成记录仍保留在日历里。</view><button class="checkin-save" hover-class="ui-pressed" bindtap="onArchive" disabled="{{busy}}" loading="{{busy}}">归档项目</button>
+      </block>
+      <block wx:else>
+        <input class="checkin-input" value="{{title}}" bindinput="onTitle" bindconfirm="onSave" maxlength="24" placeholder="例如：健身、喝水、拉屎" disabled="{{busy}}" /><view class="checkin-description">你们都能看见这个项目，各自勾选自己的完成状态。</view><button class="checkin-save" hover-class="ui-pressed" bindtap="onSave" disabled="{{busy || !title}}" loading="{{busy}}">创建打卡</button>
+      </block>
+    </view>
+  </bottom-sheet>
+</view>

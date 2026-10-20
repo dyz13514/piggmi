@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "翻一页",
+  "enablePullDownRefresh": true,
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-header": "/components/page-header/index"
+  }
+}

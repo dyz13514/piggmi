@@ -1,0 +1,32 @@
+/* Shared by pages and isolated components. Hover classes retain release feedback. */
+button { transition:transform 320ms cubic-bezier(.2,.8,.25,1.25),background-color 260ms ease,color 260ms ease,opacity 230ms ease; transform-origin:center; }
+button.ui-pressed { transform:scale(.955); }
+.add-button.ui-pressed { transform:rotate(12deg) scale(.88); }
+.upload-button.ui-pressed .inline-icon { transform:rotate(12deg) scale(.92); }
+.inline-icon { transition:transform 320ms cubic-bezier(.2,.8,.25,1.25); }
+.filter-button.selected,.category-filter.selected,.segment.active,.segment-button.chosen,.category-option.chosen,.mood-option.chosen,.activity-option.chosen,.owner-filter.active,.calendar-day.selected-day { animation:choice-settle 380ms cubic-bezier(.2,.8,.25,1.15); }
+.inline-panel { animation:detail-unfold 420ms ease-out both; transform-origin:top; }
+.inline-panel .prose,.inline-panel .row-subtitle { animation:copy-arrive 360ms ease-out 45ms both; }
+.choice-track { position:relative; }
+.choice-track .choice-highlight { position:absolute;left:6rpx;top:6rpx;bottom:6rpx;width:calc((100% - 20rpx) / 2);border-radius:inherit;background:#fcfafc;pointer-events:none;transition:transform 440ms cubic-bezier(.2,.8,.25,1); }
+.choice-track .choice-highlight.choice-right { transform:translateX(calc(100% + 8rpx)); }
+.choice-track .filter-button,.choice-track .segment-button { position:relative;z-index:1; }
+.choice-track .filter-button.selected,.choice-track .segment-button.chosen { background:transparent;animation:none; }
+.choice-track .selected .choice-label,.choice-track .chosen .choice-label { animation:choice-copy 320ms ease-out; }
+.editor-heading,.editor-intro { animation:copy-arrive 380ms ease-out both; }
+.editor-intro { animation-delay:40ms; }
+.motion-off button,button.motion-off,.motion-off .inline-icon { transition:none; }
+.motion-off button.ui-pressed,button.motion-off.ui-pressed,.motion-off .upload-button.ui-pressed .inline-icon { transform:none; }
+.motion-off .choice-highlight { transition:none; }
+.motion-off .choice-label,.motion-off .editor-heading,.motion-off .editor-intro { animation:none; }
+.motion-off .inline-panel,.motion-off .inline-panel .prose,.motion-off .inline-panel .row-subtitle,.motion-off button { animation:none; }
+.motion-off button[class],.motion-off .choice-track .choice-label { animation:none; }
+@keyframes choice-settle { 0% {transform:scale(.97);} 60% {transform:scale(1.025);} 100% {transform:scale(1);} }
+@keyframes detail-unfold { from {opacity:.25;transform:translateY(-8rpx);} to {opacity:1;transform:translateY(0);} }
+@keyframes copy-arrive { from {opacity:0;transform:translateY(6rpx);} to {opacity:1;transform:translateY(0);} }
+@keyframes choice-copy { from {opacity:.4;} to {opacity:1;} }
+@media (prefers-reduced-motion:reduce) {
+  button,.inline-icon,.choice-track .choice-highlight { transition:none !important; }
+  button.ui-pressed,.upload-button.ui-pressed .inline-icon { transform:none; }
+  button,.inline-panel,.inline-panel .prose,.inline-panel .row-subtitle,.choice-track .choice-label,.editor-heading,.editor-intro { animation:none !important; }
+}

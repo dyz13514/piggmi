@@ -1,0 +1,4 @@
+@import '../../styles/motion.wxss';
+.avatar-button.avatar-button { width:84rpx;min-width:0;height:84rpx;margin:0;padding:0;border-radius:50%;background:#f3dfe6;line-height:1; }
+.avatar-button::after { border:0; }
+.avatar-image { width:84rpx;height:84rpx;border-radius:50%; }

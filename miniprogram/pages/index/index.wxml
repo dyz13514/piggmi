@@ -1,29 +1,89 @@
-<!--index.wxml-->
-<view class="container">
-  <view class="title">快速了解云开发</view>
-  <view class="top_tip">免鉴权接口调用 免部署后台 高并发</view>
-  <view class="power" wx:key="title" wx:for="{{powerList}}" wx:for-item="power">
-    <view class="power_info" data-index="{{index}}" data-type="{{ power.type }}" bindtap="onClickPowerInfo">
-      <view class="power_info_text">
-        <view class="power_info_text_title">
-          {{power.title}}
-          <view class="power_info_text_tag" wx:if="{{power.tag}}">{{power.tag}}</view>
-        </view>
-        <view class="power_info_text_tip">{{power.tip}}</view>
+<view class="page main-page {{motionClass}}">
+  <view class="mini-nav" style="padding-top:{{navTop}}px;height:{{navHeight}}px"><avatar-entry id="avatar-entry" me="{{headerUser}}" partner="{{partner}}" disabled="{{loading || busy || !profile}}" nav-top="{{navTop}}" /></view>
+  <view class="page-heading"><view class="now-title"><view class="title title-with-icon"><image class="title-icon" src="/images/ui/home-active.png" /><text>此刻</text></view><text wx:if="{{festival}}" class="festival-label">{{festival}}</text></view><view class="home-heading-actions"><button class="layout-trigger" bindtap="onLayoutOpen" hover-class="ui-pressed" disabled="{{busy || loading || !space}}" aria-label="调整首页模块顺序"><image src="/images/ui/album.png" /><text>排序</text></button><compose-entry id="create-entry" wx:if="{{space}}" kind="moment" label="记下今天的小事" disabled="{{busy || loading}}" bindsaved="onCreated" /></view></view>
+  <view wx:if="{{error}}" class="error" role="alert">{{error}}<button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="small-button" bindtap="onRetry">重试</button></view>
+  <view wx:if="{{refreshError}}" class="refresh-hint" bindtap="onRetry" role="status">{{refreshError}} · 点此重试</view>
+  <view wx:if="{{loading}}" class="muted">正在读取…</view>
+  <block wx:elif="{{profile}}">
+    <view wx:if="{{!space}}" class="empty-state"><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="primary-button" bindtap="onCreateSpace" disabled="{{busy}}" loading="{{busy}}">创建双人空间</button><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="secondary-button" bindtap="onJoinSpace">接受邀请码</button></view>
+    <block wx:else>
+      <view wx:if="{{members.length === 1}}" class="invite-prompt"><text class="muted">等对方加入</text><view class="invite-actions"><button hover-class="ui-pressed" class="text-button" bindtap="onJoinSpace">接受邀请码</button><button hover-class="ui-pressed" class="text-button" bindtap="onOpenRelationship">邀请对方</button></view></view>
+      <view class="home-modules">
+      <view class="home-module" style="order:{{moduleOrder.letters}}"><button wx:if="{{letterReady}}" class="letter-ready" bindtap="onLetters">✉　有 {{letterReady}} 封信到打开日期了</button></view>
+      <view class="home-module weather-module" style="order:{{moduleOrder.weather}}"><weather-card id="weather-card" user-id="{{profile._id}}" me="{{headerUser}}" partner="{{partner}}" bindsheetchange="onWeatherSheet" /></view>
+      <view class="home-module period-module" style="order:{{moduleOrder.period}}">
+        <view wx:if="{{periodError}}" class="refresh-hint" bindtap="onRetry">{{periodError}}</view>
+        <view wx:for="{{periodCards}}" wx:key="ownerId" class="home-period-card"><button class="home-period-open" hover-class="ui-pressed" bindtap="onPeriod" data-owner="{{item.ownerId}}"><view class="home-period-symbol"><image src="/images/ui/calendar.png" /></view><view class="home-period-copy"><text class="home-period-owner">{{item.mine ? '我的记录' : item.name + '的记录'}}</text><text class="home-period-state">{{item.title}}</text><text class="home-period-hint">{{item.detail}}</text></view><text class="chevron">›</text></button><button wx:if="{{!item.mine && item.active}}" class="home-period-hug" hover-class="ui-pressed" bindtap="onPeriodHug" disabled="{{busy}}">抱抱 ♡</button></view>
       </view>
-      <image wx:if="{{!power.showItem && power.item.length}}" class="power_info_more" src="../../images/arrow.svg"></image>
-      <image wx:if="{{power.showItem && power.item.length}}" class="power_info_less" src="../../images/arrow.svg"></image>
-      <image wx:if="{{!power.item.length}}" class="power_item_icon" src="../../images/arrow.svg"></image>
-    </view>
-    <view wx:if="{{power.showItem}}">
-      <view wx:key="title" wx:for="{{power.item}}">
-        <view class="line"></view>
-        <view class="power_item" bindtap="jumpPage" data-type="{{ item.type }}" data-page="{{item.page}}">
-          <view class="power_item_title">{{item.title}}</view>
-          <image class="power_item_icon" src="../../images/arrow.svg"></image>
+      <view class="home-module countdown-area" style="order:{{moduleOrder.countdowns}}">
+        <swiper class="countdown-swiper" current="{{countdownIndex}}" bindchange="onCountdownChange" previous-margin="8rpx" next-margin="18rpx" duration="280">
+          <swiper-item wx:for="{{countdownItems}}" wx:key="_id"><view data-id="{{item._id}}" bindtap="onMeeting" class="day-card {{index % 2 === 1 ? 'lavender' : ''}}">
+            <view class="day-card-top"><image class="day-mark" src="/images/ui/calendar.png" /><text class="countdown-title">{{item.title}}</text><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="card-tool" data-id="{{item._id}}" catchtap="onCountdownEdit" disabled="{{busy}}" aria-label="编辑{{item.title}}"><image class="tool-icon" src="/images/ui/pencil.png" /><text>修改</text></button></view>
+            <view class="day-number">{{item.days < 0 ? -item.days : item.days}}<text class="day-unit">天</text></view>
+            <view class="day-card-bottom"><text class="day-date">{{item.targetDate}}{{item.days === 0 ? ' · 就是今天' : item.days < 0 ? ' · 已过去' : ''}}</text><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" wx:if="{{item.note}}" size="mini" class="text-button" data-id="{{item._id}}" catchtap="onCountdownNote">{{item.showNote ? '收起' : '备注'}}</button></view>
+            <view wx:if="{{item.showNote}}" class="day-note"><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="note-close" data-id="{{item._id}}" catchtap="onCountdownNote">收起备注</button><scroll-view scroll-y="true" class="note-scroll">{{item.note}}</scroll-view></view>
+          </view></swiper-item>
+          <swiper-item><view class="day-card add-day"><image class="add-day-mark" src="/images/ui/flower.png" /><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="text-button" bindtap="onCountdownNew" disabled="{{busy}}">＋ 添加倒计时</button><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" wx:if="{{countdownCursor}}" size="mini" class="text-button" bindtap="onCountdownMore" disabled="{{busy}}">加载更多日子</button></view></swiper-item>
+        </swiper>
+        <view class="carousel-footer"><view class="page-dots"><view wx:for="{{countdownItems}}" wx:key="_id" class="page-dot {{countdownIndex === index ? 'active' : ''}}" /><view class="page-dot {{countdownIndex === countdownItems.length ? 'active' : ''}}" /></view><text class="row-subtitle">{{countdownIndex + 1}} / {{countdownItems.length + 1}}</text></view>
+      </view>
+      <view class="home-module interaction-area" style="order:{{moduleOrder.interaction}}">
+        <view class="interaction-stage {{interactionMotion}} {{interactionDirection}}">
+          <view class="interaction-person own"><image class="connection-avatar" src="{{headerUser.avatarSrc}}" mode="aspectFill" /><text>{{headerUser.nickname}}</text></view>
+          <view class="connection-space"><view class="connection-line" /><view wx:if="{{interactionMotion === 'miss'}}" class="connection-spark">✦</view><view wx:if="{{interactionMotion === 'hug'}}" class="connection-heart">♡</view><text wx:if="{{!interactionMotion}}" class="connection-caption">想靠近你一点</text></view>
+          <view class="interaction-person other"><image class="connection-avatar" src="{{partner ? partner.avatarSrc : '/images/pair/rabbit-small.png'}}" mode="aspectFill" /><text>{{partner ? partner.displayName : '等你来'}}</text></view>
+        </view>
+        <view class="interaction-buttons"><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="interaction-button" bindtap="onInteraction" data-kind="miss" disabled="{{busy || members.length !== 2}}"><image class="interaction-icon" src="/images/ui/sparkle.png" /><text>想你</text></button><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="interaction-button" bindtap="onInteraction" data-kind="hug" disabled="{{busy || members.length !== 2}}"><image class="interaction-icon" src="/images/ui/hug.png" /><text>抱抱</text></button></view>
+        <text wx:if="{{interactionMessage}}" class="interaction-feedback" role="status">{{interactionMessage}}</text>
+        <view wx:if="{{interactionError}}" class="hint">{{interactionError}}</view>
+        <view wx:if="{{interactionPending}}" class="connection-inbox"><view class="connection-inbox-copy"><text>{{partner ? partner.displayName : interactionPending.senderName}}{{interactionPending.kind === 'hug' ? '给你留了一个抱抱' : '说想你了'}}</text><text wx:if="{{unread > 1}}" class="connection-inbox-note">还有 {{unread - 1}} 份心意，一起接住</text></view><button class="connection-catch" hover-class="ui-pressed" bindtap="onCatchInteraction" disabled="{{busy}}">接住</button></view>
+        <button wx:elif="{{lastCaughtKind}}" class="connection-reply" hover-class="ui-pressed" bindtap="onReplyInteraction" disabled="{{busy}}">{{lastCaughtKind === 'hug' ? '回一个抱抱' : '我也想你'}}</button>
+      </view>
+      <view class="home-module mood-checkin" style="order:{{moduleOrder.mood}}">
+        <view class="mood-checkin-head"><view class="section-title">今日心情</view></view>
+        <view class="mood-checkin-row">
+          <button class="mood-checkin-person mine" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" bindtap="onMoodOpen" disabled="{{busy || loading}}" aria-label="{{myMood ? '更换我的心情' : '选择我的心情'}}"><mood-face mood="{{myMood}}" custom="{{myCustomMood}}" large="{{true}}" /><view class="mood-checkin-copy"><text class="mood-checkin-name">{{headerUser.nickname}}</text><text class="mood-checkin-label">{{myMoodLabel || '今天心情怎么样'}}</text><view class="mood-edit-hint"><image src="/images/ui/pencil.png" /><text>轻点{{myMood ? '更换' : '选择'}}</text></view></view></button>
+          <view class="mood-checkin-person partner"><mood-face mood="{{partnerMood}}" custom="{{partnerCustomMood}}" large="{{true}}" tone="partner" /><view class="mood-checkin-copy"><text class="mood-checkin-name">{{partner ? partner.displayName : '等对方加入'}}</text><text class="mood-checkin-label">{{partner ? (partnerMoodLabel || '还没选') : ''}}</text></view></view>
         </view>
       </view>
-    </view>
-  </view>
-  <cloud-tip-modal showTipProps="{{showTip}}" title="{{title}}" content="{{content}}"></cloud-tip-modal>
+      <view class="home-module records-module" style="order:{{moduleOrder.records}}">
+      <view class="record-segments choice-track"><view class="choice-highlight {{homeSection === 'checkins' ? 'choice-right' : ''}}" /><button class="segment-button {{homeSection === 'daily' ? 'chosen' : ''}}" data-section="daily" bindtap="onHomeSection" hover-class="ui-pressed" aria-pressed="{{homeSection === 'daily'}}"><view class="choice-label choice-with-icon"><image class="choice-icon" src="/images/ui/album.png" /><text>日常</text></view></button><button class="segment-button {{homeSection === 'checkins' ? 'chosen' : ''}}" data-section="checkins" bindtap="onHomeSection" hover-class="ui-pressed" aria-pressed="{{homeSection === 'checkins'}}"><view class="choice-label choice-with-icon"><image class="choice-icon" src="/images/ui/check.png" /><text>打卡</text></view></button></view>
+      <block wx:if="{{homeSection === 'daily'}}">
+      <view class="today-timeline-heading"><view class="section-title">今天</view><text class="row-subtitle">{{timelineDate}}</text></view>
+      <view wx:if="{{!items.length && !error && !refreshError}}" class="empty-state"><view class="muted">今天还没有记录</view><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="text-button" bindtap="onCreateMoment">＋ 记下今天的小事</button></view>
+      <daily-timeline items="{{items}}" user-id="{{profile._id}}" busy="{{busy}}" bindopen="onTimelineOpen" bindpreview="onTimelinePreview" bindimageerror="onImageError" />
+      <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" wx:if="{{nextCursor}}" class="text-button load-more" bindtap="onLoadMore" disabled="{{busy}}" loading="{{busy}}">加载更多</button>
+      </block>
+      <checkin-panel id="checkin-panel" wx:else user-id="{{profile._id}}" date="{{timelineDate}}" me="{{headerUser}}" partner="{{partner}}" />
+      <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="text-button history-link" bindtap="onOpenCalendar">{{homeSection === 'checkins' ? '去日历看打卡记录' : '去日历看往日'}}</button>
+      </view></view>
+    </block>
+  </block>
 </view>
+
+<bottom-sheet open="{{moodSheet}}" title="今天的心情" busy="{{busy}}" bindclose="onMoodSheet">
+  <view class="mood-sheet">
+    <view class="mood-options"><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" wx:for="{{moods}}" wx:key="id" class="mood-option {{myMood === item.id ? 'chosen' : ''}}" data-mood="{{item.id}}" bindtap="onMoodPick" disabled="{{busy}}" aria-pressed="{{myMood === item.id}}"><mood-face mood="{{item.id}}" /><text>{{item.label}}</text></button></view>
+    <button class="custom-mood-entry" hover-class="ui-pressed" bindtap="onCustomMoodOpen" disabled="{{busy}}">{{customMoodOpen ? '收起自定义心情' : '＋ 自定义心情 · 表情 / 画脸'}}</button>
+    <view wx:if="{{error}}" class="error" role="alert">{{error}}</view>
+    <mood-editor wx:if="{{customMoodOpen}}" busy="{{busy}}" initial="{{myCustomMood}}" bindsave="onCustomMoodSave" />
+    <view class="mood-sheet-hint">心情一天记录一次，随时可以换一个。选好后两人都能在日历上看到。</view>
+  </view>
+</bottom-sheet>
+
+<bottom-sheet open="{{countdownSheet}}" title="{{countdownDraft.id ? '编辑这个日子' : '留一个期待'}}" busy="{{busy}}" bindclose="onCountdownClose">
+  <view class="record-editor countdown-editor">
+    <view class="editor-intro">把下次见面，放进我们的日历。</view>
+    <view wx:if="{{widgetError}}" class="error" role="alert">{{widgetError}}</view>
+    <input class="input editor-title" value="{{countdownDraft.title}}" data-field="title" bindinput="onCountdownInput" placeholder="例如：下次见面" maxlength="40" disabled="{{busy}}" aria-label="事件名称" />
+    <picker mode="date" value="{{countdownDraft.targetDate}}" start="1900-01-01" end="2100-12-31" data-field="targetDate" bindchange="onCountdownInput" disabled="{{busy}}"><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="date-field" disabled="{{busy}}"><text class="date-main">{{countdownDraft.targetDate}}</text><image class="inline-icon" src="/images/ui/calendar.png" /></button></picker>
+    <textarea class="textarea editor-prose editor-note" value="{{countdownDraft.note}}" data-field="note" bindinput="onCountdownInput" placeholder="关于那一天的小期待" maxlength="500" disabled="{{busy}}" aria-label="倒计时备注" />
+    <view class="countdown-footer"><view class="editor-visibility">我们两个人可见</view><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="primary-button" bindtap="onCountdownSave" disabled="{{busy}}" loading="{{busy}}">保存这个日子</button></view><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" wx:if="{{countdownDraft.id}}" class="danger-button" bindtap="onCountdownDelete" data-id="{{countdownDraft.id}}" disabled="{{busy}}">删除这个日子</button>
+  </view>
+</bottom-sheet>
+
+<bottom-sheet open="{{layoutSheet}}" title="安排你的首页" bindclose="onLayoutClose">
+ <view class="layout-intro">把常看的放前面。只调整你的首页，暂时没有内容的模块会在有内容时按顺序显示。</view>
+ <view class="layout-list"><view wx:for="{{layoutRows}}" wx:key="id" class="layout-row" style="transform:translateY({{item.position * 112}}rpx)"><view class="layout-row-name"><text class="layout-position">{{item.position + 1}}</text><text>{{item.label}}</text></view><view class="layout-row-actions"><button class="layout-arrow" data-id="{{item.id}}" data-step="-1" bindtap="onLayoutMove" disabled="{{item.first}}" hover-class="ui-pressed" aria-label="上移{{item.label}}">↑</button><button class="layout-arrow" data-id="{{item.id}}" data-step="1" bindtap="onLayoutMove" disabled="{{item.last}}" hover-class="ui-pressed" aria-label="下移{{item.label}}">↓</button></view></view></view>
+ <view wx:if="{{layoutError}}" class="error" role="alert">{{layoutError}}</view><view class="layout-footer"><button class="text-button" bindtap="onLayoutReset" hover-class="ui-pressed">恢复默认</button><button class="primary-button" bindtap="onLayoutSave" hover-class="ui-pressed">保存顺序</button></view><view class="layout-note">当前账号在这台设备上记住这个顺序。</view>
+</bottom-sheet>

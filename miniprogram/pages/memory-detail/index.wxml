@@ -1,0 +1,15 @@
+<view class="page {{motionClass}}">
+  <page-header title="回忆" />
+  <view wx:if="{{error}}" class="error">{{error}}<button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="small-button" bindtap="onRetry">重试</button></view><view wx:if="{{refreshError}}" class="refresh-hint" bindtap="onRetry" role="status">{{refreshError}} · 点此重试</view>
+  <view wx:if="{{loading}}" class="muted">正在读取…</view>
+  <view wx:elif="{{record}}" class="panel">
+    <view wx:if="{{isMemory}}" class="title story-title">{{record.title}}</view>
+    <view class="detail-meta"><image class="inline-icon" src="/images/ui/{{isMemory ? 'calendar' : 'person'}}.png" /><text>{{record.dateLabel}} · {{record.ownerNickname}}</text></view>
+    <view wx:if="{{isMemory && record.sourceMomentId}}" class="row-subtitle">珍藏的分享</view>
+<view wx:if="{{record.location}}" class="record-location"><button wx:if="{{record.location.latitude !== undefined}}" class="record-map-link" bindtap="onOpenLocation">📍 {{record.location.name || record.location.address}}　查看地图</button><text wx:else>📍 {{record.location.name}}</text><text wx:if="{{record.location.address}}" class="record-place-detail">{{record.location.address}}</text></view>
+    <view wx:if="{{record.text}}" class="prose story-text">{{record.text}}</view>
+    <view class="detail-photos"><block wx:for="{{record.photos}}" wx:key="_id"><view wx:if="{{item.failed}}" class="detail-photo missing-cover">照片已失效</view><image wx:else class="detail-photo" src="{{item.path}}" mode="aspectFill" bindtap="onPreview" binderror="onImageError" data-id="{{item._id}}" data-path="{{item.path}}" /></block></view>
+    <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" wx:if="{{!isMemory}}" size="mini" class="primary-button" bindtap="onCherish" loading="{{busy}}" disabled="{{busy}}"><image class="inline-icon" src="/images/ui/album.png" />珍藏到回忆</button>
+    <view wx:if="{{canManage}}" class="detail-toolbar"><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="secondary-button" bindtap="onEdit" disabled="{{busy}}"><image class="inline-icon" src="/images/ui/pencil.png" />编辑</button><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="danger-button" bindtap="onDelete" disabled="{{busy}}">删除</button></view>
+  </view>
+</view>

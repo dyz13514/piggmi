@@ -1,0 +1,6 @@
+@import '../../styles/motion.wxss';
+.page-nav { display:flex; align-items:center; gap:12rpx; margin-bottom:46rpx; padding-right:170rpx; box-sizing:content-box; }
+.nav-back.nav-back { width:56rpx; height:64rpx; min-width:0; margin:0; padding:14rpx 8rpx 14rpx 0; background:transparent; line-height:1; box-sizing:border-box; }
+.nav-back::after { border:0; }
+.back-icon { width:34rpx; height:34rpx; }
+.nav-title { font-family:-apple-system,"PingFang SC",sans-serif; font-size:32rpx; font-weight:500; color:#36303d; line-height:1.4; overflow-wrap:anywhere; }

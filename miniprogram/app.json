@@ -1,16 +1,79 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/example/index"
+    "pages/me/index",
+    "pages/relationship/index",
+    "pages/join/index",
+    "pages/wishes/index",
+    "pages/wish-detail/index",
+    "pages/wish-edit/index",
+    "pages/countdowns/index",
+    "pages/countdown-edit/index",
+    "pages/moments/index",
+    "pages/moment-detail/index",
+    "pages/moment-edit/index",
+    "pages/memories/index",
+    "pages/memory-detail/index",
+    "pages/memory-edit/index",
+    "pages/profile-edit/index",
+    "pages/partner-alias/index",
+    "pages/account/index",
+    "pages/welcome/index",
+    "pages/couple-edit/index",
+    "pages/meeting/index",
+    "pages/letters/index",
+    "pages/letter-edit/index",
+    "pages/letter-detail/index",
+    "pages/revisit/index",
+    "pages/period/index"
   ],
   "window": {
-    "backgroundColor": "#F6F6F6",
-    "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#F6F6F6",
-    "navigationBarTitleText": "云开发 QuickStart",
+    "backgroundColor": "#FCFAFC",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": true,
+    "navigationBarBackgroundColor": "#FCFAFC",
+    "navigationBarTitleText": "我们的小空间",
     "navigationBarTextStyle": "black"
   },
+  "permission": {
+    "scope.userFuzzyLocation": {
+      "desc": "用于获取你附近地区的天气"
+    },
+    "scope.userLocation": {
+      "desc": "用于你主动在日常或回忆中选择地图地点"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getFuzzyLocation",
+    "chooseLocation"
+  ],
   "sitemapLocation": "sitemap.json",
   "style": "v2",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "tabBar": {
+    "custom": true,
+    "color": "#7a7182",
+    "selectedColor": "#ae6e86",
+    "backgroundColor": "#FCFAFC",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "此刻",
+        "iconPath": "images/ui/home.png",
+        "selectedIconPath": "images/ui/home-active.png"
+      },
+      {
+        "pagePath": "pages/wishes/index",
+        "text": "心愿",
+        "iconPath": "images/ui/heart.png",
+        "selectedIconPath": "images/ui/heart-active.png"
+      },
+      {
+        "pagePath": "pages/memories/index",
+        "text": "回忆",
+        "iconPath": "images/ui/album.png",
+        "selectedIconPath": "images/ui/album-active.png"
+      }
+    ]
+  }
 }

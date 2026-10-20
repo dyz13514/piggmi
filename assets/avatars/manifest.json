@@ -1,0 +1,135 @@
+{
+  "tool": "built-in image_gen",
+  "references": [
+    "miniprogram/images/pair/pig-small.png",
+    "miniprogram/images/pair/rabbit-small.png"
+  ],
+  "images": [
+    {
+      "id": "rat",
+      "name": "小老鼠",
+      "source": "originals/rat.png",
+      "tool": "built-in image_gen",
+      "prompt": "Create one new standalone animal profile avatar: a tiny round gray mouse, large circular ears, small rosy nose, delicate short whiskers, pale powder-blue circular background. The two attached reference images are STYLE REFERENCES only, not images to reproduce: match their soft plush miniature 3D texture, shy gentle smile, glossy dark bead eyes, subtle rosy cheeks, pastel palette, premium polished lighting, and simple cute proportions. One animal only, head and a little shoulder centered in a single perfect circular pastel backdrop occupying 94% of a square canvas. Face large and legible at 48px, clean silhouette, balanced frontal composition, ears fully visible within the circle. The space OUTSIDE the circle must be truly transparent alpha; the circular pastel backdrop is opaque. No text, no letters, no watermark, no accessories, no extra animals, no surrounding scenery, no white square background. Preserve the character family's restrained, warm appearance. Produce a single square avatar asset, not a contact sheet. Animal identity: 小老鼠, asset rat."
+    },
+    {
+      "id": "ox",
+      "name": "小牛",
+      "source": "originals/ox.png",
+      "tool": "built-in image_gen",
+      "prompt": "Create one new standalone animal profile avatar: a baby cream-and-caramel calf, two tiny rounded horns, sweet broad muzzle, pale warm-beige circular background. The two attached reference images are STYLE REFERENCES only, not images to reproduce: match their soft plush miniature 3D texture, shy gentle smile, glossy dark bead eyes, subtle rosy cheeks, pastel palette, premium polished lighting, and simple cute proportions. One animal only, head and a little shoulder centered in a single perfect circular pastel backdrop occupying 94% of a square canvas. Face large and legible at 48px, clean silhouette, balanced frontal composition, ears fully visible within the circle. The space OUTSIDE the circle must be truly transparent alpha; the circular pastel backdrop is opaque. No text, no letters, no watermark, no accessories, no extra animals, no surrounding scenery, no white square background. Preserve the character family's restrained, warm appearance. Produce a single square avatar asset, not a contact sheet. Animal identity: 小牛, asset ox."
+    },
+    {
+      "id": "tiger",
+      "name": "小老虎",
+      "source": "originals/tiger.png",
+      "tool": "built-in image_gen",
+      "prompt": "Create one new standalone animal profile avatar: a fluffy orange tiger cub with recognizable soft dark forehead stripes, little round ears, creamy muzzle, pale peach circular background. The two attached reference images are STYLE REFERENCES only, not images to reproduce: match their soft plush miniature 3D texture, shy gentle smile, glossy dark bead eyes, subtle rosy cheeks, pastel palette, premium polished lighting, and simple cute proportions. One animal only, head and a little shoulder centered in a single perfect circular pastel backdrop occupying 94% of a square canvas. Face large and legible at 48px, clean silhouette, balanced frontal composition, ears fully visible within the circle. The space OUTSIDE the circle must be truly transparent alpha; the circular pastel backdrop is opaque. No text, no letters, no watermark, no accessories, no extra animals, no surrounding scenery, no white square background. Preserve the character family's restrained, warm appearance. Produce a single square avatar asset, not a contact sheet. Animal identity: 小老虎, asset tiger."
+    },
+    {
+      "id": "dragon",
+      "name": "小龙",
+      "source": "originals/dragon.png",
+      "tool": "built-in image_gen",
+      "prompt": "Create one new standalone animal profile avatar: a baby Chinese dragon with rounded snout, tiny smooth antler-like horns and small rounded ears, pastel mint scales and cream muzzle, pale pale-aqua circular background, gentle and lovable, not scary. The two attached reference images are STYLE REFERENCES only: match their soft plush miniature 3D texture, shy gentle smile, glossy dark bead eyes, subtle rosy cheeks, muted pastel palette, premium polished lighting, and simple cute proportions. One animal only, head and a little shoulder centered in a single perfect circular pastel backdrop occupying 94% of a square canvas. Face large and legible at 48px, clean silhouette, balanced frontal composition, ears fully visible within the circle. Space OUTSIDE the circle is truly transparent alpha; circular pastel backdrop is opaque. No text, letters, watermark, accessories, extra animals, scenery, or white square background. Keep the restrained warm appearance of the reference pig and rabbit. Produce a single square avatar asset, not a contact sheet. Animal: 小龙, asset dragon."
+    },
+    {
+      "id": "snake",
+      "name": "小蛇",
+      "source": "originals/snake.png",
+      "tool": "built-in image_gen",
+      "prompt": "Create one new standalone animal profile avatar: a sweet tiny baby green snake with a soft rounded head and a small simple coiled body showing at the bottom, large gentle dark eyes, a tiny shy closed smile, no fangs and no tongue, pale mint circular background. The two attached reference images are STYLE REFERENCES only: match their soft plush miniature 3D texture, shy gentle smile, glossy dark bead eyes, subtle rosy cheeks, muted pastel palette, premium polished lighting, and simple cute proportions. One animal only, head and a little shoulder centered in a single perfect circular pastel backdrop occupying 94% of a square canvas. Face large and legible at 48px, clean silhouette, balanced frontal composition, ears fully visible within the circle. Space OUTSIDE the circle is truly transparent alpha; circular pastel backdrop is opaque. No text, letters, watermark, accessories, extra animals, scenery, or white square background. Keep the restrained warm appearance of the reference pig and rabbit. Produce a single square avatar asset, not a contact sheet. Animal: 小蛇, asset snake."
+    },
+    {
+      "id": "horse",
+      "name": "小马",
+      "source": "originals/horse.png",
+      "tool": "built-in image_gen",
+      "prompt": "Create one new standalone animal profile avatar: a baby caramel-brown pony, soft dark forelock and mane, short gentle muzzle, cream nose marking, pale warm ivory circular background. The two attached reference images are STYLE REFERENCES only: match their soft plush miniature 3D texture, shy gentle smile, glossy dark bead eyes, subtle rosy cheeks, muted pastel palette, premium polished lighting, and simple cute proportions. One animal only, head and a little shoulder centered in a single perfect circular pastel backdrop occupying 94% of a square canvas. Face large and legible at 48px, clean silhouette, balanced frontal composition, ears fully visible within the circle. Space OUTSIDE the circle is truly transparent alpha; circular pastel backdrop is opaque. No text, letters, watermark, accessories, extra animals, scenery, or white square background. Keep the restrained warm appearance of the reference pig and rabbit. Produce a single square avatar asset, not a contact sheet. Animal: 小马, asset horse."
+    },
+    {
+      "id": "goat",
+      "name": "小羊",
+      "source": "originals/goat.png",
+      "tool": "built-in image_gen",
+      "prompt": "Create one new standalone animal profile avatar: a fluffy white baby sheep with tiny rounded beige horns, soft cream wool curls, little cream ears, pale sage circular background. The two attached reference images are STYLE REFERENCES only: match their soft plush miniature 3D texture, shy gentle smile, glossy dark bead eyes, subtle rosy cheeks, muted pastel palette, premium polished lighting, and simple cute proportions. One animal only, head and a little shoulder centered in a single perfect circular pastel backdrop occupying 94% of a square canvas. Face large and legible at 48px, clean silhouette, balanced frontal composition, ears fully visible within the circle. Space OUTSIDE the circle is truly transparent alpha; circular pastel backdrop is opaque. No text, letters, watermark, accessories, extra animals, scenery, or white square background. Keep the restrained warm appearance of the reference pig and rabbit. Produce a single square avatar asset, not a contact sheet. Animal: 小羊, asset goat."
+    },
+    {
+      "id": "monkey",
+      "name": "小猴子",
+      "source": "originals/monkey.png",
+      "tool": "built-in image_gen",
+      "prompt": "Create one new standalone animal profile avatar: a tiny light-brown baby monkey with rounded ears, cream face and muzzle, fluffy little forehead tuft, pale warm peach circular background. The two attached reference images are STYLE REFERENCES only: match their soft plush miniature 3D texture, shy gentle smile, glossy dark bead eyes, subtle rosy cheeks, muted pastel palette, premium polished lighting, and simple cute proportions. One animal only, head and a little shoulder centered in a single perfect circular pastel backdrop occupying 94% of a square canvas. Face large and legible at 48px, clean silhouette, balanced frontal composition, ears fully visible within the circle. Space OUTSIDE the circle is truly transparent alpha; circular pastel backdrop is opaque. No text, letters, watermark, accessories, extra animals, scenery, or white square background. Keep the restrained warm appearance of the reference pig and rabbit. Produce a single square avatar asset, not a contact sheet. Animal: 小猴子, asset monkey."
+    },
+    {
+      "id": "rooster",
+      "name": "小公鸡",
+      "source": "originals/rooster.png",
+      "tool": "built-in image_gen",
+      "prompt": "Create one new standalone animal profile avatar: a baby rooster with soft creamy white feathers, a small rounded red comb and wattle, small golden beak, pale pale-yellow circular background. The two attached reference images are STYLE REFERENCES only: match their soft plush miniature 3D texture, shy gentle smile, glossy dark bead eyes, subtle rosy cheeks, muted pastel palette, premium polished lighting, and simple cute proportions. One animal only, head and a little shoulder centered in a single perfect circular pastel backdrop occupying 94% of a square canvas. Face large and legible at 48px, clean silhouette, balanced frontal composition, ears fully visible within the circle. Space OUTSIDE the circle is truly transparent alpha; circular pastel backdrop is opaque. No text, letters, watermark, accessories, extra animals, scenery, or white square background. Keep the restrained warm appearance of the reference pig and rabbit. Produce a single square avatar asset, not a contact sheet. Animal: 小公鸡, asset rooster."
+    },
+    {
+      "id": "dog",
+      "name": "小狗",
+      "source": "originals/dog.png",
+      "tool": "built-in image_gen",
+      "prompt": "Create one new standalone animal profile avatar: a fluffy golden Shiba Inu puppy with tiny upright ears, creamy cheeks and muzzle, warm amber fur, pale butter-cream circular background. The two attached reference images are STYLE REFERENCES only: match their soft plush miniature 3D texture, shy gentle smile, glossy dark bead eyes, subtle rosy cheeks, muted pastel palette, premium polished lighting, and simple cute proportions. One animal only, head and a little shoulder centered in a single perfect circular pastel backdrop occupying 94% of a square canvas. Face large and legible at 48px, clean silhouette, balanced frontal composition, ears fully visible within the circle. Space OUTSIDE the circle is truly transparent alpha; circular pastel backdrop is opaque. No text, letters, watermark, accessories, extra animals, scenery, or white square background. Keep the restrained warm appearance of the reference pig and rabbit. Produce a single square avatar asset, not a contact sheet. Animal: 小狗, asset dog."
+    },
+    {
+      "id": "panda",
+      "name": "熊猫",
+      "source": "originals/panda.png",
+      "tool": "built-in image_gen",
+      "prompt": "Create one new standalone animal profile avatar: a round fluffy giant panda cub with clear black eye patches and black ears, creamy white head and black tiny shoulders, pale sage-green circular background. The two attached reference images are STYLE REFERENCES only: match their soft plush miniature 3D texture, shy gentle smile, glossy dark bead eyes, subtle rosy cheeks, muted pastel palette, premium polished lighting, and simple cute proportions. One animal only, head and a little shoulder centered in a single perfect circular pastel backdrop occupying 94% of a square canvas. Face large and legible at 48px, clean silhouette, balanced frontal composition, ears fully visible within the circle. Space OUTSIDE the circle is truly transparent alpha; circular pastel backdrop is opaque. No text, letters, watermark, accessories, extra animals, scenery, or white square background. Keep the restrained warm appearance of the reference pig and rabbit. Produce a single square avatar asset, not a contact sheet. Animal: 熊猫, asset panda."
+    },
+    {
+      "id": "cat",
+      "name": "小猫",
+      "source": "originals/cat.png",
+      "tool": "built-in image_gen",
+      "prompt": "Create one new standalone animal profile avatar: a fluffy cream-and-orange kitten, small triangular ears and delicate whiskers, creamy muzzle, pale peach circular background. The two attached reference images are STYLE REFERENCES only: match their soft plush miniature 3D texture, shy gentle smile, glossy dark bead eyes, subtle rosy cheeks, muted pastel palette, premium polished lighting, and simple cute proportions. One animal only, head and a little shoulder centered in a single perfect circular pastel backdrop occupying 94% of a square canvas. Face large and legible at 48px, clean silhouette, balanced frontal composition, ears fully visible within the circle. Space OUTSIDE the circle is truly transparent alpha; circular pastel backdrop is opaque. No text, letters, watermark, accessories, extra animals, scenery, or white square background. Keep the restrained warm appearance of the reference pig and rabbit. Produce a single square avatar asset, not a contact sheet. Animal: 小猫, asset cat."
+    },
+    {
+      "id": "lion",
+      "name": "小狮子",
+      "source": "originals/lion.png",
+      "tool": "built-in image_gen",
+      "prompt": "Create one new standalone animal profile avatar: a round gentle lion cub with a fluffy soft caramel mane framing the face, creamy muzzle, small round ears, pale warm honey circular background. The two attached reference images are STYLE REFERENCES only: match their soft plush miniature 3D texture, shy gentle smile, glossy dark bead eyes, subtle rosy cheeks, muted pastel palette, premium polished lighting, and simple cute proportions. One animal only, head and a little shoulder centered in a single perfect circular pastel backdrop occupying 94% of a square canvas. Face large and legible at 48px, clean silhouette, balanced frontal composition, ears fully visible within the circle. Space OUTSIDE the circle is truly transparent alpha; circular pastel backdrop is opaque. No text, letters, watermark, accessories, extra animals, scenery, or white square background. Keep the restrained warm appearance of the reference pig and rabbit. Produce a single square avatar asset, not a contact sheet. Animal: 小狮子, asset lion."
+    },
+    {
+      "id": "capybara",
+      "name": "水豚",
+      "source": "originals/capybara.png",
+      "tool": "built-in image_gen",
+      "prompt": "Create one new standalone animal profile avatar: a mellow little capybara with soft light-brown fur, broad rounded rectangular muzzle, tiny round ears set high, relaxed dark eyes, pale sage circular background. The two attached reference images are STYLE REFERENCES only: match their soft plush miniature 3D texture, shy gentle smile, glossy dark bead eyes, subtle rosy cheeks, muted pastel palette, premium polished lighting, and simple cute proportions. One animal only, head and a little shoulder centered in a single perfect circular pastel backdrop occupying 94% of a square canvas. Face large and legible at 48px, clean silhouette, balanced frontal composition, ears fully visible within the circle. Space OUTSIDE the circle is truly transparent alpha; circular pastel backdrop is opaque. No text, letters, watermark, accessories, extra animals, scenery, or white square background. Keep the restrained warm appearance of the reference pig and rabbit. Produce a single square avatar asset, not a contact sheet. Animal: 水豚, asset capybara."
+    },
+    {
+      "id": "elephant",
+      "name": "小象",
+      "source": "originals/elephant.png",
+      "tool": "built-in image_gen",
+      "prompt": "Create one new standalone animal profile avatar: a baby soft gray elephant with large rounded floppy ears and a short gently curved trunk centered in the face, pale powder-blue circular background. The two attached reference images are STYLE REFERENCES only: match their soft plush miniature 3D texture, shy gentle smile, glossy dark bead eyes, subtle rosy cheeks, muted pastel palette, premium polished lighting, and simple cute proportions. One animal only, head and a little shoulder centered in a single perfect circular pastel backdrop occupying 94% of a square canvas. Face large and legible at 48px, clean silhouette, balanced frontal composition, ears fully visible within the circle. Space OUTSIDE the circle is truly transparent alpha; circular pastel backdrop is opaque. No text, letters, watermark, accessories, extra animals, scenery, or white square background. Keep the restrained warm appearance of the reference pig and rabbit. Produce a single square avatar asset, not a contact sheet. Animal: 小象, asset elephant."
+    },
+    {
+      "id": "giraffe",
+      "name": "长颈鹿",
+      "source": "originals/giraffe.png",
+      "tool": "built-in image_gen",
+      "prompt": "Create one new standalone animal profile avatar: a baby warm golden giraffe with soft brown patches, small rounded furry ossicones, cream muzzle, just a little neck visible, pale pastel yellow circular background. The two attached reference images are STYLE REFERENCES only: match their soft plush miniature 3D texture, shy gentle smile, glossy dark bead eyes, subtle rosy cheeks, muted pastel palette, premium polished lighting, and simple cute proportions. One animal only, head and a little shoulder centered in a single perfect circular pastel backdrop occupying 94% of a square canvas. Face large and legible at 48px, clean silhouette, balanced frontal composition, ears fully visible within the circle. Space OUTSIDE the circle is truly transparent alpha; circular pastel backdrop is opaque. No text, letters, watermark, accessories, extra animals, scenery, or white square background. Keep the restrained warm appearance of the reference pig and rabbit. Produce a single square avatar asset, not a contact sheet. Animal: 长颈鹿, asset giraffe."
+    },
+    {
+      "id": "red-panda",
+      "name": "小熊猫",
+      "source": "originals/red-panda.png",
+      "tool": "built-in image_gen",
+      "prompt": "Create one new standalone animal profile avatar: a fluffy red panda with rust-orange fur, white cheek markings and eyebrows, little dark nose and dark shoulders, rounded ears, pale soft peach circular background. The two attached reference images are STYLE REFERENCES only: match their soft plush miniature 3D texture, shy gentle smile, glossy dark bead eyes, subtle rosy cheeks, muted pastel palette, premium polished lighting, and simple cute proportions. One animal only, head and a little shoulder centered in a single perfect circular pastel backdrop occupying 94% of a square canvas. Face large and legible at 48px, clean silhouette, balanced frontal composition, ears fully visible within the circle. Space OUTSIDE the circle is truly transparent alpha; circular pastel backdrop is opaque. No text, letters, watermark, accessories, extra animals, scenery, or white square background. Keep the restrained warm appearance of the reference pig and rabbit. Produce a single square avatar asset, not a contact sheet. Animal: 小熊猫, asset red-panda."
+    },
+    {
+      "id": "penguin",
+      "name": "小企鹅",
+      "source": "originals/penguin.png",
+      "tool": "built-in image_gen",
+      "prompt": "Create one new standalone animal profile avatar: a fluffy gray baby emperor penguin with a round dark hood, white face and cheeks, tiny dark beak, soft gray little shoulders, pale frosty-blue circular background. The two attached reference images are STYLE REFERENCES only: match their soft plush miniature 3D texture, shy gentle smile, glossy dark bead eyes, subtle rosy cheeks, muted pastel palette, premium polished lighting, and simple cute proportions. One animal only, head and a little shoulder centered in a single perfect circular pastel backdrop occupying 94% of a square canvas. Face large and legible at 48px, clean silhouette, balanced frontal composition, ears fully visible within the circle. Space OUTSIDE the circle is truly transparent alpha; circular pastel backdrop is opaque. No text, letters, watermark, accessories, extra animals, scenery, or white square background. Keep the restrained warm appearance of the reference pig and rabbit. Produce a single square avatar asset, not a contact sheet. Animal: 小企鹅, asset penguin."
+    }
+  ]
+}

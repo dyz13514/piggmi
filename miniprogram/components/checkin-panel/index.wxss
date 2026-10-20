@@ -1,0 +1,52 @@
+@import '../../styles/motion.wxss';
+:host { display:block; }
+.checkin-panel { padding:18rpx 0 30rpx;color:#514659; }
+button::after { border:0; }
+.checkin-heading { display:flex;align-items:center;justify-content:space-between;gap:16rpx;margin-bottom:22rpx; }
+.checkin-title { display:block;font-size:30rpx;font-weight:500;line-height:1.6; }
+.checkin-subtitle { display:block;font-size:22rpx;color:#a193aa;line-height:1.6;margin-top:6rpx; }
+.checkin-add.checkin-add { flex-shrink:0;width:auto;min-width:0;margin:0;padding:10rpx 0 10rpx 10rpx;background:transparent;color:#a36e89;font-size:23rpx;line-height:1.5; }
+.checkin-columns,.checkin-row { display:flex;align-items:center;gap:12rpx; }
+.checkin-columns { color:#a193aa;font-size:21rpx;padding:8rpx 0 18rpx; }
+.checkin-column-label,.checkin-row-copy { flex:1;min-width:0; }
+.checkin-person,.checkin-cell { width:94rpx;flex-shrink:0;display:flex;align-items:center;justify-content:center; }
+.checkin-annotations { margin:6rpx 0; }
+.checkin-annotation { display:block;color:#9b7189;font-size:23rpx;line-height:1.65;overflow-wrap:anywhere;white-space:pre-wrap; }
+.checkin-annotation.partner-note { color:#8c7b9a; }
+.checkin-mark-entry.checkin-mark-entry { flex-shrink:0;width:auto;min-width:0;margin:0;padding:12rpx 0;background:transparent;color:#a36e89;font-size:21rpx;line-height:1.5;white-space:nowrap; }
+.checkin-mark-options { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12rpx; }
+.checkin-mark-option.checkin-mark-option { display:flex;flex-direction:column;align-items:center;gap:7rpx;width:100%;min-width:0;box-sizing:border-box;margin:0;padding:16rpx 8rpx;background:#f5f0f6;border-radius:22rpx;font-size:23rpx;color:#94819b;line-height:1.5; }
+.checkin-mark-option.chosen { background:#f0dfe9;color:#885674; }
+.checkin-mark-symbol { font-size:40rpx;line-height:1.3; }
+.checkin-mark-help.checkin-description { display:block;font-size:21rpx;margin:12rpx 0 18rpx; }
+.checkin-note-input { width:100%;height:150rpx;box-sizing:border-box;padding:20rpx 22rpx;background:#f3edf5;border-radius:22rpx;font-size:26rpx;line-height:1.7;color:#514659; }
+.checkin-note-count { color:#a193aa;font-size:21rpx;line-height:1.6;text-align:right;margin-top:10rpx; }
+.checkin-person { flex-direction:column;gap:7rpx; }
+.checkin-person image { width:38rpx;height:38rpx;border-radius:50%; }
+.checkin-person text { max-width:94rpx;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.checkin-row { padding:24rpx 0;border-top:1rpx solid #eee6ef;min-height:88rpx; }
+.checkin-name { display:block;font-size:29rpx;line-height:1.6;overflow-wrap:anywhere; }
+.checkin-together,.checkin-archived { display:block;font-size:21rpx;margin-top:6rpx;line-height:1.6;color:#8b9b86; }
+.checkin-archived { color:#b1a5b6; }
+.checkin-manage.checkin-manage { width:auto;min-width:0;margin:4rpx 0 0;padding:4rpx 0;background:transparent;font-size:20rpx;color:#ac9bb0;line-height:1.5;text-align:left; }
+.checkin-square.checkin-square { display:flex;align-items:center;justify-content:center;width:72rpx;height:72rpx;min-width:72rpx;box-sizing:border-box;padding:0;margin:0;border:2rpx solid #e1d3df;border-radius:22rpx;background:transparent;font-size:43rpx;line-height:1;color:#b17a98; }
+.checkin-square.partner { border-color:#ded6e7;color:#a08cb4; }
+.checkin-square.mine.checked { background:#f1e2eb;border-color:#e5c8d8; }
+.checkin-square.partner.checked { background:#eee7f4;border-color:#d8cce4; }
+.checkin-square[disabled] { opacity:1; }
+.checkin-square.checked text { animation:check-settle 480ms cubic-bezier(.2,.8,.25,1.15); }
+.checkin-square[disabled]:not(.checked) { opacity:.6; }
+.checkin-empty { padding:40rpx 0;color:#a193aa;font-size:25rpx;line-height:1.7;text-align:center; }
+.checkin-suggestions { display:flex;justify-content:center;flex-wrap:wrap;gap:12rpx;margin-top:20rpx; }
+.checkin-suggestion.checkin-suggestion { margin:0;padding:10rpx 22rpx;min-width:0;width:auto;border-radius:28rpx;background:#f0eaf3;color:#8d718c;font-size:23rpx;line-height:1.5; }
+.checkin-error { color:#a06a82;font-size:24rpx;line-height:1.7;margin:14rpx 0; }
+.checkin-link.checkin-link { display:inline-block;background:transparent;color:#a36e89;margin:0;padding:0 10rpx;min-width:0;font-size:23rpx; }
+.checkin-form { padding:12rpx 0 8rpx; }
+.checkin-input { box-sizing:border-box;padding:20rpx 0;height:94rpx;font-size:31rpx;border-bottom:1rpx solid #e7dce9;color:#514659; }
+.checkin-description { color:#94899d;font-size:24rpx;line-height:1.8;margin:22rpx 0; }
+.checkin-save.checkin-save { width:100%;box-sizing:border-box;margin:24rpx 0 0;padding:22rpx;border-radius:48rpx;background:#ead1dd;color:#77415e;font-size:27rpx;line-height:1.5; }
+@keyframes check-settle { from {opacity:0;transform:scale(.5) rotate(-12deg);} 65% {opacity:1;transform:scale(1.1) rotate(3deg);} to {opacity:1;transform:scale(1) rotate(0);} }
+.motion-off .checkin-square.checked text { animation:none; }
+@media (prefers-reduced-motion:reduce) { .checkin-square.checked text { animation:none; } }
+
+.checkin-emoji-input { width:100%;height:90rpx;box-sizing:border-box;padding:18rpx 22rpx;margin-bottom:18rpx;background:#f3edf5;border-radius:22rpx;font-size:27rpx;color:#514659; }

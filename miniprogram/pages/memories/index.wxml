@@ -1,0 +1,57 @@
+<view class="page main-page {{motionClass}}">
+  <view class="mini-nav" style="padding-top:{{navTop}}px;height:{{navHeight}}px"><avatar-entry id="avatar-entry" me="{{headerUser}}" partner="{{partner}}" disabled="{{loading || busy || !profile}}" nav-top="{{navTop}}" /></view>
+  <view class="page-heading"><view class="title title-with-icon"><image class="title-icon" src="/images/ui/album-active.png" /><text>回忆</text></view><compose-entry id="create-entry" wx:if="{{space}}" kind="{{view === 'calendar' ? 'moment' : 'memory'}}" date="{{selectedDate}}" label="新建记录" disabled="{{busy || loading}}" bindsaved="onCreated" /></view>
+  <view wx:if="{{error}}" class="error" role="alert">{{error}}<button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="small-button" bindtap="onRetry">重试</button></view>
+  <view wx:if="{{space}}" class="memory-extras"><button bindtap="onLetters" disabled="{{busy || loading}}">✉　时光信箱</button><button bindtap="onRevisit" disabled="{{busy || loading}}">↺　翻一页</button></view>
+  <view class="memory-segments choice-track"><view class="choice-highlight {{view === 'gallery' ? 'choice-right' : ''}}" /><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="segment-button {{view === 'calendar' ? 'chosen' : ''}}" data-view="calendar" bindtap="onView" disabled="{{busy || loading}}" aria-pressed="{{view === 'calendar'}}"><view class="choice-label choice-with-icon"><image class="choice-icon" src="/images/ui/calendar.png" /><text>日历</text></view></button><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="segment-button {{view === 'gallery' ? 'chosen' : ''}}" data-view="gallery" bindtap="onView" disabled="{{busy || loading}}" aria-pressed="{{view === 'gallery'}}"><view class="choice-label choice-with-icon"><image class="choice-icon" src="/images/ui/album.png" /><text>画廊</text></view></button></view>
+  <view wx:if="{{refreshError}}" class="refresh-hint" bindtap="onRetry" role="status">{{refreshError}} · 点此重试</view>
+  <view wx:if="{{loading}}" class="muted">正在读取…</view>
+  <block wx:elif="{{space}}"><view wx:if="{{listLoading}}" class="muted">正在读取…</view>
+    <view wx:if="{{view === 'calendar'}}" class="calendar-view">
+      <view class="record-segments choice-track"><view class="choice-highlight {{recordSection === 'checkins' ? 'choice-right' : ''}}" /><button class="segment-button {{recordSection === 'daily' ? 'chosen' : ''}}" data-section="daily" bindtap="onRecordSection" hover-class="ui-pressed" aria-pressed="{{recordSection === 'daily'}}"><view class="choice-label choice-with-icon"><image class="choice-icon" src="/images/ui/album.png" /><text>日常</text></view></button><button class="segment-button {{recordSection === 'checkins' ? 'chosen' : ''}}" data-section="checkins" bindtap="onRecordSection" hover-class="ui-pressed" aria-pressed="{{recordSection === 'checkins'}}"><view class="choice-label choice-with-icon"><image class="choice-icon" src="/images/ui/check.png" /><text>打卡</text></view></button></view>
+      <view class="calendar-heading"><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="month-arrow" data-step="-1" bindtap="onMonth" disabled="{{busy || month === '1900-01'}}" aria-label="上个月">‹</button><text class="calendar-month">{{month}}</text><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="month-arrow" data-step="1" bindtap="onMonth" disabled="{{busy || month === '2100-12'}}" aria-label="下个月">›</button><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="text-button today-button" bindtap="onToday" disabled="{{busy}}">今天</button></view>
+      <view class="calendar-grid">
+        <view class="weekday" wx:for="{{weekdays}}" wx:key="*this">{{item}}</view>
+        <view class="calendar-slot" wx:for="{{cells}}" wx:key="key"><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" wx:if="{{!item.blank}}" size="mini" class="calendar-day {{item.selected ? 'selected-day' : ''}} {{item.today ? 'is-today' : ''}}" data-date="{{item.date}}" bindtap="onDay" disabled="{{busy}}" aria-label="{{item.date}}，{{item.count}}条记录，{{item.moodDescription}}"><text>{{item.day}}</text><view wx:if="{{item.periodActual || item.periodEstimated}}" class="calendar-period-mark {{item.periodActual ? 'actual' : 'estimated'}}" /><text wx:if="{{item.ovulationActual || item.ovulationEstimated}}" class="calendar-ovulation-mark">{{item.ovulationActual ? '◆' : '◇'}}</text><view class="day-mood-pair"><block wx:if="{{recordSection === 'checkins'}}"><text wx:if="{{item.habitMine}}" class="calendar-check mine">✓</text><text wx:if="{{item.habitPartner}}" class="calendar-check partner">✓</text></block><block wx:elif="{{item.count}}"><view wx:for="{{item.moods}}" wx:for-item="person" wx:key="key" class="day-mood-position {{person.tone}}"><mood-face mood="{{person.mood}}" custom="{{person.customMood}}" compact="{{true}}" tone="{{person.tone}}" /></view></block></view></button></view>
+      </view>
+      <button class="calendar-period-legend" bindtap="onPeriod" hover-class="ui-pressed" aria-label="月经与排卵记录，实心为本人记录，空心为预计"><view class="cycle-legend-item"><view class="cycle-legend-period" /><text>月经</text></view><view class="cycle-legend-item"><view class="cycle-legend-ovulation" /><text>排卵</text></view><text class="cycle-legend-note">实心记录 · 空心预计</text><text class="cycle-legend-chevron">›</text></button>
+      <view class="calendar-legend"><view class="legend-person"><view class="legend-dot mine" /><text>{{headerUser.nickname}}</text></view><view class="legend-person"><view class="legend-dot partner" /><text>{{partner ? partner.displayName : '对方'}}</text></view></view>
+      <block wx:if="{{recordSection === 'daily'}}">
+      <view class="day-heading"><text>{{selectedDate}}</text><view class="owner-filters"><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" wx:for="{{ownerOptions}}" wx:key="id" size="mini" class="owner-filter {{owner === item.id ? 'active' : ''}}" data-owner="{{item.id}}" bindtap="onOwner" disabled="{{busy}}">{{item.label}}</button></view></view>
+      <view class="day-moods"><button wx:for="{{dayMoods}}" wx:key="key" class="person-mood {{item.tone}}" bindtap="onMoodOpen" data-owner="{{item.ownerId}}" disabled="{{busy || loading || !item.editable}}" hover-class="{{item.editable ? 'ui-pressed' : 'none'}}" aria-label="{{item.editable ? '修改我这一天的心情' : item.name + '的心情'}}"><image wx:if="{{item.avatarSrc}}" class="mood-avatar" src="{{item.avatarSrc}}" mode="aspectFill" /><view wx:else class="mood-avatar waiting-avatar">？</view><view class="person-mood-copy"><text class="person-mood-name">{{item.name}}</text><view class="person-mood-state"><mood-face mood="{{item.mood}}" custom="{{item.customMood}}" compact="{{true}}" /><text>{{item.moodLabel}}</text></view><text wx:if="{{item.editable}}" class="mood-edit-hint">轻点修改</text></view></button></view>
+      <view wx:if="{{!dayItems.length && !error && !refreshError && !listLoading}}" class="empty-state"><text class="muted">这一天还没有记录</text><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="text-button" bindtap="onCreate">＋ 记一下</button></view>
+      <daily-timeline items="{{dayItems}}" user-id="{{profile._id}}" actions="{{true}}" busy="{{busy}}" bindopen="onTimelineOpen" bindcherish="onTimelineCherish" bindpreview="onTimelinePreview" bindimageerror="onTimelineImageError" />
+      <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" wx:if="{{dayCursor}}" class="text-button load-more" bindtap="onDayMore" disabled="{{busy}}">加载更多</button>
+      </block>
+      <checkin-panel id="checkin-panel" wx:else user-id="{{profile._id}}" date="{{selectedDate}}" me="{{headerUser}}" partner="{{partner}}" bindchange="onCheckinChanged" />
+    </view>
+    <view wx:else class="gallery-view">
+      <view class="scrapbook-heading"><view class="scrapbook-people"><image wx:for="{{galleryPeople}}" wx:key="_id" class="scrapbook-avatar" src="{{item.avatarSrc}}" mode="aspectFill" /></view><text>{{galleryTitle}}</text></view>
+      <view wx:if="{{!items.length && !error && !refreshError && !listLoading}}" class="empty-state"><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="text-button" bindtap="onCreate">＋ 留下第一段回忆</button></view>
+      <view class="scrapbook-grid">
+        <block wx:for="{{items}}" wx:key="_id">
+          <view wx:if="{{item.showMonth}}" class="scrapbook-month"><text class="scrapbook-month-number">{{item.monthNumber}}</text><view><text class="scrapbook-month-unit">月</text><text class="scrapbook-year">{{item.yearLabel}}</text></view><view class="scrapbook-month-rule" /></view>
+          <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" id="gallery-{{item._id}}" class="gallery-work {{item.variant}}" bindtap="onOpen" data-id="{{item._id}}" aria-label="查看回忆：{{item.title}}">
+            <view wx:if="{{item.cover}}" class="polaroid"><view class="photo-tape" /><image wx:if="{{!item.coverFailed}}" class="gallery-cover" src="{{item.cover.path}}" mode="aspectFill" binderror="onGalleryError" data-id="{{item._id}}" /><view wx:else class="gallery-photo-error">照片暂不可用</view><view class="polaroid-date"><text>{{item.dateShort}}</text><text>{{item.photos.length}} 张</text></view></view>
+            <view wx:else class="letter-paper"><view class="letter-date">{{item.dateShort}}</view><text class="letter-text">{{item.text}}</text></view>
+            <view class="gallery-caption"><text class="gallery-title">{{item.title}}</text><view class="gallery-signature"><image wx:if="{{item.avatarSrc}}" src="{{item.avatarSrc}}" mode="aspectFill" /><text>{{item.authorName}}写下</text></view></view>
+          </button>
+        </block>
+      </view>
+      <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" wx:if="{{nextCursor}}" class="text-button load-more" bindtap="onLoadMore" disabled="{{busy}}">加载更多</button>
+    </view>
+  </block>
+  <view wx:elif="{{!error}}" class="empty-state"><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" bindtap="onGoHome" class="primary-button">创建或加入双人空间</button></view>
+</view>
+
+<gallery-viewer id="gallery-viewer" user-id="{{profile._id}}" bindchanged="onGalleryChanged" />
+
+<bottom-sheet open="{{moodSheet}}" title="{{moodDate}} 的心情" busy="{{busy}}" bindclose="onMoodClose">
+  <view class="mood-sheet">
+    <view class="mood-options"><button wx:for="{{moods}}" wx:key="id" class="mood-option {{myMood === item.id ? 'chosen' : ''}}" data-mood="{{item.id}}" bindtap="onMoodPick" disabled="{{busy}}" hover-class="ui-pressed" aria-pressed="{{myMood === item.id}}"><mood-face mood="{{item.id}}" /><text>{{item.label}}</text></button></view>
+    <button class="custom-mood-entry" bindtap="onCustomMoodOpen" disabled="{{busy}}" hover-class="ui-pressed">{{customMoodOpen ? '收起自定义心情' : '＋ 自定义心情 · 表情 / 画脸'}}</button>
+    <view wx:if="{{error}}" class="error" role="alert">{{error}}</view>
+    <mood-editor wx:if="{{customMoodOpen}}" busy="{{busy}}" initial="{{myCustomMood}}" bindsave="onCustomMoodSave" />
+    <view class="mood-sheet-hint">只修改你在这一天的心情，不影响今天或对方的记录。</view>
+  </view>
+</bottom-sheet>

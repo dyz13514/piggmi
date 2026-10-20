@@ -1,0 +1,14 @@
+<view class="page {{motionClass}}">
+  <page-header title="头像、昵称与性别" />
+  <view wx:if="{{error}}" class="error">{{error}}<button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="small-button" bindtap="onRetry">重试</button></view>
+  <view wx:if="{{refreshError}}" class="refresh-hint" bindtap="onRetry" role="status">{{refreshError}} · 点此重试</view>
+  <view wx:if="{{loading}}" class="muted">正在读取…</view>
+  <block wx:elif="{{profile}}">
+    <image class="profile-photo" src="{{avatarSrc}}" mode="aspectFill" binderror="onImageError" />
+    <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="text-button" bindtap="onChoosePhoto" disabled="{{busy}}" loading="{{busy}}">拍照或从相册选头像</button>
+    <avatar-picker selected="{{profile.avatarPath ? '' : profile.avatarKind}}" busy="{{busy}}" bindselect="onPreset" />
+    <label class="label">昵称</label><input class="input" value="{{nicknameInput}}" maxlength="-1" bindinput="onNicknameInput" disabled="{{busy}}" placeholder="填写昵称" />
+<label class="label">性别</label><view class="gender-options"><button class="gender-choice {{genderInput === 'male' ? 'chosen' : ''}}" data-gender="male" bindtap="onGender" disabled="{{busy}}">男</button><button class="gender-choice {{genderInput === 'female' ? 'chosen' : ''}}" data-gender="female" bindtap="onGender" disabled="{{busy}}">女</button></view><text class="muted">女方记录经期与排卵，男方查看共享记录、送上关心。</text>
+    <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="primary-button" bindtap="onSave" disabled="{{busy}}" loading="{{busy}}">保存资料</button>
+  </block>
+</view>

@@ -1,0 +1,38 @@
+<view class="{{motionClass}}">
+<view class="weather-pair {{motionClass}}">
+  <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="weather-person" bindtap="onSettings" aria-label="设置我这里的天气">
+    <view class="weather-identity"><image class="weather-avatar" src="{{me && me.avatarSrc ? me.avatarSrc : '/images/pair/pig-small.png'}}" /><text class="weather-name">{{me ? me.nickname : '我'}}</text></view><text wx:if="{{weather}}" class="weather-city">{{weather.location}}</text>
+    <block wx:if="{{weather}}"><view class="weather-reading"><text class="temperature">{{weather.temperature}}<text class="degrees">°</text></text><text class="weather-icon">{{weather.icon}}</text></view><view class="condition">{{weather.label}}</view><view class="weather-updated">{{weather.stale ? '上次天气' : '更新于'}} {{weather.updated}}</view></block>
+    <view wx:else class="weather-empty">{{weatherLoading ? '正在看看天气…' : '设置你这边的天气'}}<text class="weather-empty-action">{{locationEnabled ? '选城市 / 定位' : '选城市'}}</text></view>
+  </button>
+  <view class="weather-person partner-weather">
+    <view class="weather-identity"><image class="weather-avatar" src="{{partner && partner.avatarSrc ? partner.avatarSrc : '/images/pair/rabbit-small.png'}}" /><text class="weather-name">{{partner ? partner.displayName : '对方'}}</text></view><text wx:if="{{partnerWeather}}" class="weather-city">{{partnerWeather.location}}</text>
+    <block wx:if="{{partnerWeather}}"><view class="weather-reading"><text class="temperature">{{partnerWeather.temperature}}<text class="degrees">°</text></text><text class="weather-icon">{{partnerWeather.icon}}</text></view><view class="condition">{{partnerWeather.label}}</view><view class="weather-updated">{{partnerWeather.stale ? '上次天气' : '更新于'}} {{partnerWeather.updated}}</view></block>
+    <view wx:else class="weather-empty">{{!partner || partnerStatus === 'unpaired' ? '等对方加入' : partnerStatus === 'off' ? '对方还没开启共享' : partnerStatus === 'expired' ? '等对方更新天气' : partnerStatus === 'unavailable' ? '共享天气暂不可用' : '等对方更新天气'}}</view>
+  </view>
+</view>
+<view class="weather-pair-footer"><text>Open-Meteo</text><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="weather-refresh" bindtap="onRefresh" disabled="{{weatherLoading || sharingBusy}}" loading="{{weatherLoading}}">刷新天气</button></view>
+
+  <view wx:if="{{settingsError}}" class="weather-error" role="status">{{settingsError}}</view>
+  <view wx:if="{{footerWeatherError}}" class="weather-error" role="status">{{footerWeatherError}}</view>
+  <view wx:if="{{partnerWeatherError}}" class="weather-error" role="status">{{partnerWeatherError}}</view>
+<bottom-sheet open="{{settingsOpen}}" title="你那边的天气" bindclose="onClose">
+  <view wx:if="{{locationStatus}}" class="weather-updated" role="status">{{locationStatus}}</view>
+  <view wx:if="{{settingsError}}" class="settings-error" role="status">{{settingsError}}</view>
+  <view class="settings-copy">天气由 Open-Meteo 提供，查询时会发送大致坐标。定位会识别附近城市，城市名可直接显示；选择的城市会保存，任意一方打开首页都能更新双方已共享城市的天气，可以随时关闭共享。对方可看见城市或附近地区、天气与更新时间，不会收到定位坐标。</view>
+  <view class="sharing-row"><view class="sharing-copy">让对方看见我的天气<text class="sharing-hint">{{sharing ? '已共享，随时可以关闭' : '仅自己可见'}}</text></view><switch checked="{{sharing}}" disabled="{{sharingBusy || !canShare || !sharingAvailable || (!sharing && weatherLoading)}}" color="#b7839e" bindchange="onSharing" /></view>
+  <view wx:if="{{sharingError}}" class="settings-error" role="status">{{sharingError}}</view>
+  <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" wx:if="{{locationEnabled}}" class="location-button" bindtap="onLocate" loading="{{weatherLoading}}" disabled="{{weatherLoading}}">使用当前位置</button>
+  <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" wx:if="{{locationEnabled && locationDenied}}" class="permission-button" bindtap="onOpenPermission">前往微信权限设置</button>
+  <view wx:if="{{weatherError}}" class="settings-error" role="status">{{weatherError}}</view>
+  <view class="city-label">{{locationEnabled ? '也可以选择城市' : '选择城市查看天气'}}</view>
+  <view class="city-search"><input class="city-input" value="{{cityQuery}}" bindinput="onQuery" bindconfirm="onSearch" confirm-type="search" maxlength="40" placeholder="城市名，如上海、新加坡" /><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="search-button" bindtap="onSearch" loading="{{searching}}" disabled="{{searching || cityQuery.length < 2}}">搜索</button></view>
+  <view wx:if="{{cityError}}" class="settings-error" role="status">{{cityError}}</view>
+  <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" wx:for="{{cities}}" wx:key="id" class="city-result" data-index="{{index}}" bindtap="onCity"><text class="city-name">{{item.name}}</text><text class="city-detail">{{item.detail}}</text></button>
+  <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="disable-button" bindtap="onDisable">停止自动更新并清除天气</button>
+  <view class="weather-credit">天气数据 Open-Meteo（CC BY 4.0）
+城市数据 GeoNames / Open-Meteo
+open-meteo.com</view>
+</bottom-sheet>
+
+</view>

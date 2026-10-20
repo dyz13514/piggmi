@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "写一封信",
+  "enablePullDownRefresh": true,
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-header": "/components/page-header/index"
+  }
+}

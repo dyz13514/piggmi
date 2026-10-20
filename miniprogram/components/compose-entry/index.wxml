@@ -1,0 +1,6 @@
+<button size="mini" class="compose-trigger {{active ? 'trigger-hidden' : ''}} {{motionClass}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="70" bindtap="onOpen" disabled="{{disabled || active}}" aria-label="{{label}}"><view class="compose-mark"><view class="mark-horizontal" /><view class="mark-vertical" /></view></button>
+<view wx:if="{{active}}" class="compose-layer {{phase}} {{motion ? '' : 'motion-off'}}" style="--paper-x:{{source.centerX}}px;--paper-y:{{source.centerY}}px;--paper-size:{{origin.paperSize}}px;--paper-scale:{{origin.paperScale}};--close-x:{{origin.closeX}}px;--close-y:{{origin.closeY}}px;" catchtouchmove="onStop">
+  <view class="compose-paper" />
+  <view class="compose-content"><entry-editor id="entry-editor" kind="{{editorKind}}" initial-date="{{editorDate}}" initial-category="{{editorCategory}}" nav-top="{{navTop}}" nav-height="{{navHeight}}" bindsaved="onSaved" /></view>
+  <button size="mini" class="compose-close" style="left:{{source.left}}px;top:{{source.top}}px;width:{{source.width}}px;height:{{source.width}}px;" bindtap="onClose" hover-class="ui-pressed" aria-label="关闭编辑"><view class="compose-mark"><view class="mark-horizontal" /><view class="mark-vertical" /></view></button>
+</view>

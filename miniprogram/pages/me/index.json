@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "我们",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "avatar-entry": "/components/avatar-entry/index",
+    "avatar-picker": "/components/avatar-picker/index"
+  },
+  "enablePullDownRefresh": true
+}

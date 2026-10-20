@@ -1,0 +1,872 @@
+{
+  "environment": "piggymi-d3g7ycx1a7f9defd7",
+  "checkedOn": "2026-10-17",
+  "timezone": "Asia/Singapore",
+  "credits": {
+    "billingCycle": {
+      "startDate": "2026-10-14",
+      "endDate": "2026-11-14"
+    },
+    "summary": {
+      "totalCredits": 3000,
+      "totalCreditsValue": 2760.1,
+      "totalDeductValue": 2760.1,
+      "totalPackageDeductValue": 0,
+      "totalReportValue": 0
+    },
+    "modules": [
+      {
+        "module": "FLEXDB",
+        "credits": 2509.24,
+        "metrics": [
+          {
+            "name": "Capacity",
+            "value": 0,
+            "unit": "MB",
+            "credits": 0
+          },
+          {
+            "name": "ReadRequests",
+            "value": 100024,
+            "unit": "次",
+            "credits": 2000.48
+          },
+          {
+            "name": "WriteRequests",
+            "value": 25438,
+            "unit": "次",
+            "credits": 508.76
+          }
+        ]
+      },
+      {
+        "module": "TDSQL",
+        "credits": 0,
+        "metrics": []
+      },
+      {
+        "module": "SCF",
+        "credits": 169.23,
+        "metrics": [
+          {
+            "name": "MemoryUse",
+            "value": 1378,
+            "unit": "GBs",
+            "credits": 153.34
+          },
+          {
+            "name": "Invocation",
+            "value": 11962,
+            "unit": "次",
+            "credits": 15.89
+          }
+        ]
+      },
+      {
+        "module": "EKS",
+        "credits": 0,
+        "metrics": []
+      },
+      {
+        "module": "COS",
+        "credits": 15.02,
+        "metrics": [
+          {
+            "name": "ReadRequests",
+            "value": 223,
+            "unit": "次",
+            "credits": 0.22
+          },
+          {
+            "name": "WriteRequests",
+            "value": 5,
+            "unit": "次",
+            "credits": 0.01
+          },
+          {
+            "name": "Capacity",
+            "value": 0,
+            "unit": "MB",
+            "credits": 0
+          },
+          {
+            "name": "Flux",
+            "value": 420667,
+            "unit": "Byte",
+            "credits": 0.06
+          },
+          {
+            "name": "Flux",
+            "value": 75323038,
+            "unit": "Byte",
+            "credits": 14.73
+          }
+        ]
+      },
+      {
+        "module": "AI",
+        "credits": 0,
+        "metrics": [
+          {
+            "name": "Capacity",
+            "value": 0,
+            "unit": "MB",
+            "credits": 0
+          }
+        ]
+      },
+      {
+        "module": "HOSTING",
+        "credits": 0,
+        "metrics": [
+          {
+            "name": "Capacity",
+            "value": 0,
+            "unit": "MB",
+            "credits": 0
+          }
+        ]
+      },
+      {
+        "module": "Auth",
+        "credits": 0,
+        "metrics": []
+      },
+      {
+        "module": "APIInvocation",
+        "credits": 66.61,
+        "metrics": [
+          {
+            "name": "CloudDevelopmentSecureCallsInvocation",
+            "value": 71,
+            "unit": "次",
+            "credits": 0.71
+          },
+          {
+            "name": "WXInvocation",
+            "value": 3295,
+            "unit": "次",
+            "credits": 65.9
+          }
+        ]
+      },
+      {
+        "module": "HTTPInvocation",
+        "credits": 0,
+        "metrics": []
+      },
+      {
+        "module": "VM",
+        "credits": 0,
+        "metrics": []
+      },
+      {
+        "module": "Workflow",
+        "credits": 0,
+        "metrics": []
+      },
+      {
+        "module": "Other",
+        "credits": 0,
+        "metrics": []
+      }
+    ],
+    "error": null
+  },
+  "monitor": [
+    {
+      "metric": "DbRead",
+      "start": "2026-10-15 00:00:00",
+      "end": "2026-10-17 13:00:00",
+      "statistics": "sum",
+      "samples": 61,
+      "sum": 102119,
+      "max": 11271,
+      "latest": 2124,
+      "error": null,
+      "series": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1034,
+        816,
+        882,
+        0,
+        1011,
+        8,
+        708,
+        608,
+        1807,
+        5410,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        438,
+        7017,
+        5528,
+        5768,
+        3394,
+        6407,
+        6578,
+        5812,
+        966,
+        0,
+        6883,
+        4625,
+        8318,
+        9513,
+        11271,
+        5193,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2124
+      ],
+      "time": [
+        1791993600,
+        1791997200,
+        1792000800,
+        1792004400,
+        1792008000,
+        1792011600,
+        1792015200,
+        1792018800,
+        1792022400,
+        1792026000,
+        1792029600,
+        1792033200,
+        1792036800,
+        1792040400,
+        1792044000,
+        1792047600,
+        1792051200,
+        1792054800,
+        1792058400,
+        1792062000,
+        1792065600,
+        1792069200,
+        1792072800,
+        1792076400,
+        1792080000,
+        1792083600,
+        1792087200,
+        1792090800,
+        1792094400,
+        1792098000,
+        1792101600,
+        1792105200,
+        1792108800,
+        1792112400,
+        1792116000,
+        1792119600,
+        1792123200,
+        1792126800,
+        1792130400,
+        1792134000,
+        1792137600,
+        1792141200,
+        1792144800,
+        1792148400,
+        1792152000,
+        1792155600,
+        1792159200,
+        1792162800,
+        1792166400,
+        1792170000,
+        1792173600,
+        1792177200,
+        1792180800,
+        1792184400,
+        1792188000,
+        1792191600,
+        1792195200,
+        1792198800,
+        1792202400,
+        1792206000,
+        1792209600
+      ]
+    },
+    {
+      "metric": "DbWrite",
+      "start": "2026-10-15 00:00:00",
+      "end": "2026-10-17 13:00:00",
+      "statistics": "sum",
+      "samples": 61,
+      "sum": 25885,
+      "max": 2687,
+      "latest": 481,
+      "error": null,
+      "series": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        461,
+        333,
+        378,
+        0,
+        339,
+        4,
+        192,
+        244,
+        768,
+        1525,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        106,
+        1693,
+        1362,
+        1444,
+        847,
+        1533,
+        1608,
+        1446,
+        242,
+        0,
+        1671,
+        1064,
+        1992,
+        2217,
+        2687,
+        1248,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        481
+      ],
+      "time": [
+        1791993600,
+        1791997200,
+        1792000800,
+        1792004400,
+        1792008000,
+        1792011600,
+        1792015200,
+        1792018800,
+        1792022400,
+        1792026000,
+        1792029600,
+        1792033200,
+        1792036800,
+        1792040400,
+        1792044000,
+        1792047600,
+        1792051200,
+        1792054800,
+        1792058400,
+        1792062000,
+        1792065600,
+        1792069200,
+        1792072800,
+        1792076400,
+        1792080000,
+        1792083600,
+        1792087200,
+        1792090800,
+        1792094400,
+        1792098000,
+        1792101600,
+        1792105200,
+        1792108800,
+        1792112400,
+        1792116000,
+        1792119600,
+        1792123200,
+        1792126800,
+        1792130400,
+        1792134000,
+        1792137600,
+        1792141200,
+        1792144800,
+        1792148400,
+        1792152000,
+        1792155600,
+        1792159200,
+        1792162800,
+        1792166400,
+        1792170000,
+        1792173600,
+        1792177200,
+        1792180800,
+        1792184400,
+        1792188000,
+        1792191600,
+        1792195200,
+        1792198800,
+        1792202400,
+        1792206000,
+        1792209600
+      ]
+    },
+    {
+      "metric": "DbSizepkg",
+      "start": "2026-10-15 00:00:00",
+      "end": "2026-10-17 13:00:00",
+      "statistics": "last",
+      "samples": 62,
+      "sum": 0,
+      "max": 0,
+      "latest": 0,
+      "error": null,
+      "series": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "time": [
+        1791993600,
+        1791997200,
+        1792000800,
+        1792004400,
+        1792008000,
+        1792011600,
+        1792015200,
+        1792018800,
+        1792022400,
+        1792026000,
+        1792029600,
+        1792033200,
+        1792036800,
+        1792040400,
+        1792044000,
+        1792047600,
+        1792051200,
+        1792054800,
+        1792058400,
+        1792062000,
+        1792065600,
+        1792069200,
+        1792072800,
+        1792076400,
+        1792080000,
+        1792083600,
+        1792087200,
+        1792090800,
+        1792094400,
+        1792098000,
+        1792101600,
+        1792105200,
+        1792108800,
+        1792112400,
+        1792116000,
+        1792119600,
+        1792123200,
+        1792126800,
+        1792130400,
+        1792134000,
+        1792137600,
+        1792141200,
+        1792144800,
+        1792148400,
+        1792152000,
+        1792155600,
+        1792159200,
+        1792162800,
+        1792166400,
+        1792170000,
+        1792173600,
+        1792177200,
+        1792180800,
+        1792184400,
+        1792188000,
+        1792191600,
+        1792195200,
+        1792198800,
+        1792202400,
+        1792206000,
+        1792209600,
+        1792213200
+      ]
+    },
+    {
+      "metric": "FunctionInvocation",
+      "start": "2026-10-15 00:00:00",
+      "end": "2026-10-17 13:00:00",
+      "statistics": "sum",
+      "samples": 57,
+      "sum": 12392,
+      "max": 1198,
+      "latest": 0,
+      "error": null,
+      "series": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        233,
+        295,
+        59,
+        23,
+        157,
+        0,
+        96,
+        143,
+        458,
+        708,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        105,
+        777,
+        732,
+        702,
+        345,
+        838,
+        732,
+        695,
+        71,
+        0,
+        784,
+        554,
+        986,
+        1198,
+        1173,
+        528,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "time": [
+        1791993600,
+        1791997200,
+        1792000800,
+        1792004400,
+        1792008000,
+        1792011600,
+        1792015200,
+        1792018800,
+        1792022400,
+        1792026000,
+        1792029600,
+        1792033200,
+        1792036800,
+        1792040400,
+        1792044000,
+        1792047600,
+        1792051200,
+        1792054800,
+        1792058400,
+        1792062000,
+        1792065600,
+        1792069200,
+        1792072800,
+        1792076400,
+        1792080000,
+        1792083600,
+        1792087200,
+        1792090800,
+        1792094400,
+        1792098000,
+        1792101600,
+        1792105200,
+        1792108800,
+        1792112400,
+        1792116000,
+        1792119600,
+        1792123200,
+        1792126800,
+        1792130400,
+        1792134000,
+        1792137600,
+        1792141200,
+        1792144800,
+        1792148400,
+        1792152000,
+        1792155600,
+        1792159200,
+        1792162800,
+        1792166400,
+        1792170000,
+        1792173600,
+        1792177200,
+        1792180800,
+        1792184400,
+        1792188000,
+        1792191600,
+        1792195200
+      ]
+    }
+  ],
+  "localComparison": {
+    "source": "local synthetic database; not a cloud bill or device benchmark",
+    "records": {
+      "moments": 160,
+      "memories": 120,
+      "media": 500,
+      "wishes": 80
+    },
+    "rows": [
+      {
+        "action": "profile.get",
+        "before": {
+          "operations": 8,
+          "documentsReturned": 8
+        },
+        "after": {
+          "operations": 1,
+          "documentsReturned": 1
+        },
+        "sameResult": true
+      },
+      {
+        "action": "space.get",
+        "before": {
+          "operations": 8,
+          "documentsReturned": 8
+        },
+        "after": {
+          "operations": 3,
+          "documentsReturned": 3
+        },
+        "sameResult": true
+      },
+      {
+        "action": "weather.pair",
+        "before": {
+          "operations": 8,
+          "documentsReturned": 8
+        },
+        "after": {
+          "operations": 4,
+          "documentsReturned": 4
+        },
+        "sameResult": true
+      },
+      {
+        "action": "moment.list",
+        "before": {
+          "operations": 18,
+          "documentsReturned": 788
+        },
+        "after": {
+          "operations": 18,
+          "documentsReturned": 328
+        },
+        "sameResult": true
+      },
+      {
+        "action": "moment.calendar",
+        "before": {
+          "operations": 18,
+          "documentsReturned": 788
+        },
+        "after": {
+          "operations": 18,
+          "documentsReturned": 328
+        },
+        "sameResult": true
+      },
+      {
+        "action": "memory.list",
+        "before": {
+          "operations": 18,
+          "documentsReturned": 788
+        },
+        "after": {
+          "operations": 16,
+          "documentsReturned": 248
+        },
+        "sameResult": true
+      },
+      {
+        "action": "wish.list",
+        "before": {
+          "operations": 16,
+          "documentsReturned": 588
+        },
+        "after": {
+          "operations": 10,
+          "documentsReturned": 68
+        },
+        "sameResult": true
+      },
+      {
+        "action": "checkin.calendar",
+        "before": {
+          "operations": 12,
+          "documentsReturned": 8
+        },
+        "after": {
+          "operations": 10,
+          "documentsReturned": 8
+        },
+        "sameResult": true
+      },
+      {
+        "action": "moment.get",
+        "before": {
+          "operations": 18,
+          "documentsReturned": 788
+        },
+        "after": {
+          "operations": 12,
+          "documentsReturned": 12
+        },
+        "sameResult": true
+      },
+      {
+        "action": "memory.get",
+        "before": {
+          "operations": 18,
+          "documentsReturned": 788
+        },
+        "after": {
+          "operations": 12,
+          "documentsReturned": 12
+        },
+        "sameResult": true
+      }
+    ]
+  },
+  "validation": {
+    "localChecks": 266,
+    "passed": 266,
+    "liveBusinessCalls": false,
+    "deviceValidation": false
+  },
+  "deployment": {
+    "FunctionName": "piggymiApi",
+    "Status": "Active",
+    "CodeResult": "success",
+    "ModTime": "2026-10-17 13:27:24",
+    "Runtime": "Nodejs20.19",
+    "Timeout": 15,
+    "MemorySize": 256,
+    "deployedFilesMatchLocal": {
+      "cloud-store.js": true,
+      "handler.js": true,
+      "domain/actions.js": true,
+      "data/local-store.js": true
+    }
+  }
+}

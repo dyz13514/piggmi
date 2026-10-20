@@ -1,0 +1,26 @@
+@import '../../styles/motion.wxss';
+@import '../../pages/me/index.wxss';
+.couple-layer { position:fixed;inset:0;z-index:2500; }
+.couple-surface { position:absolute;inset:0;background:#fcfafc;opacity:0;transition:opacity 430ms ease; }
+.couple-scroll { height:100%; }
+.joined .couple-surface { opacity:1; }
+.flying-avatar { position:fixed;z-index:2;border-radius:50%;border:3rpx solid #fcfafc;box-sizing:border-box;background:#f3dfe6;transform-origin:top left;transform:translate3d(0,0,0) scale(1);transition:transform 620ms cubic-bezier(.22,.72,.2,1),opacity 430ms;pointer-events:none; }
+.flying-partner { opacity:0;transform:translate3d(12px,0,0) scale(.6); }
+.joined .flying-own { transform:translate3d(var(--own-x),var(--pair-y),0) scale(var(--pair-scale)); }
+.joined .flying-partner { opacity:1;transform:translate3d(var(--partner-x),var(--pair-y),0) scale(var(--pair-scale)); }
+.flying-empty { display:flex;align-items:center;justify-content:center;color:#b7839e;font-size:36rpx; }
+.closing .flying-avatar { transition-duration:450ms; }
+.panel-page { padding-bottom:calc(40rpx + env(safe-area-inset-bottom)); }
+
+.pair-portraits { visibility:hidden;height:144rpx;gap:0; }
+.pair-avatar { width:144rpx;height:144rpx; }
+
+.pair-names { gap:12rpx;align-items:flex-start; }
+.pair-name { width:auto;line-height:1.6; }
+.portraits-settled .pair-portraits { visibility:visible; }
+.portraits-settled .flying-avatar { visibility:hidden; }
+.pair-names,.settings-row,.inline-panel { opacity:0;transform:translateY(18rpx);transition:opacity 320ms ease,transform 380ms ease; }
+.joined .pair-names,.joined .settings-row,.joined .inline-panel { opacity:1;transform:translateY(0);transition-delay:200ms; }
+.closing .pair-names,.closing .settings-row,.closing .inline-panel { transition-delay:0ms; }
+.motion-off .couple-surface,.motion-off .flying-avatar,.motion-off .pair-names,.motion-off .settings-row,.motion-off .inline-panel { transition:none; }
+@media (prefers-reduced-motion:reduce) { .couple-surface,.flying-avatar,.pair-names,.settings-row,.inline-panel { transition:none; } }

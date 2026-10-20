@@ -1,0 +1,43 @@
+<view class="page welcome-page {{motionClass}}">
+  <view class="welcome-mark"><image src="/images/pair/pig-small.png" /><image src="/images/pair/rabbit-small.png" /></view>
+  <view class="title">我们的小空间</view>
+  <view wx:if="{{!authenticated}}" class="welcome-copy">用你的微信，留住属于你们的日常。</view>
+  <view wx:if="{{error}}" class="error">{{error}}<button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="small-button" bindtap="onRetry">重试</button></view>
+  <view wx:if="{{refreshError}}" class="refresh-hint" bindtap="onRetry" role="status">{{refreshError}} · 点此重试</view>
+  <view wx:if="{{loading}}" class="muted">正在读取你的账号…</view>
+  <block wx:elif="{{!authenticated || !started}}">
+    <view wx:if="{{needsConsent}}" class="consent-row" bindtap="onConsent" role="checkbox" aria-checked="{{agreed}}">
+      <view class="consent-box {{agreed ? 'checked' : ''}}">{{agreed ? '✓' : ''}}</view>
+      <view class="consent-text">我已阅读并同意<text class="consent-link" catchtap="onShowAgreement" data-kind="user">《用户协议》</text>和<text class="consent-link" catchtap="onShowAgreement" data-kind="privacy">《隐私政策》</text>，同意使用当前微信身份创建账号。</view>
+    </view>
+    <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="primary-button" bindtap="onEnter" disabled="{{busy || (needsConsent && !agreed)}}" loading="{{busy}}">微信登录</button>
+    <view class="notice">首次登录会创建你的账号。已有账号会恢复原来的资料和空间。</view>
+  </block>
+  <view wx:elif="{{profile}}" class="welcome-profile"><view class="section-title">先认识一下你</view><view class="muted">设置你的头像、昵称和性别，再创建或加入双人空间。</view><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="avatar-choice" bindtap="onChooseAvatar" disabled="{{busy}}"><image src="{{avatarSrc}}" mode="aspectFill" /><text>选择头像</text></button><avatar-picker selected="{{profile.avatarPath ? '' : profile.avatarKind}}" busy="{{busy}}" bindselect="onPreset" /><input class="input" type="nickname" value="{{nickname}}" bindinput="onNickname" maxlength="20" placeholder="你的昵称" disabled="{{busy}}" /><label class="label">性别</label><view class="gender-options"><button class="gender-choice {{gender === 'male' ? 'chosen' : ''}}" data-gender="male" bindtap="onGender" disabled="{{busy}}">男</button><button class="gender-choice {{gender === 'female' ? 'chosen' : ''}}" data-gender="female" bindtap="onGender" disabled="{{busy}}">女</button></view><text class="muted">女方记录经期与排卵，男方查看共享记录、送上关心。</text><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="primary-button" bindtap="onSave" loading="{{busy}}" disabled="{{busy || !nickname || !gender}}">保存并继续</button></view>
+  <view wx:if="{{showAgreement}}" class="agreement-mask" bindtap="onCloseAgreement">
+    <view class="agreement-panel" catchtap="onStop">
+      <view class="section-title">{{showAgreement === 'user' ? '用户协议' : '隐私政策'}}</view>
+      <scroll-view scroll-y class="agreement-body">
+        <view wx:if="{{showAgreement === 'user'}}" class="agreement-text">「我们的小空间」是一款双人记录小程序。
+
+1. 账号：你点击「微信登录」并勾选同意后，我们使用微信为小程序分配的匿名标识（OpenID 派生 ID）为你创建账号，不获取你的微信昵称、头像、手机号等个人资料；昵称和头像由你主动填写和选择。
+2. 内容：你在空间内创建的心愿、倒计时、日常、回忆和照片，仅用于在本小程序内向你和配对成员展示。
+3. 责任：请勿保存违法违规内容；因你发布的内容引起的责任由你自行承担。
+4. 注销：你可以随时在「账号与绑定」中注销账号，账号及全部关联数据将被删除。
+5. 本协议可能随服务调整更新，更新后会在页面提示。</view>
+        <view wx:else class="agreement-text">我们非常重视你的个人信息保护。
+
+1. 我们收集的信息：微信为小程序分配的匿名标识（OpenID 派生 ID，用于识别账号）；你主动填写的昵称、头像、性别和空间内容；必要的设备信息（由微信框架提供）。
+2. 信息的使用：上述信息仅用于提供账号识别、内容存储与配对分享功能，不用于任何广告或第三方营销。
+3. 信息的存储：内容保存在微信云开发环境中，仅你和配对成员可见（私密内容仅自己可见）。
+4. 信息的删除：注销账号后，你的账号与全部关联数据将被删除。
+5. 可选天气功能：仅在你主动开启并授权后读取模糊位置，将取整后约十公里范围的坐标经云函数发送至 Open-Meteo 查询天气；不持续追踪，不保存设备定位点或历史轨迹。城市名通过公开城市表在云端识别。你也可以手动搜索城市；搜索词与所选城市的大致坐标会发送到 Open-Meteo。选择的城市及公开城市中心位置会同步到云端，用于任一方打开首页时刷新已共享城市的天气；个人天气缓存保存在本机，可在天气设置中清除。设置城市后默认向当前伴侣共享天气，可以随时关闭。对方只能看到城市／附近地区名称、最新天气和更新时间，不会收到设备定位坐标。关闭共享会清除共享天气，解除配对后停止向对方提供天气。Open-Meteo 的服务可能在境外处理查询，不接收你的账号标识或空间内容。
+6. 日常与回忆地点：只有你主动填写地点，或通过微信地图选点并保存记录时，才保存地点名称、地址细节和你选定的地图位置。地点与对应记录一起供当前空间成员查看；作者可修改或清空。手写地点不生成地图坐标，地图位置通过重新选点修改。珍藏后的回忆地点是独立副本。我们不在后台自动采集或发布你的实时位置。
+7. 经期记录：仅在本人主动保存或开启后，保存本人填写的月经与排卵日期、可选备注、周期设置和手动调整的预计日期，供本人及当前已配对伴侣在小程序内查看。只有本人可编辑，随时可关闭伴侣可见；解绑后本人保留历史，新配对不会自动获得旧关系的记录。预计日期仅根据填写信息和已有记录估算，不用于诊断。经期数据单独存于私有数据表，只经云函数校验权限后提供，不接微信消息推送。注销账号会删除本人的经期数据。
+8. 节日按当天日期识别，不读取手机私人日程。
+9. 如你有任何疑问，可以通过小程序内反馈渠道联系我们。</view>
+      </scroll-view>
+      <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="small-button" bindtap="onCloseAgreement">我知道了</button>
+    </view>
+  </view>
+</view>

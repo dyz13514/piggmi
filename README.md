@@ -1,12 +1,40 @@
-# 云开发 quickstart
+# Piggymi
 
-这是云开发的快速启动指引，其中演示了如何上手使用云开发的三大基础能力：
+两个人使用的私密微信小程序：日常、心愿、回忆，以及头像打开的「我们」。支持云端同步，保留独立的本地演示模式。
 
-- 数据库：一个既可在小程序前端操作，也能在云函数中读写的 JSON 文档型数据库
-- 文件存储：在小程序前端直接上传/下载云端文件，在云开发控制台可视化管理
-- 云函数：在云端运行的代码，微信私有协议天然鉴权，开发者只需编写业务逻辑代码
+微信开发者工具导入项目根目录即可。实际运行配置在 `miniprogram/config/runtime.js`；不要清空缓存来切换运行模式。
 
-## 参考文档
+本地检查需要 Node.js 20 或以上、Python 3。根目录没有需要安装的 npm 依赖；云函数依赖在部署时安装。只有重新生成图片素材时才需要 Pillow。
 
-- [云开发文档](https://developers.weixin.qq.com/miniprogram/dev/wxcloud/basis/getting-started.html)
+## 开发入口
 
+```sh
+npm run build:cloud   # 将共享领域规则同步到云函数
+npm test             # 在本地运行全部自动测试，不连接线上数据库
+python3 scripts/check-package-size.py
+```
+
+改动 `miniprogram/domain` 或 `miniprogram/data/local-store.js` 后，先构建再测试。构建不会部署云函数，也不会发布小程序。
+
+## 文件导航
+
+| 目录 | 用途 |
+| --- | --- |
+| `miniprogram/pages`、`components`、`templates`、`styles` | 页面、组件、共用界面和样式 |
+| `miniprogram/services` | 客户端状态、缓存、媒体、交互与微信能力 |
+| `miniprogram/domain` | 本地与云端共用的业务规则，修改源头 |
+| `cloudfunctions/piggymiApi` | 云端身份、事务、媒体权限、天气和通知；domain/data 中包含构建副本 |
+| `assets/avatars` | 动物头像原图与生成记录；小程序使用 `miniprogram/images/pair` 中的小图 |
+| `logo.png` | 小程序吉祥物原图，不进入小程序包 |
+| `tests` | 本地回归测试与数据库替身，分类见目录内 README |
+| `scripts` | 构建、部署准备、版本上传、素材生成和本地测量 |
+| `docs` | 当前功能、维护、验收和通知说明 |
+
+`project.config.json` 是共享项目配置；开发工具自动生成的 `project.private.config.json`、本机临时文件、依赖目录和密钥文件不提交。AppSecret 等凭据通过环境变量提供，不能写进源码。仓库保留云函数构建副本，方便直接导入和部署；修改仍以共享源文件为准。
+
+- [功能与权限](docs/product.md)
+- [架构](docs/architecture.md)
+- [开发与部署](docs/development.md)
+- [人工验收](docs/testing.md)
+- [微信通知](docs/notifications.md)
+- [本轮清理与备份](docs/cleanup.md)

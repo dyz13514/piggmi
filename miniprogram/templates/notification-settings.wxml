@@ -1,0 +1,17 @@
+<template name="notification-settings">
+    <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="content-row settings-row" bindtap="onOpenNotify" disabled="{{!profile || busy}}"><image class="settings-icon" src="/images/ui/heart.png" /><view class="row-body">通知设置<text class="notify-entry-note">选择想收到的微信提醒</text></view><text class="chevron">{{section === 'notify' ? '−' : '＋'}}</text></button>
+    <view wx:if="{{section === 'notify'}}" class="inline-panel notify-panel">
+      <view wx:if="{{!isCloud}}" class="notice">本地测试模式不发送微信通知。</view>
+      <block wx:else><text wx:if="{{busy && !notify.modules.length}}" class="notify-status">正在读取通知设置…</text>
+        <view class="notify-module" wx:for="{{notify.modules}}" wx:key="key">
+          <view class="preference-row notify-row"><text>{{item.label}}</text><switch checked="{{item.enabled}}" color="#b7839e" bindchange="onNotifyModule" data-key="{{item.key}}" disabled="{{busy || notify.subscribing}}" /></view>
+          <view class="notify-module-footer"><text class="notify-status">{{item.status}}</text><button wx:if="{{item.configured && item.enabled}}" class="text-button notify-single" bindtap="onNotifySubscribe" data-key="{{item.key}}" disabled="{{busy || notify.subscribing}}" hover-class="ui-pressed">订阅此类</button></view>
+        </view>
+        <text class="hint notify-hint">开关只决定是否发送。微信通知按条授权，点下面的按钮订阅，每次主动订阅增加对应模板的授权次数，发送后消耗一次。批量订阅每次最多 3 类，再点一次继续其余；也可以单独订阅某一类。</text>
+        <text class="hint notify-hint">经期只在对方登记新的经期记录时提醒一次；纪念日在当天和设置的提前天数各提醒一次，没有纪念日就不会提醒。</text>
+        <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="primary-button" bindtap="onNotifySubscribe" disabled="{{busy || notify.subscribing || !notify.supported}}" loading="{{notify.subscribing}}">{{notify.subscribing ? '正在订阅…' : notify.nextBatch ? '继续订阅其余通知' : '订阅微信通知'}}</button>
+        <text wx:if="{{notify.granted !== null}}" class="notify-status">上次订阅成功 {{notify.granted}} 条。</text>
+        <text wx:if="{{!busy && !notify.supported}}" class="notice">通知设置暂未加载成功，请稍后重试。</text>
+      </block>
+    </view>
+</template>

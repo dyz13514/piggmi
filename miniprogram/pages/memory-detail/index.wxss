@@ -1,0 +1,2 @@
+.story-title { margin-bottom:22rpx; }
+.story-text { margin-top:32rpx; font-size:30rpx; line-height:1.9; }

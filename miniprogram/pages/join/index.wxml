@@ -1,0 +1,22 @@
+<view class="page {{motionClass}}">
+  <page-header title="接受邀请" />
+  <view wx:if="{{!isCloud}}" class="notice">本地测试 · 请使用另一测试账号生成的邀请码</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:if="{{refreshError}}" class="refresh-hint" bindtap="onRetry">{{refreshError}} · 点此重试</view>
+  <view wx:if="{{loading}}" class="muted">正在读取账号…</view>
+  <view wx:elif="{{profile}}" class="panel">
+    <view class="label">当前账号：{{profile.nickname}}</view>
+    <label class="label" for="invite">对方的邀请码</label>
+    <input id="invite" class="input" value="{{token}}" bindinput="onTokenInput" placeholder="粘贴对方发来的邀请码" maxlength="100" disabled="{{busy}}" />
+    <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="primary-button" bindtap="onConfirmJoin" loading="{{busy}}" disabled="{{busy || !token}}">立即配对</button>
+    <view wx:if="{{preview}}" class="confirmation">
+      <image class="invite-mark" src="/images/ui/link.png" />
+      <view class="section-title">{{preview.inviterNickname}} {{preview.status === 'joined' ? '已与你配对' : '邀请你配对'}}</view>
+      <view wx:if="{{preview.reason}}" class="muted">{{preview.reason}}</view>
+      <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" wx:if="{{preview.status === 'joined'}}" class="primary-button" bindtap="onEnterSpace">进入我们的空间</button>
+    </view>
+    <view wx:elif="{{space}}" class="hint">输入对方的邀请码即可配对，两边的内容都会保留。</view>
+    <view class="hint">配对后你们各自的内容都会保留，双方都能看到对方的记录。</view>
+    <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="text-button" bindtap="onCancelInvite" disabled="{{busy}}">返回此刻</button>
+  </view>
+</view>

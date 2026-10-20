@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "我们的小空间",
+  "usingComponents": {
+    "avatar-picker": "/components/avatar-picker/index"
+  }
+}

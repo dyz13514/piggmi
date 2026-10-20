@@ -1,0 +1,2 @@
+.list-cover { width:146rpx; height:158rpx; border-radius:22rpx; flex-shrink:0; }
+.list-excerpt { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }

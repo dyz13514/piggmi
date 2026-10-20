@@ -1,0 +1,24 @@
+.story-title { margin-bottom:22rpx; }
+.story-text { margin-top:32rpx; font-size:30rpx; line-height:1.9; }
+
+.detail-mood { display:flex; align-items:center; gap:8rpx; color:#8d5877; }
+
+.comments-area { margin:36rpx 0 30rpx;padding-top:26rpx;border-top:1rpx solid #ede7ef; }
+.comments-heading { display:flex;align-items:baseline;gap:14rpx;margin-bottom:8rpx; }
+.comments-heading .section-title { margin:0; }
+.comment-count { font-size:22rpx;color:#a193aa; }
+.comments-empty { margin:20rpx 0 26rpx;font-size:24rpx; }
+.comment-row { display:flex;align-items:flex-start;gap:16rpx;padding:24rpx 0;border-bottom:1rpx solid #f0eaf2; }
+.comment-avatar { display:block;width:54rpx;height:54rpx;flex-shrink:0;border-radius:50%;background:#f1eaf3; }
+.comment-body { flex:1;min-width:0; }
+.comment-head { display:flex;align-items:center;gap:12rpx;min-height:34rpx; }
+.comment-author { flex:1;min-width:0;font-size:24rpx;line-height:1.5;color:#75637f;overflow-wrap:anywhere; }
+.mine .comment-author { color:#9b6482; }
+.comment-time { display:block;font-size:20rpx;line-height:1.5;color:#a99bae;margin-top:2rpx; }
+.comment-remove.comment-remove { flex-shrink:0;width:auto;min-width:56rpx;box-sizing:border-box;margin:0;padding:5rpx 0 5rpx 10rpx;font-size:21rpx;line-height:1.5;color:#a48b9b;background:transparent;border-radius:12rpx; }
+.comment-remove::after,.comment-send::after { border:0; }
+.comment-text { margin-top:12rpx;font-size:27rpx;line-height:1.8;color:#5b5261;white-space:pre-wrap;overflow-wrap:anywhere; }
+.comment-composer { display:flex;gap:10rpx;align-items:flex-end;margin-top:24rpx;padding:10rpx;box-sizing:border-box;border-radius:26rpx;background:#f3edf5; }
+.comment-input { display:block;flex:1;width:0;min-width:0;min-height:64rpx;max-height:200rpx;box-sizing:border-box;padding:12rpx 14rpx;font-size:26rpx;line-height:1.6;color:#514659;background:transparent; }
+.comment-placeholder { color:#a193aa; }
+.comment-send.comment-send { display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:auto;min-width:100rpx;height:64rpx;box-sizing:border-box;margin:0;padding:0 20rpx;border-radius:19rpx;font-size:24rpx;font-weight:500;line-height:1.4;background:#ead1dd;color:#77415e; }

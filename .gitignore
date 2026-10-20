@@ -12,3 +12,27 @@ $RECYCLE.BIN/
 
 # Node.js
 node_modules/
+*.log
+coverage/
+
+# Local WeChat Developer Tools preferences (keep project.config.json shared)
+project.private.config.json
+
+# Credentials belong in environment variables or local files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python asset-generation caches
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local assistant scratch files and upload counter
+.superpowers/
+.workbuddy/
+.upload-build

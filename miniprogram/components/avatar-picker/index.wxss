@@ -1,0 +1,21 @@
+@import '../../styles/motion.wxss';
+:host { display:block;width:100%; }
+button::after { border:0; }
+.animal-picker { margin:12rpx 0 24rpx;color:#756779; }
+.picker-toggle.picker-toggle { display:flex;align-items:center;justify-content:space-between;gap:16rpx;width:100%;box-sizing:border-box;margin:0;padding:19rpx 22rpx;background:#eee6f0;border-radius:20rpx;line-height:1.6;font-size:25rpx;color:#8b637e;text-align:left; }
+.picker-current { display:flex;align-items:center;gap:12rpx;color:#a08da5;font-size:21rpx; }
+.picker-chevron { display:block;line-height:1;transition:transform 220ms ease; }
+.picker-chevron.expanded { transform:rotate(180deg); }
+.picker-groups { padding:6rpx 0 2rpx;animation:animals-in 220ms ease-out; }
+.picker-group { margin-top:24rpx; }
+.group-name { display:block;margin:0 0 16rpx 6rpx;font-size:23rpx;color:#a08da5; }
+.animal-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14rpx 10rpx; }
+.animal-option.animal-option { display:flex;flex-direction:column;align-items:center;gap:9rpx;width:100%;min-width:0;box-sizing:border-box;margin:0;padding:10rpx 3rpx;border-radius:20rpx;background:transparent;line-height:1.4;font-size:22rpx;color:#89788f; }
+.animal-option.chosen { background:#eedee9;color:#855671; }
+.animal-portrait { position:relative;width:96rpx;height:96rpx;max-width:100%; }
+.animal-portrait image { display:block;width:100%;height:100%; }
+.animal-check { position:absolute;bottom:0;right:0;display:flex;align-items:center;justify-content:center;width:28rpx;height:28rpx;border:3rpx solid #fcfafc;border-radius:50%;background:#b7809d;color:#fff;font-size:20rpx;line-height:1; }
+.animal-name { white-space:nowrap; }
+@keyframes animals-in { from {opacity:0;transform:translateY(-5rpx);} to {opacity:1;transform:none;} }
+.motion-off .picker-groups { animation:none; }.motion-off .picker-chevron { transition:none; }
+@media (prefers-reduced-motion:reduce) { .picker-groups {animation:none;}.picker-chevron {transition:none;} }

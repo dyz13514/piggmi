@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "回忆册",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-header": "/components/page-header/index",
+    "mood-face": "/components/mood-face/index"
+  }
+}

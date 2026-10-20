@@ -1,0 +1,15 @@
+{
+  "navigationBarTitleText": "回忆",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "avatar-entry": "/components/avatar-entry/index",
+    "daily-timeline": "/components/daily-timeline/index",
+    "mood-face": "/components/mood-face/index",
+    "compose-entry": "/components/compose-entry/index",
+    "gallery-viewer": "/components/gallery-viewer/index",
+    "checkin-panel": "/components/checkin-panel/index",
+    "bottom-sheet": "/components/bottom-sheet/index",
+    "mood-editor": "/components/mood-editor/index"
+  },
+  "enablePullDownRefresh": true
+}

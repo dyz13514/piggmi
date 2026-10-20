@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "头像与昵称",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-header": "/components/page-header/index",
+    "avatar-picker": "/components/avatar-picker/index"
+  }
+}

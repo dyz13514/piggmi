@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "这次的计划",
+  "enablePullDownRefresh": true,
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-header": "/components/page-header/index"
+  }
+}

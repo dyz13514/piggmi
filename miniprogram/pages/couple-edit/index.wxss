@@ -1,0 +1,3 @@
+@import '../../styles/couple-features.wxss';
+
+.cover-preview {height:360rpx;}

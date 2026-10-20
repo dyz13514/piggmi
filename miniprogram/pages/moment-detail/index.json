@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "随手分享",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-header": "/components/page-header/index",
+    "mood-face": "/components/mood-face/index"
+  },
+  "enablePullDownRefresh": true
+}

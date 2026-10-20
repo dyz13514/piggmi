@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "navigationBarTitleText": "经期与排卵记录",
+  "usingComponents": {
+    "page-header": "/components/page-header/index",
+    "bottom-sheet": "/components/bottom-sheet/index"
+  }
+}

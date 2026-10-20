@@ -1,19 +1,21 @@
-// app.js
+const invites = require('./services/invite-state.js');
+const config = require('./config/runtime.js');
+const { createRuntime } = require('./services/client.js');
+const autoUpdate = require('./services/auto-update.js');
 App({
-  onLaunch: function () {
-    this.globalData = {
-      // env 参数说明：
-      // env 参数决定接下来小程序发起的云开发调用（wx.cloud.xxx）会请求到哪个云环境的资源
-      // 此处请填入环境 ID, 环境 ID 可在微信开发者工具右上顶部工具栏点击云开发按钮打开获取
-      env: "",
-    };
-    if (!wx.cloud) {
-      console.error("请使用 2.2.3 或以上的基础库以使用云能力");
-    } else {
-      wx.cloud.init({
-        env: this.globalData.env,
-        traceUser: true,
-      });
-    }
+  globalData: {},
+  onLaunch(options = {}) {
+    this.globalData = { ...config, startupError: '' };
+    try { Object.assign(this.globalData, createRuntime(wx, config)); }
+    catch (error) { this.globalData.startupError = error.message || '初始化失败，请重试。'; }
+    autoUpdate.check(wx);
+    if (options.path === 'pages/join/index' && options.query) invites.remember(this,wx,options.query.token);
   },
+  onShow(options = {}) {
+    this.globalData.needsScopeCheck = true;
+    if(this.globalData.resumeUpdates)this.globalData.resumeUpdates();
+    if (autoUpdate.syncOnShow()) return;
+    if (options.path === 'pages/join/index' && options.query) invites.remember(this,wx,options.query.token);
+  },
+  onHide() { if(this.globalData.pauseUpdates)this.globalData.pauseUpdates(); }
 });

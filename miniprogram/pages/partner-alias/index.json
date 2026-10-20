@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "彼此的称呼",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-header": "/components/page-header/index"
+  }
+}

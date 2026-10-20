@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "编辑我们",
+  "enablePullDownRefresh": true,
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-header": "/components/page-header/index",
+    "cover-cropper": "/components/cover-cropper/index"
+  }
+}

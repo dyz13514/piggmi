@@ -1,0 +1,2 @@
+@import '../../styles/record-editor.wxss';
+.category-options { display:flex;flex-wrap:wrap;gap:14rpx; }

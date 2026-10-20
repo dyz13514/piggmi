@@ -1,0 +1,1 @@
+<view class="page-nav {{motionClass}}" style="padding-top:{{navTop}}px;min-height:{{navHeight}}px"><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="nav-back" bindtap="onBack" aria-label="返回"><image class="back-icon" src="/images/ui/back.png" /></button><text class="nav-title">{{title}}</text></view>

@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "加入空间",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "page-header": "/components/page-header/index"
+  },
+  "enablePullDownRefresh": true
+}
