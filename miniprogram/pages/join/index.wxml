@@ -1,4 +1,5 @@
-<view class="page {{motionClass}}">
+<page-meta page-style="{{pageStyle}}" />
+<view class="page {{motionClass}}" style="{{themeStyle}}">
   <page-header title="接受邀请" />
   <view wx:if="{{!isCloud}}" class="notice">本地测试 · 请使用另一测试账号生成的邀请码</view>
   <view wx:if="{{error}}" class="error">{{error}}</view>

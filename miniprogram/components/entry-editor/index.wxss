@@ -1,9 +1,9 @@
 @import '../../styles/motion.wxss';
 @import '../../styles/record-editor.wxss';
-.editor-heading-mark { display:flex;align-items:center;gap:14rpx; }
+.editor-heading-mark { display:flex;align-items:center;gap:var(--space-2,16rpx); }
 .editor-heading-mark image { width:40rpx;height:40rpx;flex-shrink:0; }
 :host { display:block;height:100%; }
 .entry-scroll { height:100%; }
 .entry-nav-space { box-sizing:content-box;margin-bottom:36rpx; }
 .editor-footer { z-index:2; }
-.category-options { display:flex;flex-wrap:wrap;gap:14rpx; }
+.category-options { display:flex;flex-wrap:wrap;gap:var(--space-2,16rpx); }

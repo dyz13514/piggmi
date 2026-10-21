@@ -1,2 +1,2 @@
-.confirmation { margin-top: 32rpx; padding-top: 24rpx; border-top: 1rpx solid #e3e7ed; }
+.confirmation { margin-top: 32rpx; padding-top: 24rpx; border-top: 1rpx solid var(--line,#e3e7ed); }
 .invite-mark { width:48rpx;height:48rpx;margin-bottom:18rpx;opacity:.75; }

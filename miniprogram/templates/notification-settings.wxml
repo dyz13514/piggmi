@@ -4,7 +4,7 @@
       <view wx:if="{{!isCloud}}" class="notice">本地测试模式不发送微信通知。</view>
       <block wx:else><text wx:if="{{busy && !notify.modules.length}}" class="notify-status">正在读取通知设置…</text>
         <view class="notify-module" wx:for="{{notify.modules}}" wx:key="key">
-          <view class="preference-row notify-row"><text>{{item.label}}</text><switch checked="{{item.enabled}}" color="#b7839e" bindchange="onNotifyModule" data-key="{{item.key}}" disabled="{{busy || notify.subscribing}}" /></view>
+          <view class="preference-row notify-row"><text>{{item.label}}</text><switch checked="{{item.enabled}}" color="{{themeAccent || '#b7839e'}}" bindchange="onNotifyModule" data-key="{{item.key}}" disabled="{{busy || notify.subscribing}}" /></view>
           <view class="notify-module-footer"><text class="notify-status">{{item.status}}</text><button wx:if="{{item.configured && item.enabled}}" class="text-button notify-single" bindtap="onNotifySubscribe" data-key="{{item.key}}" disabled="{{busy || notify.subscribing}}" hover-class="ui-pressed">订阅此类</button></view>
         </view>
         <text class="hint notify-hint">开关只决定是否发送。微信通知按条授权，点下面的按钮订阅，每次主动订阅增加对应模板的授权次数，发送后消耗一次。批量订阅每次最多 3 类，再点一次继续其余；也可以单独订阅某一类。</text>

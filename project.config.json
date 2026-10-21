@@ -67,16 +67,7 @@
   "compileType": "miniprogram",
   "srcMiniprogramRoot": "miniprogram/",
   "packOptions": {
-    "ignore": [
-      {
-        "type": "file",
-        "value": "images/pair/pig.png"
-      },
-      {
-        "type": "file",
-        "value": "images/pair/rabbit.png"
-      }
-    ],
+    "ignore": [],
     "include": [
       {
         "type": "file",

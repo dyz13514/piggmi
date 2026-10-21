@@ -1,4 +1,4 @@
-<view class="checkin-panel {{motionClass}}">
+<view style="{{themeStyle}}" class="checkin-panel {{motionClass}}">
   <view class="checkin-heading"><view><text class="checkin-title">{{isToday ? '今天的打卡' : date}}</text><text class="checkin-subtitle">{{editable ? '轻点自己的格子，补记或修改这一天的完成' : '这一天，我们做到了什么'}}</text></view><button wx:if="{{canManage}}" class="checkin-add" hover-class="ui-pressed" bindtap="onCreate" disabled="{{busy}}">＋ 添加项目</button></view>
   <view wx:if="{{error && !sheetOpen}}" class="checkin-error" role="status">{{error}}<button class="checkin-link" bindtap="onRetry">重试</button></view>
   <view wx:if="{{loading}}" class="checkin-empty">正在看看今天的打卡…</view>

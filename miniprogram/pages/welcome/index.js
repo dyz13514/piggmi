@@ -1,3 +1,4 @@
+const {attachTheme}=require('../../services/themes.js');
 const { loadOverview, refresh, runAction, hide, clearScope, resultData } = require('../../services/page-state.js');
 const { avatar } = require('../../services/presentation.js');
 const invites = require('../../services/invite-state.js');
@@ -9,6 +10,7 @@ Page({
   getApplication() { return getApp(); }, getPlatform() { return wx; },
   onLoad(options = {}) { if(options.token) invites.remember(getApp(),wx,options.token); this._disposed=false; },
   onShow() {
+    attachTheme(this,wx,true);
     this._visible=true;
     const state=getApp().globalData;
     if(state.startupError) {this.setData({error:state.startupError,loading:false,busy:false});return;}

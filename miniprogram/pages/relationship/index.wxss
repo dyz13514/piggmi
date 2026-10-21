@@ -1,1 +1,1 @@
-.invite-code { display: block; overflow-wrap: anywhere; font-size: 30rpx; padding: 16rpx 0; }
+.invite-code { display: block; overflow-wrap: anywhere; font-size:var(--text-section,32rpx); padding: 16rpx 0; }

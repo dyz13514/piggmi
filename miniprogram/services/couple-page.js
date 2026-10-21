@@ -1,3 +1,4 @@
+const {themeData,saveTheme}=require('./themes.js');
 const { presetPath } = require('../domain/avatars.js');
 const { preferences, savePreferences, touch } = require('./feedback.js');
 const {attachUpdates,flushUpdates}=require('./page-updates.js');
@@ -12,7 +13,7 @@ function together(space) {
 }
 function createCouplePage(platform, getApplication, close) { return {
   updateTopics: [],
-  data: { wePage:{},coverFailed:false,isCloud: false, loading: false, busy: false, error: '', profile: null, space: null, members: [], nicknameInput: '', genderInput:'', preferences: { motion:true, haptics:true }, section: '', aliasInput: '', showTestTools: false, navTop: 48, navHeight: 32, headerUser: null, partner: null, relationshipStartDate:'', relationshipToday:'', togetherDays:0, startDateInput:'',
+  data: { ...themeData(platform),themeError:'',wePage:{},coverFailed:false,isCloud: false, loading: false, busy: false, error: '', profile: null, space: null, members: [], nicknameInput: '', genderInput:'', preferences: { motion:true, haptics:true }, section: '', aliasInput: '', showTestTools: false, navTop: 48, navHeight: 32, headerUser: null, partner: null, relationshipStartDate:'', relationshipToday:'', togetherDays:0, startDateInput:'',
     testAccounts: [{ id: 'demo-a', label: '测试账号 A' }, { id: 'demo-b', label: '测试账号 B' }, { id: 'demo-outsider', label: '第三个账号' }],
     notify: { modules: [], supported: false, subscribing: false, granted: null } },
   onPullDownRefresh() { return refresh(this); },
@@ -71,6 +72,13 @@ function createCouplePage(platform, getApplication, close) { return {
   onOpenAlias() { if (this.data.partner) this.setData({ section: this.data.section === 'alias' ? '' : 'alias' }); },
   onAliasInput(event) { this.setData({ aliasInput: event.detail.value }); },
   onAliasSave() { return runAction(this, client => client.call('profile.alias', { alias: this.data.aliasInput }), profile => { touch(platform);this.setData({ profile, ...pair(profile, this.data.members) }); if (platform.showToast) platform.showToast({ title: '称呼已保存', icon: 'success' }); }); },
+  onOpenTheme() { if(!this.data.busy)this.setData({section:this.data.section==='theme' ? '' : 'theme',themeError:''}); },
+  onThemeChoose(event) {
+    const id=event.currentTarget.dataset.theme;
+    if(this.data.busy || id===this.data.themeId)return;
+    try { const next=saveTheme(platform,id);this.setData({...next,themeError:''});touch(platform);if(platform.showToast)platform.showToast({title:'已切换为'+next.themeName,icon:'none'}); }
+    catch(error) {this.setData({themeError:error.message || '主题未保存，请重试。'});}
+  },
   onOpenFeedback() { this.setData({ section:this.data.section === 'feedback' ? '' : 'feedback' }); },
   onPreference(event) {
     const key = event.currentTarget.dataset.key; if (!['motion','haptics'].includes(key)) return;

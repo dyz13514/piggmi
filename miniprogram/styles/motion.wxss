@@ -1,6 +1,6 @@
 /* Shared by pages and isolated components. Hover classes retain release feedback. */
-button { transition:transform 320ms cubic-bezier(.2,.8,.25,1.25),background-color 260ms ease,color 260ms ease,opacity 230ms ease; transform-origin:center; }
-button.ui-pressed { transform:scale(.955); }
+button { transition:transform 180ms cubic-bezier(.2,.8,.25,1),background-color 180ms ease,color 180ms ease,opacity 180ms ease; transform-origin:center; }
+button.ui-pressed { transform:scale(.97);transition-duration:80ms; }
 .add-button.ui-pressed { transform:rotate(12deg) scale(.88); }
 .upload-button.ui-pressed .inline-icon { transform:rotate(12deg) scale(.92); }
 .inline-icon { transition:transform 320ms cubic-bezier(.2,.8,.25,1.25); }
@@ -8,7 +8,7 @@ button.ui-pressed { transform:scale(.955); }
 .inline-panel { animation:detail-unfold 420ms ease-out both; transform-origin:top; }
 .inline-panel .prose,.inline-panel .row-subtitle { animation:copy-arrive 360ms ease-out 45ms both; }
 .choice-track { position:relative; }
-.choice-track .choice-highlight { position:absolute;left:6rpx;top:6rpx;bottom:6rpx;width:calc((100% - 20rpx) / 2);border-radius:inherit;background:#fcfafc;pointer-events:none;transition:transform 440ms cubic-bezier(.2,.8,.25,1); }
+.choice-track .choice-highlight { position:absolute;left:8rpx;top:8rpx;bottom:8rpx;width:calc((100% - 24rpx) / 2);border-radius:var(--radius-pill,999rpx);background:var(--page,#fcfafc);pointer-events:none;transition:transform 280ms cubic-bezier(.2,.8,.25,1); }
 .choice-track .choice-highlight.choice-right { transform:translateX(calc(100% + 8rpx)); }
 .choice-track .filter-button,.choice-track .segment-button { position:relative;z-index:1; }
 .choice-track .filter-button.selected,.choice-track .segment-button.chosen { background:transparent;animation:none; }

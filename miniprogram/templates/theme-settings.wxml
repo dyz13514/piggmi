@@ -1,0 +1,9 @@
+<template name="theme-settings">
+<button class="content-row settings-row" bindtap="onOpenTheme" disabled="{{busy}}" hover-class="ui-pressed" hover-start-time="0"><image class="settings-icon" src="/images/ui/flower.png" /><view class="row-body"><text>外观主题</text><text class="row-subtitle theme-current">{{themeName}}</text></view><text class="chevron">{{section === 'theme' ? '−' : '＋'}}</text></button>
+<view wx:if="{{section === 'theme'}}" class="inline-panel theme-settings">
+  <text class="theme-intro">选一种今天喜欢的颜色。</text>
+  <view class="theme-grid"><button wx:for="{{themeOptions}}" wx:key="id" class="theme-option {{themeId === item.id ? 'theme-chosen' : ''}}" style="--preview-bg:{{item.colors.page}};--preview-start:{{item.colors.cardStart}};--preview-end:{{item.colors.cardEnd}};--preview-accent:{{item.colors.accent}};--preview-ink:{{item.colors.ink}}" data-theme="{{item.id}}" bindtap="onThemeChoose" disabled="{{busy}}" aria-pressed="{{themeId === item.id}}" aria-label="切换为{{item.name}}" hover-class="ui-pressed" hover-start-time="0"><view class="theme-mini"><view class="theme-mini-heading"/><view class="theme-mini-card"><text>12</text><view class="theme-mini-dot" /></view><view class="theme-mini-line"/><view class="theme-mini-dock"><view/><view/><view/></view></view><view class="theme-option-label"><text>{{item.name}}</text><text class="theme-check">{{themeId === item.id ? '✓' : ''}}</text></view></button></view>
+  <text class="theme-local-note">只调整这台设备的配色，不影响对方。</text>
+  <view wx:if="{{themeError}}" class="error" role="alert">{{themeError}}</view>
+</view>
+</template>

@@ -1,8 +1,8 @@
-<view class="custom-editor">
+<view class="custom-editor" style="{{themeStyle}}">
   <view class="custom-tabs"><button class="custom-tab {{type === 'emoji' ? 'chosen' : ''}}" bindtap="onType" data-type="emoji" disabled="{{busy}}">输入表情</button><button class="custom-tab {{type === 'drawing' ? 'chosen' : ''}}" bindtap="onType" data-type="drawing" disabled="{{busy}}">画一张脸</button></view>
-  <input wx:if="{{type === 'emoji'}}" class="emoji-input" value="{{emoji}}" maxlength="48" bindinput="onEmoji" disabled="{{busy}}" placeholder="用手机键盘输入表情，如 🥹" aria-label="自定义心情表情" />
+  <input wx:if="{{type === 'emoji'}}" class="emoji-input" value="{{emoji}}" maxlength="48" bindinput="onEmoji" disabled="{{busy}}" placeholder-class="custom-placeholder" placeholder="用手机键盘输入表情，如 🥹" aria-label="自定义心情表情" />
   <view wx:else class="drawing-area"><text class="drawing-hint">在这张脸上画五官吧</text><view class="face-pad" catchtouchstart="onStart" catchtouchmove="onMove" catchtouchend="onEnd" catchtouchcancel="onEnd"><mood-face mood="custom" custom="{{preview}}" editor="{{true}}" /></view><view class="drawing-tools"><button class="drawing-tool" bindtap="onUndo" disabled="{{busy || !strokes.length}}">撤销一笔</button><button class="drawing-tool" bindtap="onClear" disabled="{{busy || !strokes.length}}">清空重画</button></view></view>
-  <input class="mood-name" value="{{label}}" maxlength="24" bindinput="onLabel" disabled="{{busy}}" placeholder="给心情起个名字（选填，最多 12 个字）" aria-label="心情名称" />
+  <input class="mood-name" value="{{label}}" maxlength="24" bindinput="onLabel" disabled="{{busy}}" placeholder-class="custom-placeholder" placeholder="给心情起个名字（选填，最多 12 个字）" aria-label="心情名称" />
   <view class="custom-preview"><mood-face mood="custom" custom="{{preview}}" large="{{true}}" /><text>{{label || '我的自定义心情'}}</text></view>
   <view wx:if="{{error}}" class="custom-error" role="alert">{{error}}</view>
   <button class="save-mood {{busy ? 'is-disabled' : ''}}" bindtap="onSave" disabled="{{busy}}" loading="{{busy}}">保存今天的心情</button>

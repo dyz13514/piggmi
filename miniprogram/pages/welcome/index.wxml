@@ -1,4 +1,5 @@
-<view class="page welcome-page {{motionClass}}">
+<page-meta page-style="{{pageStyle}}" />
+<view class="page welcome-page {{motionClass}}" style="{{themeStyle}}">
   <view class="welcome-mark"><image src="/images/pair/pig-small.png" /><image src="/images/pair/rabbit-small.png" /></view>
   <view class="title">我们的小空间</view>
   <view wx:if="{{!authenticated}}" class="welcome-copy">用你的微信，留住属于你们的日常。</view>

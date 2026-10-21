@@ -18,17 +18,17 @@ python3 scripts/check-package-size.py
 
 ## 文件导航
 
-| 目录 | 用途 |
-| --- | --- |
-| `miniprogram/pages`、`components`、`templates`、`styles` | 页面、组件、共用界面和样式 |
-| `miniprogram/services` | 客户端状态、缓存、媒体、交互与微信能力 |
-| `miniprogram/domain` | 本地与云端共用的业务规则，修改源头 |
-| `cloudfunctions/piggymiApi` | 云端身份、事务、媒体权限、天气和通知；domain/data 中包含构建副本 |
-| `assets/avatars` | 动物头像原图与生成记录；小程序使用 `miniprogram/images/pair` 中的小图 |
-| `logo.png` | 小程序吉祥物原图，不进入小程序包 |
-| `tests` | 本地回归测试与数据库替身，分类见目录内 README |
-| `scripts` | 构建、部署准备、版本上传、素材生成和本地测量 |
-| `docs` | 当前功能、维护、验收和通知说明 |
+| 目录                                                    | 用途                                               |
+| ----------------------------------------------------- | ------------------------------------------------ |
+| `miniprogram/pages`、`components`、`templates`、`styles` | 页面、组件、共用界面和样式                                    |
+| `miniprogram/services`                                | 客户端状态、缓存、媒体、交互与微信能力                              |
+| `miniprogram/domain`                                  | 本地与云端共用的业务规则，修改源头                                |
+| `cloudfunctions/piggymiApi`                           | 云端身份、事务、媒体权限、天气和通知；domain/data 中包含构建副本           |
+| `assets/avatars`                                      | 动物头像原图与生成记录；小程序使用 `miniprogram/images/pair` 中的小图 |
+| `logo.png`                                            | 小程序吉祥物原图，不进入小程序包                                 |
+| `tests`                                               | 本地回归测试与数据库替身，分类见目录内 README                       |
+| `scripts`                                             | 构建、部署准备、版本上传、素材生成和本地测量                           |
+| `docs`                                                | 当前功能、维护、验收和通知说明                                  |
 
 `project.config.json` 是共享项目配置；开发工具自动生成的 `project.private.config.json`、本机临时文件、依赖目录和密钥文件不提交。AppSecret 等凭据通过环境变量提供，不能写进源码。仓库保留云函数构建副本，方便直接导入和部署；修改仍以共享源文件为准。
 

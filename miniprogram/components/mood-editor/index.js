@@ -1,4 +1,5 @@
 const { customMood } = require('../../domain/daily.js');
+const { attachTheme, detachTheme } = require('../../services/themes.js');
 const { position } = require('../../services/mood-drawing.js');
 Component({
   properties: { busy:Boolean, initial: { type:null, value:null } },
@@ -6,7 +7,8 @@ Component({
   observers: { initial(value) {
     if (value) this.setData({ type:value.type, emoji:value.emoji || '', label:value.label || '', strokes:value.strokes || [], preview:value, error:'' });
   } },
-  lifetimes: { detached() { this._touch = null; } },
+  lifetimes: { attached() { attachTheme(this,wx); }, detached() { detachTheme(this); this._touch = null; } },
+  pageLifetimes: { show() { attachTheme(this,wx); } },
   methods: {
     update(patch) {
       this.setData(patch);

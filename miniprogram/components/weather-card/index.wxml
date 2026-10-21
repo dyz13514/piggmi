@@ -1,17 +1,19 @@
-<view class="{{motionClass}}">
-<view class="weather-pair {{motionClass}}">
-  <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="weather-person" bindtap="onSettings" aria-label="设置我这里的天气">
-    <view class="weather-identity"><image class="weather-avatar" src="{{me && me.avatarSrc ? me.avatarSrc : '/images/pair/pig-small.png'}}" /><text class="weather-name">{{me ? me.nickname : '我'}}</text></view><text wx:if="{{weather}}" class="weather-city">{{weather.location}}</text>
-    <block wx:if="{{weather}}"><view class="weather-reading"><text class="temperature">{{weather.temperature}}<text class="degrees">°</text></text><text class="weather-icon">{{weather.icon}}</text></view><view class="condition">{{weather.label}}</view><view class="weather-updated">{{weather.stale ? '上次天气' : '更新于'}} {{weather.updated}}</view></block>
-    <view wx:else class="weather-empty">{{weatherLoading ? '正在看看天气…' : '设置你这边的天气'}}<text class="weather-empty-action">{{locationEnabled ? '选城市 / 定位' : '选城市'}}</text></view>
+<view class="{{motionClass}}" style="{{themeStyle}}">
+<view class="weather-pair">
+  <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="90" class="weather-person" bindtap="onSettings" aria-label="设置我这里的天气">
+    <view class="weather-place"><text class="weather-who">我 · </text><text>{{weather ? weather.location : '我的天气'}}</text></view>
+    <view class="weather-reading"><text class="temperature">{{weather ? weather.temperature : '—'}}<text wx:if="{{weather}}" class="degrees">°</text></text><image wx:if="{{weather}}" class="weather-glyph" src="/images/weather/{{weather.glyph}}.png" /><view wx:else class="weather-empty-glyph">＋</view></view>
+    <view wx:if="{{weather}}" class="weather-detail">{{weather.label}}<text class="weather-updated"> · {{weather.stale ? '上次' : '更新'}} {{weather.updated}}</text></view>
+    <view wx:else class="weather-detail weather-empty">{{weatherLoading ? '正在更新…' : '轻点选择城市'}}</view>
   </button>
   <view class="weather-person partner-weather">
-    <view class="weather-identity"><image class="weather-avatar" src="{{partner && partner.avatarSrc ? partner.avatarSrc : '/images/pair/rabbit-small.png'}}" /><text class="weather-name">{{partner ? partner.displayName : '对方'}}</text></view><text wx:if="{{partnerWeather}}" class="weather-city">{{partnerWeather.location}}</text>
-    <block wx:if="{{partnerWeather}}"><view class="weather-reading"><text class="temperature">{{partnerWeather.temperature}}<text class="degrees">°</text></text><text class="weather-icon">{{partnerWeather.icon}}</text></view><view class="condition">{{partnerWeather.label}}</view><view class="weather-updated">{{partnerWeather.stale ? '上次天气' : '更新于'}} {{partnerWeather.updated}}</view></block>
-    <view wx:else class="weather-empty">{{!partner || partnerStatus === 'unpaired' ? '等对方加入' : partnerStatus === 'off' ? '对方还没开启共享' : partnerStatus === 'expired' ? '等对方更新天气' : partnerStatus === 'unavailable' ? '共享天气暂不可用' : '等对方更新天气'}}</view>
+    <view class="weather-place"><text class="weather-who">{{partner ? '你' : '对方'}} · </text><text>{{partnerWeather ? partnerWeather.location : '那边的天气'}}</text></view>
+    <view class="weather-reading"><text class="temperature">{{partnerWeather ? partnerWeather.temperature : '—'}}<text wx:if="{{partnerWeather}}" class="degrees">°</text></text><image wx:if="{{partnerWeather}}" class="weather-glyph" src="/images/weather/{{partnerWeather.glyph}}.png" /></view>
+    <view wx:if="{{partnerWeather}}" class="weather-detail">{{partnerWeather.label}}<text class="weather-updated"> · {{partnerWeather.stale ? '上次' : '更新'}} {{partnerWeather.updated}}</text></view>
+    <view wx:else class="weather-detail weather-empty">{{!partner || partnerStatus === 'unpaired' ? '等对方加入' : partnerStatus === 'off' ? '对方未开启共享' : partnerStatus === 'unavailable' ? '暂不可用' : '等对方更新'}}</view>
   </view>
 </view>
-<view class="weather-pair-footer"><text>Open-Meteo</text><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="weather-refresh" bindtap="onRefresh" disabled="{{weatherLoading || sharingBusy}}" loading="{{weatherLoading}}">刷新天气</button></view>
+<view class="weather-pair-footer"><text>Open-Meteo</text><button hover-class="ui-pressed" hover-start-time="0" class="weather-refresh" bindtap="onRefresh" disabled="{{weatherLoading || sharingBusy}}" loading="{{weatherLoading}}">刷新</button></view>
 
   <view wx:if="{{settingsError}}" class="weather-error" role="status">{{settingsError}}</view>
   <view wx:if="{{footerWeatherError}}" class="weather-error" role="status">{{footerWeatherError}}</view>
@@ -20,7 +22,7 @@
   <view wx:if="{{locationStatus}}" class="weather-updated" role="status">{{locationStatus}}</view>
   <view wx:if="{{settingsError}}" class="settings-error" role="status">{{settingsError}}</view>
   <view class="settings-copy">天气由 Open-Meteo 提供，查询时会发送大致坐标。定位会识别附近城市，城市名可直接显示；选择的城市会保存，任意一方打开首页都能更新双方已共享城市的天气，可以随时关闭共享。对方可看见城市或附近地区、天气与更新时间，不会收到定位坐标。</view>
-  <view class="sharing-row"><view class="sharing-copy">让对方看见我的天气<text class="sharing-hint">{{sharing ? '已共享，随时可以关闭' : '仅自己可见'}}</text></view><switch checked="{{sharing}}" disabled="{{sharingBusy || !canShare || !sharingAvailable || (!sharing && weatherLoading)}}" color="#b7839e" bindchange="onSharing" /></view>
+  <view class="sharing-row"><view class="sharing-copy">让对方看见我的天气<text class="sharing-hint">{{sharing ? '已共享，随时可以关闭' : '仅自己可见'}}</text></view><switch checked="{{sharing}}" disabled="{{sharingBusy || !canShare || !sharingAvailable || (!sharing && weatherLoading)}}" color="{{themeAccent || '#b7839e'}}" bindchange="onSharing" /></view>
   <view wx:if="{{sharingError}}" class="settings-error" role="status">{{sharingError}}</view>
   <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" wx:if="{{locationEnabled}}" class="location-button" bindtap="onLocate" loading="{{weatherLoading}}" disabled="{{weatherLoading}}">使用当前位置</button>
   <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" wx:if="{{locationEnabled && locationDenied}}" class="permission-button" bindtap="onOpenPermission">前往微信权限设置</button>

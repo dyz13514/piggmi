@@ -158,3 +158,29 @@ test('custom mood save failure keeps its editor open and account changes clear i
   page.setData({myMood:'custom',myCustomMood:{type:'emoji',emoji:'🥹'}});page.onScopeCleared();
   assert.equal(page.data.moodSheet, false); assert.equal(page.data.customMoodOpen, false); assert.equal(page.data.myCustomMood, null);
 });
+
+test('preset faces resolve packaged icons and never leak into custom or empty moods', () => {
+  const file = path.resolve('miniprogram/components/mood-face/index.js'); let definition;
+  vm.runInNewContext(fs.readFileSync(file, 'utf8'), { Component:value => { definition = value; }, require:name => require(path.resolve(path.dirname(file), name)) });
+  const face = { data:structuredClone(definition.data), setData(patch) { Object.assign(this.data, patch); } };
+  const select = (mood, custom) => definition.observers['mood, custom'].call(face, mood, custom);
+  for (const { id, label } of require('../miniprogram/domain/daily').moods) {
+    select(id);
+    assert.equal(face.data.label, label);
+    const bytes = fs.readFileSync(path.resolve('miniprogram', face.data.presetIcon.slice(1)));
+    assert.equal(bytes.subarray(1, 4).toString(), 'PNG');
+  }
+  select('custom', { type:'emoji', emoji:'🥰', label:'被爱着' });
+  assert.equal(face.data.presetIcon, ''); assert.equal(face.data.emoji, '🥰');
+  select('happy'); assert.equal(face.data.emoji, '');
+  select('custom', { type:'drawing', strokes:[[[40, 40], [50, 50]]], label:'画的心情' });
+  assert.equal(face.data.presetIcon, ''); assert.ok(face.data.lines.length);
+  select(''); assert.equal(face.data.presetIcon, ''); assert.equal(face.data.lines.length, 0); assert.equal(face.data.label, '未记录');
+});
+
+test('the sixth preset mood saves in cloud and is readable by the paired partner',async()=>{
+ const s=setup();await pair(s);
+ const saved=await ok(s.A,'moment.setMood',{mood:'restless'});
+ const read=await ok(s.B,'moment.get',{id:saved._id});assert.equal(read.mood,'restless');
+ assert.equal(require('../miniprogram/domain/daily').moodFor(read.mood).label,'烦躁');
+});

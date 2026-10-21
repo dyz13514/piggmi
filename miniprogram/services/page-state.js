@@ -1,3 +1,4 @@
+const {attachTheme,detachTheme}=require('./themes.js');
 const {pauseDock}=require('./navigation.js');
 const { preferences, watchPreferences } = require('./feedback.js');
 const { readingClient } = require('./read-cache.js');
@@ -40,6 +41,7 @@ async function scopeCheck(state) {
   await state._scopeCheck;
 }
 async function loadOverview(page,options={}) {
+  attachTheme(page,page.getPlatform ? page.getPlatform() : (typeof wx!=='undefined' ? wx : {}),true);
   let ticket,hadContent=false;
   const force=!!(options.force || page._forceRefresh);page._forceRefresh=false;
   try {
@@ -93,7 +95,7 @@ async function runAction(page,operation,onSuccess) {
   }
   finally {if(!ticket || current(page,ticket)){page.setData({busy:false});flushUpdates(page);}}
 }
-function hide(page) {pauseDock(page);page._pullRefreshTask=null;page._forceRefresh=false;page._visible=false;page._epoch=(page._epoch||0)+1;detachUpdates(page);if(page._interactionStop)page._interactionStop();if(page._stopMotionPreference){page._stopMotionPreference();page._stopMotionPreference=null;}page.setData({busy:false,loading:false,refreshing:false,pullRefreshing:false});}
+function hide(page) {detachTheme(page);pauseDock(page);page._pullRefreshTask=null;page._forceRefresh=false;page._visible=false;page._epoch=(page._epoch||0)+1;detachUpdates(page);if(page._interactionStop)page._interactionStop();if(page._stopMotionPreference){page._stopMotionPreference();page._stopMotionPreference=null;}page.setData({busy:false,loading:false,refreshing:false,pullRefreshing:false});}
 async function refresh(page) {
   if(page._pullRefreshTask)return page._pullRefreshTask;
   const platform=page.getPlatform ? page.getPlatform() : (typeof wx!=='undefined' ? wx : null);

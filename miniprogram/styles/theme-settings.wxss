@@ -1,0 +1,17 @@
+.theme-current { display:block;margin-top:4rpx; }
+.theme-intro { display:block;color:var(--muted,#8d8295);font-size:var(--text-body,28rpx);margin:8rpx 0 22rpx; }
+.theme-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3,24rpx); }
+.theme-option.theme-option { box-sizing:border-box;width:100%;min-width:0;padding:8rpx;margin:0;text-align:left;border-radius:var(--radius-card,48rpx);background:var(--surface,#fff);box-shadow:inset 0 0 0 1rpx var(--line,#ede7ef); }
+.theme-option.theme-chosen { box-shadow:inset 0 0 0 3rpx var(--accent,#a36e89); }
+.theme-mini { position:relative;height:220rpx;border-radius:var(--radius-control,40rpx);padding:16rpx;background:var(--preview-bg);overflow:hidden; }
+.theme-mini-heading { width:44%;height:8rpx;border-radius:5rpx;background:var(--preview-ink);opacity:.55;margin:2rpx 0 16rpx; }
+.theme-mini-card { height:104rpx;padding:6rpx 18rpx;display:flex;align-items:center;justify-content:space-between;border-radius:var(--radius-inner,24rpx);background:linear-gradient(120deg,var(--preview-start),var(--preview-end)); }
+.theme-mini-card text { color:var(--preview-ink);font-family:Georgia,serif;font-size:var(--text-title,52rpx);line-height:1; }
+.theme-mini-dot { width:18rpx;height:18rpx;border-radius:50%;background:var(--preview-accent);opacity:.65; }
+.theme-mini-line { width:75%;height:6rpx;border-radius:4rpx;background:var(--preview-accent);opacity:.24;margin:16rpx 0; }
+.theme-mini-dock { height:30rpx;border-radius:var(--radius-inner,24rpx);background:rgba(255,255,255,.8);display:flex;align-items:center;justify-content:space-around; }
+.theme-mini-dock view { width:14rpx;height:14rpx;border-radius:50%;background:var(--preview-accent);opacity:.5; }
+.theme-mini-dock view:first-child { opacity:1; }
+.theme-option-label { display:flex;justify-content:space-between;align-items:center;font-size:var(--text-secondary,24rpx);padding:12rpx 8rpx 4rpx;color:var(--ink,#36303d); }
+.theme-check { font-size:var(--text-body,28rpx);color:var(--accent,#a36e89); }
+.theme-local-note { display:block;font-size:var(--text-caption,22rpx);line-height:1.7;color:var(--muted,#8d8295);margin:24rpx 0 4rpx; }

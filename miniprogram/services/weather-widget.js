@@ -3,17 +3,17 @@ const { readingClient } = require('./read-cache.js');
 const { touch } = require('./feedback.js');
 const initial = { weather: null, weatherLoading: false, weatherError: '', settingsError:'', locationDenied: false, cities: [], cityError: '', searching: false, sharing: false, sharingBusy: false, sharingAvailable: false, canShare: false, sharingError: '', partnerWeather: null, partnerStatus: 'waiting', partnerWeatherError: '', locationStatus: '' };
 function describeWeather(code, isDay) {
-  if (code === 0) return { label: '晴', icon: isDay ? '☀️' : '🌙' };
-  if ([1, 2].includes(code)) return { label: '多云', icon: isDay ? '🌤️' : '☁️' };
-  if (code === 3) return { label: '阴', icon: '☁️' };
-  if ([45, 48].includes(code)) return { label: '雾', icon: '🌫️' };
-  if ([51, 53, 55].includes(code)) return { label: '毛毛雨', icon: '🌦️' };
-  if ([56, 57, 66, 67].includes(code)) return { label: '冻雨', icon: '🌧️' };
-  if ([61, 63, 65].includes(code)) return { label: code === 65 ? '大雨' : '雨', icon: '🌧️' };
-  if ([71, 73, 75, 77, 85, 86].includes(code)) return { label: '雪', icon: '🌨️' };
-  if ([80, 81, 82].includes(code)) return { label: '阵雨', icon: '🌦️' };
-  if ([95, 96, 99].includes(code)) return { label: '雷雨', icon: '⛈️' };
-  return { label: '天气', icon: '🌡️' };
+  if (code === 0) return { label: '晴', icon: isDay ? '☀️' : '🌙', glyph:isDay ? 'sun' : 'moon' };
+  if ([1, 2].includes(code)) return { label: '多云', icon: isDay ? '🌤️' : '☁️', glyph:isDay ? 'partly' : 'cloud' };
+  if (code === 3) return { label: '阴', icon: '☁️', glyph:'cloud' };
+  if ([45, 48].includes(code)) return { label: '雾', icon: '🌫️', glyph:'fog' };
+  if ([51, 53, 55].includes(code)) return { label: '毛毛雨', icon: '🌦️', glyph:'rain' };
+  if ([56, 57, 66, 67].includes(code)) return { label: '冻雨', icon: '🌧️', glyph:'rain' };
+  if ([61, 63, 65].includes(code)) return { label: code === 65 ? '大雨' : '雨', icon: '🌧️', glyph:'rain' };
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return { label: '雪', icon: '🌨️', glyph:'snow' };
+  if ([80, 81, 82].includes(code)) return { label: '阵雨', icon: '🌦️', glyph:'rain' };
+  if ([95, 96, 99].includes(code)) return { label: '雷雨', icon: '⛈️', glyph:'storm' };
+  return { label: '天气', icon: '🌡️', glyph:'temperature' };
 }
 function validWeather(value, now) {
   return value && Number.isFinite(value.temperature) && Math.abs(value.temperature) <= 100 && Number.isInteger(value.weatherCode) && typeof value.isDay === 'boolean' && Number.isFinite(value.fetchedAt) && value.fetchedAt <= now + 60000 && now - value.fetchedAt < MAX_AGE && Number.isFinite(value.observedAt) && value.observedAt <= now + 3600000 && now - value.observedAt < MAX_AGE;

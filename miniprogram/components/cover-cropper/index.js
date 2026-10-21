@@ -1,10 +1,12 @@
+const {attachTheme,detachTheme}=require('../../services/themes.js');
 const {fit,clamp,zoom}=require('../../services/cover-crop.js');
 Component({
  data:{open:false,ready:false,saving:false,scale:100,error:''},
- lifetimes:{detached(){this.finish(null);}},
+ lifetimes:{attached(){attachTheme(this,wx);},detached(){detachTheme(this);this.finish(null);}},
+ pageLifetimes:{show(){attachTheme(this,wx);}},
  methods:{
   request(path,isActive=()=>true){
-   this.finish(null);this._serial=(this._serial || 0)+1;this._active=isActive;this._source=path;
+   attachTheme(this,wx);this.finish(null);this._serial=(this._serial || 0)+1;this._active=isActive;this._source=path;
    return new Promise(resolve=>{this._resolve=resolve;this.setData({open:true,ready:false,saving:false,scale:100,error:''},()=>wx.nextTick(()=>this.prepare()));});
   },
   prepare(){

@@ -165,3 +165,12 @@ test('logout removes the signed-in users local weather city and cached reading',
   const page = { data: { busy: false, loading: false }, setData: patch => Object.assign(page.data, patch) };
   logout(page, platform, app, [page]); assert.equal(saved.has('piggymi.weather.v1:test:a'), false);
 });
+
+test('every weather condition resolves a packaged compact glyph, including night and unknown codes',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ for(const code of [0,1,2,3,45,48,51,56,61,65,67,71,85,80,95,99,999])for(const day of [true,false]){
+   const value=describeWeather(code,day),bytes=fs.readFileSync(path.resolve('miniprogram/images/weather',value.glyph+'.png'));
+   assert.equal(bytes.subarray(1,4).toString(),'PNG');
+ }
+ assert.equal(describeWeather(0,false).glyph,'moon');assert.equal(describeWeather(0,true).glyph,'sun');
+});

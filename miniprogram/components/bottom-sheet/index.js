@@ -1,10 +1,11 @@
+const {attachTheme,detachTheme}=require('../../services/themes.js');
 const { preferences,touch } = require('../../services/feedback.js');
 Component({
   options: { multipleSlots: true },
   properties: { open: Boolean, title: String, busy: Boolean },
   data: { motion: true, rendered: false, phase: '' },
   observers: { open(value) { this.updateOpen(value); } },
-  lifetimes: { detached() { clearTimeout(this._motionTimer); } },
+  lifetimes: { attached() { attachTheme(this,wx); }, detached() { detachTheme(this); clearTimeout(this._motionTimer); } },
   methods: {
     updateOpen(open) {
       clearTimeout(this._motionTimer);
@@ -14,7 +15,7 @@ Component({
         if (motion) this._motionTimer = setTimeout(() => { if (this.properties.open) this.setData({ phase: 'entered' }); }, 30);
       } else if (this.data.rendered && motion) {
         this.setData({ motion, phase: 'closing' });
-        this._motionTimer = setTimeout(() => { if (!this.properties.open) this.setData({ rendered: false, phase: '' }); }, 440);
+        this._motionTimer = setTimeout(() => { if (!this.properties.open) this.setData({ rendered: false, phase: '' }); }, 300);
       } else this.setData({ motion, rendered: false, phase: '' });
     },
     onClose() { if (!this.properties.busy && this.properties.open) {touch(wx);this.triggerEvent('close');} },

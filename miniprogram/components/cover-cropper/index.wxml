@@ -1,7 +1,7 @@
-<view wx:if="{{open}}" class="crop-layer" catchtouchmove="onBlock">
+<view wx:if="{{open}}" class="crop-layer" style="{{themeStyle}}" catchtouchmove="onBlock">
  <view class="crop-heading">调整封面</view><text class="crop-hint">拖动照片，把喜欢的部分留在框里</text>
  <view class="crop-frame"><canvas type="2d" id="crop-canvas" class="crop-canvas" bindtouchstart="onStart" catchtouchmove="onMove" bindtouchend="onEnd" bindtouchcancel="onEnd" /><view class="crop-grid"><view class="grid-v one" /><view class="grid-v two" /><view class="grid-h one" /><view class="grid-h two" /></view></view>
- <view class="crop-scale"><text>缩放</text><slider min="100" max="400" step="1" value="{{scale}}" bindchanging="onScale" bindchange="onScale" activeColor="#b7839e" backgroundColor="#e6dce9" block-size="22" disabled="{{!ready || saving}}" /><text>{{scale}}%</text></view>
+ <view class="crop-scale"><text>缩放</text><slider min="100" max="400" step="1" value="{{scale}}" bindchanging="onScale" bindchange="onScale" activeColor="{{themeAccent}}" backgroundColor="{{themeLine}}" block-size="22" disabled="{{!ready || saving}}" /><text>{{scale}}%</text></view>
  <button class="crop-reset" bindtap="onReset" disabled="{{!ready || saving}}">恢复居中</button>
  <text wx:if="{{error}}" class="crop-error" role="alert">{{error}}</text><text wx:if="{{!ready && !error}}" class="crop-hint">正在打开照片…</text>
  <view class="crop-actions"><button class="crop-cancel" bindtap="onCancel" disabled="{{saving}}">取消</button><button class="crop-confirm" bindtap="onConfirm" disabled="{{!ready || saving}}" loading="{{saving}}">使用这张封面</button></view>

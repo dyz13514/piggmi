@@ -1,4 +1,4 @@
-<scroll-view scroll-y="true" class="entry-scroll" refresher-enabled="{{!busy && !loading}}" refresher-triggered="{{pullRefreshing}}" refresher-default-style="black" refresher-background="#fcfafc" bindrefresherrefresh="onPullDownRefresh"><block wx:if="{{kind === 'wish'}}"><view class="page record-editor {{motionClass}}">
+<scroll-view scroll-y="true" class="entry-scroll" refresher-enabled="{{!busy && !loading}}" refresher-triggered="{{pullRefreshing}}" refresher-default-style="black" refresher-background="{{themeBackground || '#fcfafc'}}" bindrefresherrefresh="onPullDownRefresh"><block wx:if="{{kind === 'wish'}}"><view class="page record-editor {{motionClass}}" style="{{themeStyle}}">
   <view class="entry-nav-space" style="padding-top:{{navTop}}px;height:{{navHeight}}px;" />
   <view wx:if="{{error}}" class="error" role="alert">{{error}}</view><view wx:if="{{refreshError}}" class="refresh-hint" bindtap="onRetry">{{refreshError}} · 点此重试</view>
   <view wx:if="{{loading}}" class="muted">正在准备…</view>

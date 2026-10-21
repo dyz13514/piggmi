@@ -3,7 +3,8 @@ const moods = [
   { id: 'calm', label: '平静', symbol: '😌' },
   { id: 'miss', label: '想你', symbol: '♡' },
   { id: 'tired', label: '疲惫', symbol: '☾' },
-  { id: 'sad', label: '难过', symbol: '☂' }
+  { id: 'sad', label: '难过', symbol: '☂' },
+  { id: 'restless', label: '烦躁', symbol: '﹏' }
 ];
 const activities = ['吃了好吃的', '散步', '学习', '工作', '运动', '一起聊天'];
 const { DomainError } = require('./errors.js');
