@@ -9,7 +9,8 @@
     "daily-timeline": "/components/daily-timeline/index",
     "compose-entry": "/components/compose-entry/index",
     "checkin-panel": "/components/checkin-panel/index",
-    "mood-editor": "/components/mood-editor/index"
+    "mood-editor": "/components/mood-editor/index",
+    "guest-view": "/components/guest-view/index"
   },
   "enablePullDownRefresh": true
 }

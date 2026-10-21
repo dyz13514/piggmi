@@ -16,6 +16,7 @@ const { subscribe } = require('../../services/cloud-interactions.js');
 const { stopInteractionMotion } = require('../../services/interaction-moments.js');
 const { setDockHidden } = require('../../services/dock-visibility.js');
 Page({
+  allowGuest:true,
   updateTopics: ['moment','countdown','letter','period'],
   data: { layoutSheet:false,layoutError:'',moduleOrder:homeLayout.positions(homeLayout.DEFAULT_ORDER),layoutRows:homeLayout.rows(homeLayout.DEFAULT_ORDER),periodCards:[],periodError:'',letterReady:0,...widgets.data, homeSection:'daily', moods, festival: '', weatherSheet: false, moodSheet: false, customMoodOpen:false, myCustomMood:null, partnerCustomMood:null, myMood: '', myMoodLabel: '', partnerMood: '', partnerMoodLabel: '', interactionError: '', loading: false, busy: false, error: '', profile: null, space: null, members: [], featured: null, items: [], nextCursor: null, timelineDate: '', headerUser: null, partner: null, navTop: 48, navHeight: 32 },
   onPullDownRefresh() { return refresh(this); },

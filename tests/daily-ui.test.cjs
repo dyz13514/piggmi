@@ -58,9 +58,9 @@ test('share opens invite preview without binding and explicit confirmation joins
  s.session.selectUser('demo-b');const page=nativePage('join',s);page.onLoad({token:invite.token});await page.onShow();assert.equal(page.data.preview.inviterNickname,'测试账号 A');assert.equal((await s.client.call('space.get')).data,null);
  await page.onConfirmJoin();assert.equal((await s.client.call('space.get')).data.memberIds.length,2);assert.equal(invites.pending(s.app,s.wx),'');
 });
-test('new WeChat profile returns from onboarding to pending invitation; legacy account skips onboarding',async()=>{
+test('optional profile setup preserves a pending invitation; legacy account skips onboarding',async()=>{
  const s=await setup(false);await s.client.call('space.create');const invite=(await s.client.call('invite.create')).data;s.session.selectUser('demo-b');s.app.globalData.dataMode='cloud';
- const join=nativePage('join',s);join.onLoad({token:invite.token});await join.onShow();assert.equal(s.routes.at(-1),'/pages/welcome/index');assert.equal((await s.client.call('space.get')).data,null);
+ const join=nativePage('join',s);join.onLoad({token:invite.token});await join.onShow();assert.equal(s.routes.length,0);assert.equal(join.data.profile.onboardingComplete,false);assert.equal((await s.client.call('space.get')).data,null);
  const welcome=nativePage('welcome',s);welcome.onLoad({});await welcome.onShow();welcome.onEnter();welcome.onNickname(input('小兔'));welcome.onGender({currentTarget:{dataset:{gender:'female'}}});await welcome.onSave();assert.equal(s.routes.at(-1),'/pages/join/index');assert.equal((await s.client.call('profile.get')).data.onboardingComplete,true);
  const resumed=nativePage('join',s);resumed.onLoad({});await resumed.onShow();assert.equal(resumed.data.previewToken,invite.token);assert.equal(resumed.data.profile.nickname,'小兔');
  const legacy={globalData:{dataMode:'cloud',client:{call:async action=>({ok:true,data:action==='profile.get'?{_id:'old',nickname:'原账号'}:null})},session:{currentUserId:()=> 'old'}}};

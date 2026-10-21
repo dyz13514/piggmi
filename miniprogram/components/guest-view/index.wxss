@@ -1,0 +1,31 @@
+.guest-page { color:var(--ink,#36303d); }
+.guest-nav { display:flex;align-items:center;gap:20rpx;margin-bottom:42rpx;color:var(--muted,#7a6f82);font-size:24rpx; }
+.guest-avatar { padding:0;margin:0;background:transparent;line-height:1; }
+.guest-avatar image { width:64rpx;height:64rpx;border-radius:50%; }
+.guest-intro { padding:22rpx 0 38rpx;line-height:1.8; }
+.guest-intro-title { font-size:36rpx;font-weight:600;margin-bottom:12rpx; }
+.guest-pair { display:flex;align-items:center;gap:22rpx;margin:12rpx 0 36rpx;padding:28rpx 0; }
+.guest-pair image { width:90rpx;height:90rpx;border-radius:50%; }
+.guest-pair-copy,.guest-copy { display:flex;flex:1;flex-direction:column;gap:10rpx;text-align:left; }
+.guest-card { margin:0 0 24rpx;padding:30rpx;background:var(--surface,#fff);border:1rpx solid var(--line,#ede7ef);border-radius:30rpx;font-size:28rpx;line-height:1.6; }
+.guest-action { display:flex;align-items:center;gap:24rpx;width:100%; }
+.guest-card .section-title { margin:0; }
+.guest-grid { display:flex;gap:24rpx; }
+.guest-grid .guest-card { flex:1;min-width:0;text-align:left; }
+.guest-grid image { width:40rpx;height:40rpx;margin-bottom:14rpx; }
+.guest-grid .muted { font-size:23rpx; }
+.guest-segments { display:flex;padding:6rpx;background:var(--input,#f0eaf3);border-radius:26rpx;margin:16rpx 0 24rpx; }
+.guest-segments button { flex:1;background:transparent;font-size:26rpx;border-radius:22rpx; }
+.selected { background:var(--accent-soft,#f4e4eb)!important;color:var(--accent-ink,#77415e); }
+.guest-search { width:100%;padding:12rpx 24rpx;margin:0 0 24rpx;text-align:left;background:var(--input,#f0eaf3);border-radius:24rpx;color:var(--muted,#7a6f82);font-size:25rpx; }
+.guest-categories { display:flex;gap:12rpx;margin-bottom:28rpx; }
+.guest-categories button { flex:none;margin:0;background:transparent;border-radius:30rpx;font-size:24rpx;padding:0 24rpx; }
+.guest-empty { display:flex;align-items:center;flex-direction:column;gap:20rpx;text-align:center;padding:62rpx 18rpx;line-height:1.8; }
+.guest-empty > image { width:65rpx;height:65rpx;opacity:.65; }
+.guest-empty .primary-button { margin-top:16rpx; }
+.guest-month { display:flex;align-items:center;justify-content:center;gap:46rpx;margin:30rpx 0 24rpx; }
+.guest-month button { margin:0;background:transparent;font-size:36rpx; }
+.guest-calendar { display:grid;grid-template-columns:repeat(7,1fr);gap:12rpx;text-align:center;align-items:center; }
+.guest-calendar button { padding:0;margin:0;background:transparent;font-size:26rpx;line-height:64rpx;border-radius:50%; }
+.guest-footer { display:flex;align-items:center;flex-direction:column;margin:30rpx 0 10rpx;gap:8rpx; }
+button::after { border:0; }

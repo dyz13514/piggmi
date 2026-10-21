@@ -17,3 +17,5 @@
 .agreement-body { max-height:52vh; margin:18rpx 0; }
 .agreement-text { font-size:var(--text-secondary,24rpx); line-height:1.8; color:var(--muted-strong,#756b7e); white-space:pre-line; }
 .agreement-panel .small-button { align-self:center; width:auto; }
+
+.browse-button { margin-top:32rpx; color:var(--muted,#8d8295); }

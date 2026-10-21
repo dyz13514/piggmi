@@ -1,4 +1,6 @@
 <import src="../../templates/theme-settings.wxml" />
+<guest-view wx:if="{{guest}}" kind="me" nav-top="{{navTop}}" nav-height="{{navHeight}}" style="{{themeStyle}}" />
+<block wx:else>
 <page-meta page-style="{{pageStyle}}" />
 <import src="../../templates/notification-settings.wxml" />
 <view class="page main-page {{motionClass}}" style="{{themeStyle}}">
@@ -29,3 +31,5 @@
     <text wx:if="{{wePage.footer}}" class="we-footer">{{wePage.footer}}</text>
   </block>
 </view>
+
+</block>

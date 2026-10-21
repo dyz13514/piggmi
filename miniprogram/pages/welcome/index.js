@@ -65,5 +65,6 @@ Page({
     finally {this._picking=false;if(active()) this.setData({busy:false});}
   },
   onSave() { if(this._picking || !this.data.profile) return; return runAction(this,client=>client.call('profile.update',{nickname:this.data.nickname,gender:this.data.gender,completeOnboarding:true}),()=>{touch(wx);this.onFinish();}); },
+  onBrowse() { if(!this.data.busy && !this.data.loading) wx.switchTab({url:'/pages/index/index'}); },
   onFinish() { if(invites.pending(getApp(),wx)) wx.redirectTo({url:'/pages/join/index'});else wx.switchTab({url:'/pages/index/index'}); }
 });

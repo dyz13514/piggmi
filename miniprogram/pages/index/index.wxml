@@ -1,4 +1,6 @@
 <page-meta page-style="{{pageStyle}}" />
+<guest-view wx:if="{{guest}}" kind="home" nav-top="{{navTop}}" nav-height="{{navHeight}}" style="{{themeStyle}}" />
+<block wx:else>
 <view class="page main-page {{motionClass}}" style="{{themeStyle}}">
   <view class="mini-nav" style="padding-top:{{navTop}}px;height:{{navHeight}}px"><avatar-entry id="avatar-entry" me="{{headerUser}}" partner="{{partner}}" disabled="{{loading || busy || !profile}}" nav-top="{{navTop}}" /><text class="nav-space-label">我们的空间</text></view>
   <view class="page-heading"><view class="now-title"><view class="title title-with-icon"><image class="title-icon" src="/images/ui/home-active.png" /><text>此刻</text></view><text wx:if="{{festival}}" class="festival-label">{{festival}}</text></view><view class="home-heading-actions"><button class="layout-trigger" bindtap="onLayoutOpen" hover-class="ui-pressed" disabled="{{busy || loading || !space}}" aria-label="调整首页模块顺序"><image src="/images/ui/album.png" /><text>排序</text></button><compose-entry id="create-entry" wx:if="{{space}}" kind="moment" label="记下今天的小事" disabled="{{busy || loading}}" bindsaved="onCreated" /></view></view>
@@ -88,3 +90,5 @@
  <view class="layout-list"><view wx:for="{{layoutRows}}" wx:key="id" class="layout-row" style="transform:translateY({{item.position * 112}}rpx)"><view class="layout-row-name"><text class="layout-position">{{item.position + 1}}</text><text>{{item.label}}</text></view><view class="layout-row-actions"><button class="layout-arrow" data-id="{{item.id}}" data-step="-1" bindtap="onLayoutMove" disabled="{{item.first}}" hover-class="ui-pressed" aria-label="上移{{item.label}}">↑</button><button class="layout-arrow" data-id="{{item.id}}" data-step="1" bindtap="onLayoutMove" disabled="{{item.last}}" hover-class="ui-pressed" aria-label="下移{{item.label}}">↓</button></view></view></view>
  <view wx:if="{{layoutError}}" class="error" role="alert">{{layoutError}}</view><view class="layout-footer"><button class="text-button" bindtap="onLayoutReset" hover-class="ui-pressed">恢复默认</button><button class="primary-button" bindtap="onLayoutSave" hover-class="ui-pressed">保存顺序</button></view><view class="layout-note">当前账号在这台设备上记住这个顺序。</view>
 </bottom-sheet>
+
+</block>

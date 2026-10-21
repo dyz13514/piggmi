@@ -1,4 +1,6 @@
 <page-meta page-style="{{pageStyle}}" />
+<guest-view wx:if="{{guest}}" kind="wishes" nav-top="{{navTop}}" nav-height="{{navHeight}}" style="{{themeStyle}}" />
+<block wx:else>
 <view class="page main-page {{motionClass}}" style="{{themeStyle}}">
   <view class="mini-nav" style="padding-top:{{navTop}}px;height:{{navHeight}}px"><avatar-entry id="avatar-entry" me="{{headerUser}}" partner="{{partner}}" disabled="{{loading || busy || !profile}}" nav-top="{{navTop}}" /><text class="nav-space-label">我们的空间</text></view>
   <view class="page-heading"><view class="title title-with-icon"><image class="title-icon" src="/images/ui/heart-active.png" /><text>心愿</text></view><view wx:if="{{space}}" class="wish-heading-actions"><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="draw-entry" bindtap="onDrawOpen" disabled="{{busy || loading || refreshing}}"><image class="inline-icon" src="/images/ui/sparkle.png" /><text>帮我们选</text></button><compose-entry id="create-entry" wx:if="{{space}}" kind="wish" category="{{category}}" label="添加心愿" disabled="{{busy || loading}}" bindsaved="onCreated" /></view></view>
@@ -46,3 +48,5 @@
     </block>
   </view>
 </bottom-sheet>
+
+</block>

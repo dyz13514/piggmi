@@ -1,4 +1,6 @@
 <page-meta page-style="{{pageStyle}}" />
+<guest-view wx:if="{{guest}}" kind="memories" nav-top="{{navTop}}" nav-height="{{navHeight}}" style="{{themeStyle}}" />
+<block wx:else>
 <view class="page main-page {{motionClass}}" style="{{themeStyle}}">
   <view class="mini-nav" style="padding-top:{{navTop}}px;height:{{navHeight}}px"><avatar-entry id="avatar-entry" me="{{headerUser}}" partner="{{partner}}" disabled="{{loading || busy || !profile}}" nav-top="{{navTop}}" /><text class="nav-space-label">我们的空间</text></view>
   <view class="page-heading"><view class="title title-with-icon"><image class="title-icon" src="/images/ui/album-active.png" /><text>回忆</text></view><compose-entry id="create-entry" wx:if="{{space}}" kind="{{view === 'calendar' ? 'moment' : 'memory'}}" date="{{selectedDate}}" label="新建记录" disabled="{{busy || loading}}" bindsaved="onCreated" /></view>
@@ -56,3 +58,5 @@
     <view class="mood-sheet-hint">只修改你在这一天的心情，不影响今天或对方的记录。</view>
   </view>
 </bottom-sheet>
+
+</block>

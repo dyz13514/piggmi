@@ -1,0 +1,38 @@
+<view class="page main-page guest-page">
+  <view class="guest-nav" style="padding-top:{{navTop}}px;height:{{navHeight}}px">
+    <button class="guest-avatar" bindtap="onMe" aria-label="打开我们"><image src="/images/pair/pig-small.png" /></button><text>我们的小空间</text>
+  </view>
+  <view wx:if="{{error}}" class="error" role="alert">{{error}}</view>
+  <block wx:if="{{kind === 'home'}}">
+    <view class="page-heading"><view class="title title-with-icon"><image class="title-icon" src="/images/ui/home-active.png" /><text>此刻</text></view><button class="text-button" bindtap="onRequireLogin">记下今天的小事</button></view>
+    <view class="guest-intro"><view class="guest-intro-title">把平凡的日子，留给我们</view><text class="muted">心情、心愿和回忆，慢慢记在一起。</text></view>
+    <view class="guest-pair"><image src="/images/pair/pig-small.png" /><view class="guest-pair-copy"><text>今天心情怎么样</text><text class="muted">和对方分享今天的你</text></view><image src="/images/pair/rabbit-small.png" /></view>
+    <button class="guest-card guest-action" bindtap="onRequireLogin"><image class="inline-icon" src="/images/ui/heart.png" /><view class="guest-copy"><text class="section-title">今日心情</text><text class="muted">选一个心情，留下一点日常</text></view><text class="chevron">›</text></button>
+    <view class="guest-grid"><button class="guest-card" bindtap="onRequireLogin"><image src="/images/ui/calendar.png" /><view>重要的日子</view><text class="muted">记住每一次期待</text></button><button class="guest-card" bindtap="onRequireLogin"><image src="/images/ui/check.png" /><view>一起打卡</view><text class="muted">把小习惯坚持下去</text></button></view>
+    <button class="guest-card guest-action" bindtap="onRequireLogin"><image class="inline-icon" src="/images/ui/album.png" /><view class="guest-copy"><text class="section-title">今天的小事</text><text class="muted">文字和照片，都能成为回忆</text></view><text class="chevron">＋</text></button>
+    <button class="guest-card guest-action" bindtap="onRequireLogin"><view class="guest-copy"><text>时光信箱</text><text class="muted">写一封给未来的信</text></view><text class="chevron">›</text></button>
+  </block>
+  <block wx:elif="{{kind === 'wishes'}}">
+    <view class="page-heading"><view class="title title-with-icon"><image class="title-icon" src="/images/ui/heart-active.png" /><text>心愿</text></view><button class="text-button" bindtap="onRequireLogin">添加心愿</button></view>
+    <view class="guest-segments"><button class="selected" bindtap="onRequireLogin">共同心愿</button><button bindtap="onRequireLogin">我的私密</button></view>
+    <button class="guest-search" bindtap="onRequireLogin">搜索心愿或备注</button>
+    <scroll-view scroll-x><view class="guest-categories"><button wx:for="{{categories}}" wx:key="*this" class="{{index === 0 ? 'selected' : ''}}" bindtap="onRequireLogin">{{item}}</button></view></scroll-view>
+    <button class="guest-card guest-action" bindtap="onRequireLogin"><image class="inline-icon" src="/images/ui/sparkle.png" /><view class="guest-copy"><text>帮我们选</text><text class="muted">把想做的事交给一点运气</text></view><text class="chevron">›</text></button>
+    <view class="guest-empty"><image src="/images/ui/flower.png" /><text>一起收藏想做的小事</text><text class="muted">共同心愿一起看，私密心愿只属于你。</text><button class="primary-button" bindtap="onRequireLogin">记下第一个心愿</button></view>
+  </block>
+  <block wx:elif="{{kind === 'memories'}}">
+    <view class="page-heading"><view class="title title-with-icon"><image class="title-icon" src="/images/ui/album-active.png" /><text>回忆</text></view><button class="text-button" bindtap="onRequireLogin">新建记录</button></view>
+    <view class="guest-segments"><button class="selected" bindtap="onRequireLogin">日历</button><button bindtap="onRequireLogin">画廊</button></view>
+    <view class="guest-month"><button bindtap="onRequireLogin" aria-label="上个月">‹</button><text>{{month}}</text><button bindtap="onRequireLogin" aria-label="下个月">›</button></view>
+    <view class="guest-calendar"><text wx:for="{{weekdays}}" wx:key="*this" class="muted">{{item}}</text><view wx:for="{{cells}}" wx:key="key"><button wx:if="{{!item.blank}}" class="{{item.today ? 'selected' : ''}}" bindtap="onRequireLogin" aria-label="{{item.date}}">{{item.day}}</button></view></view>
+    <view class="guest-empty"><image src="/images/ui/album.png" /><text>让日子有迹可循</text><text class="muted">按日期回看日常，把珍贵瞬间放进画廊。</text><button class="primary-button" bindtap="onRequireLogin">记下一段回忆</button></view>
+  </block>
+  <block wx:else>
+    <view class="page-heading"><view class="title">我们</view><button class="text-button" bindtap="onHome">回到此刻</button></view>
+    <view class="guest-pair"><image src="/images/pair/pig-small.png" /><view class="guest-pair-copy"><text>我们的小空间</text><text class="muted">属于两个人的日常</text></view><image src="/images/pair/rabbit-small.png" /></view>
+    <button class="guest-card guest-action" bindtap="onRequireLogin"><view class="guest-copy"><text>创建或加入双人空间</text><text class="muted">和对方一起记录</text></view><text class="chevron">›</text></button>
+    <button class="guest-card guest-action" bindtap="onRequireLogin"><text>我的资料</text><text class="chevron">›</text></button>
+    <button class="guest-card guest-action" bindtap="onRequireLogin"><text>账号与绑定</text><text class="chevron">›</text></button>
+  </block>
+  <view class="guest-footer"><text class="muted">当前未登录，可自由浏览页面</text><button class="text-button" bindtap="onRequireLogin">登录我的空间</button></view>
+</view>

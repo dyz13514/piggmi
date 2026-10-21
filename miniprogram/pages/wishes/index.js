@@ -11,6 +11,7 @@ function listFilters(data) {
   return { visibility: data.visibility, ...(data.category !== 'all' ? { category: data.category } : {}), ...(data.query ? { query: data.query } : {}) };
 }
 Page({
+  allowGuest:true,
   updateTopics: ['wish'],
   ...drawHandlers,
   data: { ...drawDefaults, loading: false, busy: false, error: '', profile: null, space: null, members: [], expandedId: '', visibility: 'shared', category: 'all', categoryFilters, searchInput: '', query: '', items: [], nextCursor: null, headerUser: null, partner: null, navTop: 48, navHeight: 32 },

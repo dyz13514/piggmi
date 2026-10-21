@@ -29,6 +29,12 @@ function openLogin(page) {
   const navigate=platform.reLaunch || platform.redirectTo;
   if(navigate) navigate.call(platform,{url:'/pages/welcome/index',fail:()=>page.setData({error:'登录页面未打开，请重新打开小程序。'})});
 }
+function showGuest(page) {
+  detachUpdates(page);
+  clearScope(page);
+  page.setData({guest:true,loading:false,refreshing:false,busy:false,error:'',refreshError:''});
+  return true;
+}
 function scopeKey(profile,space) {
   return JSON.stringify([profile._id,space ? space._id : null,profile.pairSpaceId || null,space ? space.memberIds : [],space ? space.relationId || null : null]);
 }
@@ -47,7 +53,11 @@ async function loadOverview(page,options={}) {
   try {
     ticket=ticketFor(page);
     if (!page._stopMotionPreference) page._stopMotionPreference = watchPreferences(value => page.setData({motionClass:value.motion ? '' : 'motion-off'}));
-    if(ticket.state.session.isSignedIn && !ticket.state.session.isSignedIn()) {openLogin(page);return;}
+    if(ticket.state.session.isSignedIn && !ticket.state.session.isSignedIn()) {
+      if(page.allowGuest)return showGuest(page);
+      openLogin(page);return;
+    }
+    page.setData({guest:false});
     const oldUser=page.data.profile && page.data.profile._id;
     if(oldUser && oldUser!==ticket.userId) clearScope(page);
     hadContent=!!page.data.profile;if(!hadContent)page.setData({profile:null,space:null,members:[]});
@@ -60,10 +70,6 @@ async function loadOverview(page,options={}) {
     const space=resultData(await reader.call('space.get'));if(!current(page,ticket)) return;
     const scope=scopeKey(profile,space);
     if(page._loadedScope && page._loadedScope!==scope) {clearScope(page);hadContent=false;page.setData({loading:true,refreshing:false});}
-    if(page.getApplication().globalData.dataMode==='cloud' && profile.onboardingComplete===false && !page.isOnboarding) {
-      const platform=page.getPlatform ? page.getPlatform() : (typeof wx!=='undefined' ? wx : null);
-      if(platform && platform.redirectTo) {page.setData({loading:false,refreshing:false});platform.redirectTo({url:'/pages/welcome/index',fail:()=>{if(current(page,ticket))page.setData({error:'资料页面未打开，请重试。'});}});return;}
-    }
     page.setData({profile,space,members:space ? space.members : []});page._loadedScope=scope;
     ticket.force=force;ticket.state={...ticket.state,client:reader};
     if(page.onOverviewLoaded) await page.onOverviewLoaded(profile,space,ticket);
@@ -73,7 +79,10 @@ async function loadOverview(page,options={}) {
       return true;
     }
   } catch(error) {
-    if(error.code==='AUTH_REQUIRED' && ticket && page._visible && page._epoch===ticket.epoch) {openLogin(page);return;}
+    if(error.code==='AUTH_REQUIRED' && ticket && page._visible && page._epoch===ticket.epoch) {
+      if(page.allowGuest)return showGuest(page);
+      openLogin(page);return;
+    }
     if(ticket && !current(page,ticket)) return;
     if(SCOPE_ERRORS.includes(error.code)) {clearScope(page);hadContent=false;}
     else if(error.code==='FORBIDDEN' && page.data.record) {page.setData({record:null,canManage:false});hadContent=false;}

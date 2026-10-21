@@ -90,8 +90,8 @@ test('restoring a login under a different WeChat identity requires an explicit n
   const server = setup(), s = device(server);
   await s.app.globalData.login(); await s.app.globalData.client.call('profile.get');
   s.switchWeChat('B'); s.restart();
-  await pageAt('index', s).onShow();
-  assert.equal(s.routes.at(-1), '/pages/welcome/index'); assert.equal(s.app.globalData.session.isSignedIn(), false);
+  const home=pageAt('index', s);await home.onShow();
+  assert.equal(home.data.guest,true);assert.deepEqual(s.routes,[]);assert.equal(s.app.globalData.session.isSignedIn(), false);
   assert.equal(server.db.records.size, 1);
   await s.app.globalData.login();
   assert.equal((await s.app.globalData.client.call('profile.get')).data.nickname, '新用户'); assert.equal(server.db.records.size, 2);
@@ -212,4 +212,46 @@ test('account deletion never proceeds without the typed confirmation or after sw
  let finish;s.wx.showModal=options=>{finish=options.success;};const pending=account.onDeleteAccount();
  s.app.globalData.logout();finish({confirm:true,content:'注销'});await pending;
  assert.equal(server.db.records.size,count);
+});
+
+test('signed-out public pages display interfaces with no account, requests or login redirects',async()=>{
+  const server=setup(),s=device(server);
+  s.saved.delete('piggymi.cloud.consent.v1:test-env');s.restart();
+  for(const name of ['index','wishes','memories','me']) {
+    const page=pageAt(name,s);assert.equal(await page.onShow(),true,name);
+    assert.equal(page.data.guest,true,name);assert.equal(page.data.profile,null,name);assert.equal(page.data.space,null,name);
+    assert.equal(await page.onPullDownRefresh(),true,name);page.onHide();
+  }
+  assert.deepEqual(s.calls,[]);assert.deepEqual(s.routes,[]);assert.equal(server.db.records.size,0);
+  assert.equal(s.app.globalData.session.consented(),false);
+});
+test('returning signed-out pages remove private records before showing the public interface',async()=>{
+  const s=device(setup()),state=s.app.globalData;
+  await state.login();await state.client.call('profile.get');await state.client.call('space.create');
+  await state.client.call('moment.create',{text:'仅账号可见',requestId:'guest-privacy'});
+  const page=pageAt('index',s);await page.onShow();assert.equal(page.data.items[0].text,'仅账号可见');
+  state.logout();const calls=s.calls.length;await page.onShow();
+  assert.equal(page.data.guest,true);assert.equal(page.data.profile,null);assert.equal(page.data.partner,null);assert.equal(page.data.items.length,0);
+  assert.equal(s.calls.length,calls);page.onHide();
+});
+test('login can be declined and profile setup can be skipped without collecting avatar or nickname',async()=>{
+  const s=device(setup()),welcome=pageAt('welcome',s);welcome.onLoad({});await welcome.onShow();
+  welcome.onBrowse();assert.equal(s.routes.at(-1),'/pages/index/index');assert.deepEqual(s.calls,[]);
+  await welcome.onEnter();assert.equal(welcome.data.started,true);assert.equal(welcome.data.profile.onboardingComplete,false);
+  welcome.onBrowse();const home=pageAt('index',s);await home.onShow();
+  assert.equal(home.data.guest,false);assert.equal(home.data.profile.nickname,'新用户');assert.equal(home.data.profile.gender,'');
+  assert.equal(home.data.profile.avatarPath,'');assert.equal(s.routes.at(-1),'/pages/index/index');
+  assert.equal(s.calls.includes('profile.update'),false);home.onHide();
+});
+test('public interface only prompts after a click; cancel stays, confirm opens login',()=>{
+  const calls=[],routes=[];let modal,definition;
+  const file=path.resolve('miniprogram/components/guest-view/index.js');
+  const wx={showModal(options){modal=options;calls.push('modal');},navigateTo(options){routes.push(options.url);}};
+  vm.runInNewContext(fs.readFileSync(file,'utf8'),{Component:value=>definition=value,wx,require:name=>require(path.resolve(path.dirname(file),name))});
+  const component={...definition.methods,data:structuredClone(definition.data),setData(value){Object.assign(this.data,value);}};
+  definition.lifetimes.attached.call(component);assert.deepEqual(calls,[]);assert.ok(component.data.cells.length>=28);
+  component.onRequireLogin();component.onRequireLogin();assert.equal(calls.length,1);assert.equal(modal.title,'需要登录');
+  modal.success({confirm:false});modal.complete();assert.deepEqual(routes,[]);assert.equal(component.data.prompting,false);
+  component.onRequireLogin();modal.success({confirm:true});modal.complete();assert.deepEqual(routes,['/pages/welcome/index']);
+  component.onRequireLogin();definition.lifetimes.detached.call(component);modal.success({confirm:true});modal.complete();assert.equal(routes.length,1);
 });

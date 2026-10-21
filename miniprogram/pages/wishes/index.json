@@ -4,7 +4,8 @@
   "usingComponents": {
     "avatar-entry": "/components/avatar-entry/index",
     "bottom-sheet": "/components/bottom-sheet/index",
-    "compose-entry": "/components/compose-entry/index"
+    "compose-entry": "/components/compose-entry/index",
+    "guest-view": "/components/guest-view/index"
   },
   "enablePullDownRefresh": true
 }

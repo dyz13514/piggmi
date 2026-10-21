@@ -3,7 +3,8 @@
   "navigationStyle": "custom",
   "usingComponents": {
     "avatar-entry": "/components/avatar-entry/index",
-    "avatar-picker": "/components/avatar-picker/index"
+    "avatar-picker": "/components/avatar-picker/index",
+    "guest-view": "/components/guest-view/index"
   },
   "enablePullDownRefresh": true
 }
