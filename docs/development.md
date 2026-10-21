@@ -8,6 +8,8 @@
 
 从项目根目录运行 `npm run build:cloud`、`npm test` 和 `python3 scripts/check-package-size.py`。测试用本地替身，不消耗云端数据库额度。修改共享规则后必须先构建再测云端路径。
 
+体积检查脚本的 1.75 MiB 是本项目可调整的源码预估预算，不是 Git 限制，也不是微信实际编译包大小。实际包体以微信开发者工具编译、上传时的校验结果为准。
+
 Git 跟踪共享的 `project.config.json`，不跟踪开发工具自动生成的 `project.private.config.json`。后者只保存在本机，首次导入后按需要设置调试选项。`.env`、密钥文件、日志、依赖目录和素材处理缓存同样忽略；AppSecret 等凭据只通过环境变量提供。
 
 ## 云函数

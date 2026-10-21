@@ -16,6 +16,8 @@ python3 scripts/check-package-size.py
 
 改动 `miniprogram/domain` 或 `miniprogram/data/local-store.js` 后，先构建再测试。构建不会部署云函数，也不会发布小程序。
 
+体积检查脚本的 1.75 MiB 是本项目可调整的源码预估预算，不是 Git 限制，也不是微信实际编译包大小。实际包体以微信开发者工具编译、上传时的校验结果为准。
+
 ## 文件导航
 
 | 目录                                                    | 用途                                               |
