@@ -42,7 +42,7 @@ function createActions(store, context, deps) {
     ['countdown', countdowns, ['list', 'get', 'create', 'update', 'delete', 'feature', 'featured']],
     ['interaction', interactions, ['send', 'list', 'read','collect']],
     ['checkin',checkins,['list','create','set','archive','calendar']],
-    ['moment', createJournal('moments'), ['list', 'calendar', 'get', 'create', 'update', 'delete', 'cherish', 'setMood', 'comment', 'commentRemove']],
+    ['moment', createJournal('moments'), ['list', 'calendar', 'get', 'create', 'update', 'delete', 'cherish', 'setMood', 'like', 'comment', 'commentRemove']],
     ['memory', createJournal('memories'), ['list', 'get', 'create', 'update', 'delete']]
   ]) for (const method of methods) actions[`${prefix}.${method}`] = data => module[method === 'delete' ? 'remove' : method](store, context, data, deps);
   return { has: action => Object.prototype.hasOwnProperty.call(actions, action), call: (action, data = {}) => {

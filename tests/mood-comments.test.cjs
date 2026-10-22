@@ -99,3 +99,24 @@ test('memories keep no comments and stored shapes survive validation', async () 
     moments: [{ _id: 'x', spaceId: 's', ownerId: 'a', requestId: 'r', createdAt: 1, updatedAt: 1, deletedAt: null, text: '', mediaIds: [], mood: 'calm', comments: [{ _id: 'c', ownerId: 'a', text: '', createdAt: 2 }] }] };
   assert.throws(() => createMemoryStore(corrupt), /STORAGE_CORRUPT|格式异常/);
 });
+
+test('likes are idempotent per member, cancel only self and never reorder the mood record', async () => {
+  const { a,b,c } = await setup();
+  const record = await a.call('moment.create', { requestId: 'likes', text: '今天的云' });
+  assert.equal(record.likeCount, 0); assert.deepEqual(record.likedBy, []);
+  const liked = await b.call('moment.like', { id: record._id, liked: true });
+  assert.equal(liked.likeCount, 1); assert.deepEqual(liked.likedBy, ['b']);
+  assert.equal((await b.call('moment.like', { id: record._id, liked: true })).likeCount, 1);
+  assert.equal((await a.call('moment.like', { id: record._id, liked: true })).likeCount, 2);
+  const canceled = await b.call('moment.like', { id: record._id, liked: false });
+  assert.deepEqual(canceled.likedBy, ['a']); assert.equal(canceled.updatedAt, record.updatedAt);
+  assert.equal((await b.call('moment.like', { id: record._id, liked: false })).likeCount, 1);
+  assert.equal((await a.call('moment.list')).items[0].likeCount, 1);
+  await assert.rejects(c.call('moment.like', { id: record._id, liked: true }), { code: 'FORBIDDEN' });
+  await assert.rejects(a.call('moment.like', { id: record._id, liked: 'yes' }), { code: 'INVALID_INPUT' });
+  const memory = await a.call('moment.cherish', { id: record._id });
+  assert.equal(memory.likeCount, 0);
+  assert.throws(() => a.call('memory.like', { id: memory._id, liked: true }), { code: 'UNKNOWN_ACTION' });
+  await a.call('moment.delete', { id: record._id });
+  await assert.rejects(b.call('moment.like', { id: record._id, liked: true }), { code: 'FORBIDDEN' });
+});

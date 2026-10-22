@@ -1,3 +1,4 @@
+const { likeTimeline } = require('../../services/moment-likes.js');
 const homeLayout=require('../../services/home-layout.js');
 const {personView}=require('../../services/period-presentation.js');
 const { touch } = require('../../services/feedback.js');
@@ -98,6 +99,7 @@ Page({
   onCreateMoment() { const entry=this.selectComponent('#create-entry');if(entry)entry.onOpen(); },
   onCreated() { return this.onShow(); },
   onOpenMoment(event) { wx.navigateTo({ url: `/pages/moment-detail/index?id=${encodeURIComponent(event.currentTarget.dataset.id)}` }); },
+  onTimelineLike(event) { return likeTimeline(this, event.detail.id, 'items', wx); },
   onTimelineOpen(event) { this.onOpenMoment({currentTarget:{dataset:event.detail}}); },
   onTimelinePreview(event) { const item=this.data.items.find(value=>value._id===event.detail.id);if(item && item.photos.some(photo=>photo.path===event.detail.path))wx.previewImage({urls:item.photos.map(photo=>photo.path),current:event.detail.path}); },
   onImageError(event) { const data=event.detail && event.detail.id ? event.detail : event.currentTarget.dataset,id=data.id,record=this.data.items.find(value=>value._id===id);if(!record)return;return renewMedia(this,'moment',id,data.path || (record.photos[0] && record.photos[0].path),fresh=>this.setData({items:this.data.items.map(value=>value._id===id ? {...value,photos:fresh.photos,photoFailed:false}:value)}),()=>this.setData({items:this.data.items.map(value=>value._id===id ? {...value,photoFailed:true}:value)})); },

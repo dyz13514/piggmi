@@ -54,7 +54,7 @@
       <block wx:if="{{homeSection === 'daily'}}">
       <view class="today-timeline-heading"><view class="section-title">今天</view><text class="row-subtitle">{{timelineDate}}</text></view>
       <view wx:if="{{!items.length && !error && !refreshError}}" class="empty-state"><view class="muted">今天还没有记录</view><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="text-button" bindtap="onCreateMoment">＋ 记下今天的小事</button></view>
-      <daily-timeline items="{{items}}" user-id="{{profile._id}}" busy="{{busy}}" bindopen="onTimelineOpen" bindpreview="onTimelinePreview" bindimageerror="onImageError" />
+      <daily-timeline items="{{items}}" user-id="{{profile._id}}" busy="{{busy}}" bindlike="onTimelineLike" bindopen="onTimelineOpen" bindpreview="onTimelinePreview" bindimageerror="onImageError" />
       <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" wx:if="{{nextCursor}}" class="text-button load-more" bindtap="onLoadMore" disabled="{{busy}}" loading="{{busy}}">加载更多</button>
       </block>
       <checkin-panel id="checkin-panel" wx:else user-id="{{profile._id}}" date="{{timelineDate}}" me="{{headerUser}}" partner="{{partner}}" />

@@ -2,6 +2,7 @@ const { DomainError } = require('./errors.js');
 const { assertRecordReadable } = require('./access.js');
 const content = require('./content.js');
 const { categoryValues } = require('./wish-categories.js');
+const { statusValues, matchesStatus } = require('./wish-status.js');
 function fields(data) {
   return {
     title: content.text(data.title, 80, '心愿'), note: content.text(data.note === undefined ? '' : data.note, 1000, '备注', false),
@@ -38,11 +39,12 @@ async function list(store, context, data = {}) {
   const state = store.read(), { user, spaceIds } = content.currentSpace(state, context);
   const visibility = content.choice(data.visibility === undefined ? 'shared' : data.visibility, ['shared', 'private'], '可见范围');
   const category = content.choice(data.category === undefined ? 'all' : data.category, ['all', ...categoryValues], '分类');
+  const status = content.choice(data.status === undefined ? 'all' : data.status, statusValues, '状态');
   const query = content.text(data.query === undefined ? '' : data.query, 100, '搜索内容', false).toLowerCase();
   if (data.pendingOnly !== undefined && typeof data.pendingOnly !== 'boolean') throw new DomainError('INVALID_INPUT', '心愿进展筛选无效。');
   if (data.ids !== undefined && (!Array.isArray(data.ids) || data.ids.length > 50 || data.ids.some(id => typeof id !== 'string' || !id.trim() || id.length > 160))) throw new DomainError('INVALID_INPUT', '请选择有效的候选心愿。');
   const records = state.wishes.filter(record => record.deletedAt === null && spaceIds.includes(record.spaceId) && record.visibility === visibility && (visibility === 'shared' || record.ownerId === user._id))
-    .filter(record => (category === 'all' || (record.category || 'other') === category) && (!query || `${record.title}\n${record.note}`.toLowerCase().includes(query)) && (!data.pendingOnly || record.status !== 'fulfilled') && (data.ids === undefined || data.ids.includes(record._id)))
+    .filter(record => (category === 'all' || (record.category || 'other') === category) && (!query || `${record.title}\n${record.note}`.toLowerCase().includes(query)) && matchesStatus(record, status) && (!data.pendingOnly || record.status !== 'fulfilled') && (data.ids === undefined || data.ids.includes(record._id)))
     .sort((l, r) => r.createdAt - l.createdAt || content.compareId(l, r));
   const result = content.paginate(records, data.cursor);
   return { ...result, items: result.items.map(record => view(state, record)) };

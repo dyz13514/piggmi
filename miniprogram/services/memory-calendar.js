@@ -1,3 +1,4 @@
+const { likeTimeline } = require('./moment-likes.js');
 const {markCells}=require('./period-presentation.js');
 const { renewMedia } = require('./media-refresh.js');
 const { pair } = require('./presentation.js');
@@ -130,6 +131,7 @@ function createMemoryPage(platform, getApplication) {
     onDayCherish(event) { return runAction(this, client => client.call('moment.cherish', { id: event.currentTarget.dataset.id }), () => { touch(platform); if (platform.showToast) platform.showToast({ title:'已珍藏到画廊',icon:'success' }); }); },
     onDayMore() { if (!this.data.dayCursor) return; return runAction(this, client => readingClient(client).call('moment.list', { date: this.data.selectedDate, owner: this.data.owner, cursor: this.data.dayCursor }), result => render(this,{summaries:this.data.summaries,daily:{items:this.data.dayItems.concat(result.items),nextCursor:result.nextCursor}},this.data.month,this.data.selectedDate,this.data.owner)); },
     onLoadMore() { if (!this.data.nextCursor) return; return runAction(this, client => readingClient(client).call('memory.list', {cursor:this.data.nextCursor}), result => this.setData({ items: galleryRows(this.data.items.concat(result.items),this.data.profile,this.data.members), nextCursor:result.nextCursor })); },
+    onTimelineLike(event) { return likeTimeline(this, event.detail.id, 'dayItems', platform); },
     onTimelineOpen(event) { this.onDayOpen({currentTarget:{dataset:event.detail}}); },
     onTimelineCherish(event) { return this.onDayCherish({currentTarget:{dataset:event.detail}}); },
     onTimelinePreview(event) { this.onDayPreview({currentTarget:{dataset:event.detail}}); },

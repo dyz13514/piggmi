@@ -17,3 +17,16 @@ test('cloud bundle persists categories, searches notes, and keeps private wishes
   assert.equal(legacy.items[0].category, 'other');
   assert.equal(s.db.records.get(`piggymi_wishes/${shared._id}`).category, undefined);
 });
+
+test('cloud bundle supports exact and unfinished status filters while preserving private access', async () => {
+  const s = setup(); await pair(s);
+  const create = (requestId, status, visibility = 'shared') => ok(s.A, 'wish.create', { title: '晚餐', category: 'food', kind: 'mine', requestId, status, visibility });
+  await create('wanted', 'wanted'); await create('preparing', 'preparing'); await create('fulfilled', 'fulfilled'); await create('secret', 'fulfilled', 'private');
+  assert.equal((await ok(s.B, 'wish.list', { status: 'pending' })).items.length, 2);
+  for (const status of ['wanted', 'preparing', 'fulfilled']) {
+    const result = await ok(s.B, 'wish.list', { status, category: 'food', query: '晚餐' });
+    assert.equal(result.items.length, 1); assert.equal(result.items[0].status, status);
+  }
+  assert.equal((await ok(s.B, 'wish.list', { status: 'all' })).items.length, 3);
+  assert.equal((await ok(s.B, 'wish.list', { status: 'fulfilled', visibility: 'private' })).items.length, 0);
+});

@@ -55,3 +55,32 @@ test('detail page posts a comment, clears the draft and removes own comment',asy
   reopened.onLoad({id:record._id});await reopened.onShow();
   assert.equal(reopened.data.commentRows[0].text,'晚安呀');
 });
+
+test('detail likes preserve comment drafts, reconcile list cache and failures never claim success', async () => {
+  const s=await setup(), record=(await s.client.call('moment.create',{requestId:'like-page',text:'今天'})).data;
+  await s.client.read('moment.list');
+  const page=bind(createDetailPage('moment',s.wx,()=>s.app));page.onLoad({id:record._id});await page.onShow();
+  page.onCommentInput(input('还没发出的评论'));
+  await page.onLike();assert.equal(page.data.liked,true);assert.equal(page.data.record.likeCount,1);
+  assert.equal(page.data.commentDraft,'还没发出的评论');
+  assert.equal((await s.client.read('moment.list')).data.items[0].likeCount,1);
+  await page.onLike();assert.equal(page.data.liked,false);assert.equal(page.data.record.likeCount,0);
+  const call=s.client.call;s.client.call=(action,data)=>action==='moment.like' ? Promise.resolve({ok:false,error:{message:'网络中断'}}) : call(action,data);
+  await page.onLike();assert.equal(page.data.liked,false);assert.equal(page.data.record.likeCount,0);assert.equal(page.data.error,'网络中断');
+  assert.equal(page.data.commentDraft,'还没发出的评论');
+});
+
+test('timeline likes update rows and a reopened detail without touching another record',async()=>{
+  const {likeTimeline}=require('../miniprogram/services/moment-likes');
+  const s=await setup();
+  const first=(await s.client.call('moment.create',{requestId:'first-like',text:'第一条'})).data;
+  const second=(await s.client.call('moment.create',{requestId:'second-like',text:'第二条'})).data;
+  const page=bind(createDetailPage('moment',s.wx,()=>s.app));page.onLoad({id:first._id});await page.onShow();
+  page.setData({items:timelineRows([first,second],page.data.profile,page.data.members)});
+  await likeTimeline(page,first._id,'items',s.wx);
+  assert.equal(page.data.items.find(v=>v._id===first._id).liked,true);
+  assert.equal(page.data.items.find(v=>v._id===second._id).likeCount,0);
+  await page.onShow();assert.equal(page.data.liked,true);
+  await likeTimeline(page,first._id,'items',s.wx);
+  assert.equal(page.data.items.find(v=>v._id===first._id).likeCount,0);
+});

@@ -84,23 +84,31 @@ function createListPage(kind, platform, getApplication) {
 function createDetailPage(kind, platform, getApplication) {
   return {
     ...base(kind, platform, getApplication),
-    data: { ...base(kind, platform, getApplication).data, record: null, canManage: false, commentDraft: '', commentCanSend: false, commentRows: [] },
+    data: { ...base(kind, platform, getApplication).data, record: null, canManage: false, liked: false, commentDraft: '', commentCanSend: false, commentRows: [] },
     onLoad(options) { this.recordId = options.id || ''; },
     onShow() { return loadOverview(this); },
     async onOverviewLoaded(profile, space, ticket) {
       if (!space) return;
       const record = resultData(await ticket.state.client.call(`${kind}.get`, { id: this.recordId }));
-      if (current(this, ticket)) this.setData({ record, canManage: record.ownerId === profile._id, commentRows: commentRows(record, profile, this.data.members) });
+      if (current(this, ticket)) this.setData({ record, liked: (record.likedBy || []).includes(profile._id), canManage: record.ownerId === profile._id, commentRows: commentRows(record, profile, this.data.members) });
+    },
+    onLike() {
+      if (kind !== 'moment' || !this.data.record || !this.data.profile) return;
+      const liked = !(this.data.record.likedBy || []).includes(this.data.profile._id);
+      return runAction(this, client => client.call('moment.like', { id: this.recordId, liked }), record => {
+        touch(platform);
+        this.setData({ record, liked: (record.likedBy || []).includes(this.data.profile._id), commentRows: commentRows(record, this.data.profile, this.data.members) });
+      });
     },
     onCommentInput(event) { const text=event.detail.value;this.setData({ commentDraft:text,commentCanSend:!!text.trim() }); },
     onCommentSend() {
       if (kind !== 'moment' || !this.data.record || this.data.busy || !this.data.commentDraft.trim()) return;
-      return runAction(this, client => client.call('moment.comment', { id: this.recordId, text: this.data.commentDraft }), record => { touch(platform); this.setData({ record, commentDraft: '', commentCanSend:false, commentRows: commentRows(record, this.data.profile, this.data.members) }); });
+      return runAction(this, client => client.call('moment.comment', { id: this.recordId, text: this.data.commentDraft }), record => { touch(platform); this.setData({ record, liked: (record.likedBy || []).includes(this.data.profile._id), commentDraft: '', commentCanSend:false, commentRows: commentRows(record, this.data.profile, this.data.members) }); });
     },
     onCommentDelete(event) {
       if (kind !== 'moment' || !this.data.record) return;
       const commentId = event.currentTarget.dataset.id;
-      return runAction(this, client => client.call('moment.commentRemove', { id: this.recordId, commentId }), record => { touch(platform); this.setData({ record, commentRows: commentRows(record, this.data.profile, this.data.members) }); });
+      return runAction(this, client => client.call('moment.commentRemove', { id: this.recordId, commentId }), record => { touch(platform); this.setData({ record, liked: (record.likedBy || []).includes(this.data.profile._id), commentRows: commentRows(record, this.data.profile, this.data.members) }); });
     },
     onEdit() { if (this.data.canManage) platform.navigateTo({ url: `/pages/${kind}-edit/index?id=${encodeURIComponent(this.recordId)}` }); },
     onCherish() {

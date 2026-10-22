@@ -36,7 +36,8 @@ function commentView(state, comment) { return { ...comment, authorNickname: cont
 function view(state, record) {
   const mood = moodFor(record.mood, record.customMood);
   const comments = Array.isArray(record.comments) ? record.comments : [];
-  return { ...record, location:record.location || null, moodLabel: mood ? mood.label : '', moodSymbol: mood ? mood.symbol : '', activity: record.activity || '', recordDate: recordDate(record), coverMediaId: record.coverMediaId || record.mediaIds[0] || '', ownerNickname: content.authorName(state, record.ownerId), photos: record.mediaIds.map(id => { const media = state.media.find(value => value._id === id && value.spaceId === record.spaceId); return require('./private-photos.js').photoView(media); }), dateLabel: recordDate(record), commentCount: comments.length, comments: comments.map(comment => commentView(state, comment)) };
+  const likedBy = record.likedBy || [];
+  return { ...record, likedBy, likeCount: likedBy.length, location:record.location || null, moodLabel: mood ? mood.label : '', moodSymbol: mood ? mood.symbol : '', activity: record.activity || '', recordDate: recordDate(record), coverMediaId: record.coverMediaId || record.mediaIds[0] || '', ownerNickname: content.authorName(state, record.ownerId), photos: record.mediaIds.map(id => { const media = state.media.find(value => value._id === id && value.spaceId === record.spaceId); return require('./private-photos.js').photoView(media); }), dateLabel: recordDate(record), commentCount: comments.length, comments: comments.map(comment => commentView(state, comment)) };
 }
 function owned(state, collection, context, data) {
   const scope = content.recordFor(state, collection, context, data);
@@ -133,6 +134,17 @@ function createJournal(collection) {
         if (prior) { prior.mood = mood; prior.customMood = custom; prior.updatedAt = now; return view(state, prior); }
         const record = { _id: ids.newId(), spaceId: scope.space._id, ownerId: scope.user._id, text: '', mediaIds: [], mood, customMood: custom, activity: '', recordDate: date, checkin: true, comments: [], createdAt: now, updatedAt: now, deletedAt: null, requestId: ids.newId() };
         state.moments.push(record); return view(state, record);
+      });
+    },
+    async like(store, context, data) {
+      if (collection !== 'moments') throw new DomainError('UNKNOWN_ACTION', '请选择一条分享。');
+      if (typeof data.liked !== 'boolean') throw new DomainError('INVALID_INPUT', '请选择有效的点赞状态。');
+      return store.transaction(state => {
+        const { record, user } = content.recordFor(state, collection, context, data);
+        const likedBy = record.likedBy || [];
+        // Set the requested state so retries never toggle a successful like off.
+        record.likedBy = data.liked ? [...new Set([...likedBy, user._id])] : likedBy.filter(id => id !== user._id);
+        return view(state, record);
       });
     },
     async comment(store, context, data, { clock, ids }) {

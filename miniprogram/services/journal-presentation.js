@@ -13,7 +13,7 @@ function author(record, profile, members) {
 function timelineRows(records, profile, members = []) {
   return records.slice().sort((a,b) => b.createdAt-a.createdAt || (a._id < b._id ? -1 : a._id > b._id ? 1 : 0)).map(record => {
     const mood = moodFor(record.mood, record.customMood), backdated = recordDate(record) !== today(record.createdAt);
-    return { ...record, ...author(record,profile,members), moodLabel: mood ? mood.label : '', moodSymbol: mood ? mood.symbol : '',
+    return { ...record, liked: !!(profile && (record.likedBy || []).includes(profile._id)), likeCount: (record.likedBy || []).length, ...author(record,profile,members), moodLabel: mood ? mood.label : '', moodSymbol: mood ? mood.symbol : '',
       timelineTime: backdated ? '补记' : clockLabel(record.createdAt), backdated,
       recordedAtLabel: backdated ? `补记于 ${today(record.createdAt).replace(/-/g,'/')} ${clockLabel(record.createdAt)}` : '' };
   });

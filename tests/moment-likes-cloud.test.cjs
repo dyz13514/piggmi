@@ -1,0 +1,20 @@
+const test=require('node:test'), assert=require('node:assert/strict');
+const {setup,pair,ok}=require('./cloud-fixture.cjs');
+test('cloud likes merge concurrent members, notify both and preserve comment edits',async()=>{
+  const s=setup();await pair(s);
+  const record=await ok(s.A,'moment.create',{requestId:'cloud-likes',text:'今天的云'});
+  const userA=await ok(s.A,'profile.get'),userB=await ok(s.B,'profile.get');
+  const before=s.db.records.get('piggymi_users/'+userB._id)._updates.moment;
+  await Promise.all([ok(s.A,'moment.like',{id:record._id,liked:true}),ok(s.B,'moment.like',{id:record._id,liked:true})]);
+  const liked=await ok(s.B,'moment.get',{id:record._id});
+  assert.equal(liked.likeCount,2);assert.deepEqual([...liked.likedBy].sort(),[userA._id,userB._id].sort());
+  assert.equal(liked.updatedAt,record.updatedAt);
+  assert.ok(s.db.records.get('piggymi_users/'+userB._id)._updates.moment>before);
+  await ok(s.A,'moment.like',{id:record._id,liked:true});
+  await ok(s.B,'moment.comment',{id:record._id,text:'喜欢'});
+  const canceled=await ok(s.A,'moment.like',{id:record._id,liked:false});
+  assert.equal(canceled.likeCount,1);assert.equal(canceled.commentCount,1);
+  assert.equal((await ok(s.B,'moment.list')).items[0].likeCount,1);
+  await ok(s.C,'profile.get');await ok(s.C,'space.create');
+  assert.equal((await s.C({action:'moment.like',data:{id:record._id,liked:true}})).ok,false);
+});

@@ -1,10 +1,11 @@
 // Reconcile only canonical write responses and complete lists. Partial pages,
 // calendars, permissions and time-dependent letters still require a fresh read.
 const {recordDate}=require('../domain/daily.js');
-function recordKind(action){if(action==='moment.cherish' || action==='letter.cherish')return 'memory';return /^(moment|memory|wish|countdown)\.(create|update|delete|setMood|comment|commentRemove)$/.test(action) ? action.split('.')[0] : null;}
+const {matchesStatus}=require('../domain/wish-status.js');
+function recordKind(action){if(action==='moment.cherish' || action==='letter.cherish')return 'memory';return /^(moment|memory|wish|countdown)\.(create|update|delete|setMood|like|comment|commentRemove)$/.test(action) ? action.split('.')[0] : null;}
 function matches(kind,row,data,userId){
  if(kind==='countdown')return true;
- if(kind==='wish')return row.visibility===(data.visibility || 'shared') && (row.visibility==='shared' || row.ownerId===userId) && (!data.category || data.category==='all' || (row.category || 'other')===data.category) && (!data.query || `${row.title}\n${row.note}`.toLowerCase().includes(data.query.trim().toLowerCase())) && (!data.pendingOnly || row.status!=='fulfilled') && (!data.ids || data.ids.includes(row._id));
+ if(kind==='wish')return row.visibility===(data.visibility || 'shared') && (row.visibility==='shared' || row.ownerId===userId) && (!data.category || data.category==='all' || (row.category || 'other')===data.category) && (!data.query || `${row.title}\n${row.note}`.toLowerCase().includes(data.query.trim().toLowerCase())) && matchesStatus(row,data.status) && (!data.pendingOnly || row.status!=='fulfilled') && (!data.ids || data.ids.includes(row._id));
  return (!data.owner || data.owner==='all' || (data.owner==='mine' ? row.ownerId===userId : row.ownerId!==userId)) && (!data.date || recordDate(row)===data.date);
 }
 function patchEntry(entry,action,input,value,userId){

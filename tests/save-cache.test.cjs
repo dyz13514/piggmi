@@ -53,3 +53,16 @@ test('cover/avatars hydrate media by ID and retain cross-account ownership check
  assert.equal((await s.B({action:'space.cover',data:{patch:{coverMediaId:prepared.id}}})).ok,false);
  const avatar=await ok(s.A,'avatar.prepare');s.db.reads.length=0;const profile=await ok(s.A,'avatar.complete',{id:avatar.id,fileID:`cloud://test-env.bucket/${avatar.cloudPath}`});assert.match(profile.avatarPath,/https:/);assert.equal(s.db.reads.includes('piggymi_media/query'),false);assert.equal((await s.B({action:'avatar.complete',data:{id:avatar.id,fileID:`cloud://test-env.bucket/${avatar.cloudPath}`}})).ok,false);
 });
+
+test('wish status caches move records between unfinished, preparing and fulfilled views',async()=>{
+ const {client:c}=await local();const row=await data(c,'wish.create',{title:'一起吃饭',kind:'mine',visibility:'shared',category:'food',requestId:'status-cache'});
+ const filters=['pending','wanted','preparing','fulfilled','all'].map(status=>({status}));
+ for(const p of filters)await c.read('wish.list',p);const reads=c.stats.reads;
+ await data(c,'wish.update',{id:row._id,status:'preparing'});
+ assert.equal((await c.read('wish.list',{status:'wanted'})).data.items.length,0);
+ assert.equal((await c.read('wish.list',{status:'preparing'})).data.items.length,1);
+ await data(c,'wish.update',{id:row._id,status:'fulfilled'});
+ for(const status of ['pending','wanted','preparing'])assert.equal((await c.read('wish.list',{status})).data.items.length,0);
+ for(const status of ['fulfilled','all'])assert.equal((await c.read('wish.list',{status})).data.items[0]._id,row._id);
+ assert.equal(c.stats.reads,reads);
+});

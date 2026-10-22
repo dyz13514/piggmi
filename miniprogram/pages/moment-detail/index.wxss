@@ -18,7 +18,11 @@
 .comment-remove.comment-remove { flex-shrink:0;width:auto;min-width:56rpx;box-sizing:border-box;margin:0;padding:5rpx 0 5rpx 10rpx;font-size:var(--text-caption,22rpx);line-height:1.5;color:var(--accent,#a36e89);background:transparent;border-radius:var(--radius-small,16rpx); }
 .comment-remove::after,.comment-send::after { border:0; }
 .comment-text { margin-top:12rpx;font-size:var(--text-body,28rpx);line-height:1.8;color:var(--ink,#36303d);white-space:pre-wrap;overflow-wrap:anywhere; }
-.comment-composer { display:flex;gap:var(--space-1,8rpx);align-items:flex-end;margin-top:24rpx;padding:10rpx;box-sizing:border-box;border-radius:var(--radius-control,40rpx);background:var(--secondary-soft,#eee8f2); }
-.comment-input { display:block;flex:1;width:0;min-width:0;min-height:64rpx;max-height:200rpx;box-sizing:border-box;padding:12rpx 14rpx;font-size:var(--text-body,28rpx);line-height:1.6;color:var(--ink,#36303d);background:transparent; }
+.comment-composer { display:flex;gap:var(--space-1,8rpx);align-items:center;margin-top:24rpx;padding:10rpx;box-sizing:border-box;border-radius:var(--radius-control,40rpx);background:var(--secondary-soft,#eee8f2); }
+.comment-input { display:block;flex:1;width:0;min-width:0;min-height:72rpx;max-height:200rpx;box-sizing:border-box;padding:14rpx 14rpx;font-size:var(--text-body,28rpx);line-height:1.6;color:var(--ink,#36303d);background:transparent; }
 .comment-placeholder { color:var(--muted-light,#a193aa); }
-.comment-send.comment-send { display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:auto;min-width:100rpx;height:64rpx;box-sizing:border-box;margin:0;padding:0 20rpx;border-radius:19rpx;font-size:var(--text-secondary,24rpx);font-weight:500;line-height:1.4;background:var(--accent-fill,#ead1dd);color:var(--accent-ink,#77415e); }
+.comment-send.comment-send { display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:auto;min-width:100rpx;height:72rpx;box-sizing:border-box;margin:0;padding:0 20rpx;border-radius:19rpx;font-size:var(--text-secondary,24rpx);font-weight:500;line-height:1.4;background:var(--accent-fill,#ead1dd);color:var(--accent-ink,#77415e); }
+
+.detail-like.detail-like { display:flex; align-items:center; gap:8rpx; margin:0 0 0 auto; padding:12rpx 0 12rpx 20rpx; width:auto; min-width:0; background:transparent; color:var(--muted,#8d8295); font-size:var(--text-secondary,24rpx); line-height:1.5; }
+.detail-like.is-liked { color:var(--accent-ink,#77415e); }
+.like-heart { width:28rpx; height:28rpx; flex-shrink:0; }

@@ -119,3 +119,40 @@ test('opening the draw hides the floating dock and both closing and hiding resto
   page.onDrawClose(); assert.equal(hidden, false);
   await page.onDrawOpen(); assert.equal(hidden, true); page.onHide(); assert.equal(hidden, false);
 });
+
+test('wish status menu filters results, resets and returns to unfinished on re-entry', async () => {
+  const s = await setup();
+  await wish(s, '想做的'); await wish(s, '准备的', { status: 'preparing' }); await wish(s, '完成的', { status: 'fulfilled' });
+  const page = pageAt('wishes', s); await page.onShow();
+  assert.equal(page.data.items.length, 2); assert.equal(page.data.status, 'pending');
+  page.onToggleStatusMenu(); assert.equal(page.data.statusMenuOpen, true);
+  await page.onStatusFilter(tap({ status: 'fulfilled' }));
+  assert.equal(page.data.statusMenuOpen, false); assert.equal(page.data.statusLabel, '已实现');
+  assert.equal(page.data.items.length, 1); assert.equal(page.data.items[0].title, '完成的');
+  await page.onStatusFilter(tap({ status: 'all' })); assert.equal(page.data.items.length, 3);
+  await page.onStatusFilter(tap({ status: 'preparing' })); assert.equal(page.data.items[0].title, '准备的');
+  page.onHide(); await page.onShow(); assert.equal(page.data.status, 'pending'); assert.equal(page.data.items.length, 2);
+  await page.onCategory(tap({ category: 'place' }));
+  await page.onStatusFilter(tap({ status: 'fulfilled' }));
+  page.setData({ searchInput: '空' }); await page.onSearch(); assert.equal(page.data.items.length, 0);
+  await page.onResetFilters();
+  assert.equal(page.data.category, 'all'); assert.equal(page.data.query, ''); assert.equal(page.data.searchInput, '');
+  assert.equal(page.data.status, 'pending'); assert.equal(page.data.items.length, 2);
+});
+
+test('status saves remove nonmatching wishes, refill pagination and failures retain records without success toast', async () => {
+  const s = await setup(), toasts = []; s.wx.showToast = value => toasts.push(value.title);
+  for (let i = 0; i < 21; i++) await wish(s, '待实现' + i);
+  const page = pageAt('wishes', s); await page.onShow();
+  const id = page.data.items[0]._id;
+  await page.onStatus(tap({ id, status: 'fulfilled' }));
+  assert.equal(page.data.items.length, 20); assert.equal(page.data.nextCursor, null);
+  assert.equal(page.data.items.some(v => v._id === id), false); assert.match(toasts[0], /已实现/);
+  await page.onStatusFilter(tap({ status: 'fulfilled' })); assert.equal(page.data.items[0]._id, id);
+  await page.onStatus(tap({ id, status: 'preparing' })); assert.equal(page.data.items.length, 0);
+  await page.onStatusFilter(tap({ status: 'preparing' })); assert.equal(page.data.items[0]._id, id);
+  const call = s.client.call, toastCount = toasts.length;
+  s.client.call = (action, data) => action === 'wish.update' ? Promise.resolve({ ok: false, error: { message: '保存失败' } }) : call(action, data);
+  await page.onStatus(tap({ id, status: 'fulfilled' }));
+  assert.equal(page.data.items[0].status, 'preparing'); assert.equal(toasts.length, toastCount); assert.equal(page.data.error, '保存失败');
+});
