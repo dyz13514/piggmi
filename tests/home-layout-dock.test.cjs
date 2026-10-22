@@ -61,3 +61,45 @@ test('weather keeps location guidance inside settings while query and city-sync 
  card.applyWeatherPatch({weatherError:'天气查询失败，请重试。',locationDenied:false,settingsError:'城市设置暂未同步'});assert.equal(card.data.footerWeatherError,'天气查询失败，请重试。');assert.equal(card.data.settingsError,'城市设置暂未同步');
  card.applyWeatherPatch({weatherError:'',settingsError:''});assert.equal(card.data.footerWeatherError,'');
 });
+
+test('visibility settings preserve legacy order, default new modules on and isolate accounts/environments',()=>{
+ const stored=new Map(),platform={getStorageSync:k=>stored.get(k),setStorageSync:(k,v)=>stored.set(k,structuredClone(v))};
+ const key='piggymi.home-layout.v1:prod:a';
+ stored.set(key,['weather','mood']);
+ const old=layout.loadSettings(platform,'a','prod');
+ assert.deepEqual(old.order.slice(0,2),['weather','mood']);assert.deepEqual(old.hidden,[]);
+ const saved=layout.saveSettings(platform,'a','prod',{order:old.order,hidden:['weather','weather','unknown','records']});
+ assert.deepEqual(saved.hidden,['weather','records']);assert.equal(layout.visibility(saved.hidden).mood,true);
+ assert.equal(layout.visibility(saved.hidden).weather,false);assert.deepEqual(layout.load(platform,'a','prod'),old.order);
+ assert.deepEqual(layout.loadSettings(platform,'b','prod').hidden,[]);assert.deepEqual(layout.loadSettings(platform,'a','test').hidden,[]);
+ assert.deepEqual(layout.loadSettings({getStorageSync(){throw Error('broken');}},'a','prod').hidden,[]);
+ assert.equal(layout.rows(saved.order,saved.hidden).find(row=>row.id==='weather').visible,false);
+});
+const toggle=(id,value)=>({currentTarget:{dataset:{id}},detail:{value}});
+test('module visibility drafts cancel, save, reopen and reset without replacing data or calling the database',async()=>{
+ const s=await setup(),p=s.page,items=p.data.items,counts=p.data.countdownItems,client=s.app.globalData.client;
+ const reads=client.stats.reads,writes=client.stats.writes;
+ p.onLayoutOpen();p.onLayoutToggle(toggle('weather',false));
+ assert.equal(p.data.layoutRows.find(row=>row.id==='weather').visible,false);assert.equal(p.data.moduleVisible.weather,true);
+ p.onLayoutMove(tap({id:'weather',step:1}));assert.equal(p.data.layoutRows.find(row=>row.id==='weather').visible,false);
+ p.onLayoutClose();assert.equal(p.data.moduleVisible.weather,true);
+ p.onLayoutOpen();p.onLayoutToggle(toggle('weather',false));p.onLayoutToggle(toggle('records',false));p.onLayoutSave();
+ assert.equal(p.data.moduleVisible.weather,false);assert.equal(p.data.moduleVisible.records,false);assert.equal(p.data.layoutSheet,false);
+ assert.strictEqual(p.data.items,items);assert.strictEqual(p.data.countdownItems,counts);
+ assert.equal(client.stats.reads,reads);assert.equal(client.stats.writes,writes);
+ const next=home(s.platform,s.app);await next.onShow();assert.equal(next.data.moduleVisible.weather,false);assert.equal(next.data.moduleVisible.records,false);
+ next.onLayoutOpen();next.onLayoutToggle(toggle('weather',true));next.onLayoutSave();
+ assert.equal(next.data.moduleVisible.weather,true);assert.equal(next.data.moduleVisible.records,false);
+ next.onLayoutOpen();next.onLayoutReset();next.onLayoutSave();
+ assert.ok(Object.values(next.data.moduleVisible).every(Boolean));assert.deepEqual(next.data.moduleOrder,layout.positions(layout.DEFAULT_ORDER));
+ p.onHide();next.onHide();
+});
+test('failed visibility saves retain drafts and account switches discard another users preferences',async()=>{
+ const s=await setup(),p=s.page;
+ p.onLayoutOpen();p.onLayoutToggle(toggle('mood',false));
+ const save=s.platform.setStorageSync;s.platform.setStorageSync=()=>{throw Error('full');};p.onLayoutSave();
+ assert.equal(p.data.layoutSheet,true);assert.equal(p.data.moduleVisible.mood,true);assert.equal(p.data.layoutRows.find(row=>row.id==='mood').visible,false);assert.match(p.data.layoutError,/没有保存/);
+ s.platform.setStorageSync=save;s.app.globalData.session.selectUser('demo-b');p.onLayoutSave();await p.onShow();
+ assert.equal(p.data.layoutSheet,false);assert.ok(Object.values(p.data.moduleVisible).every(Boolean));
+ p.onHide();
+});

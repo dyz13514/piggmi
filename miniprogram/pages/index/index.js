@@ -19,7 +19,7 @@ const { setDockHidden } = require('../../services/dock-visibility.js');
 Page({
   allowGuest:true,
   updateTopics: ['moment','countdown','letter','period'],
-  data: { layoutSheet:false,layoutError:'',moduleOrder:homeLayout.positions(homeLayout.DEFAULT_ORDER),layoutRows:homeLayout.rows(homeLayout.DEFAULT_ORDER),periodCards:[],periodError:'',letterReady:0,...widgets.data, homeSection:'daily', moods, festival: '', weatherSheet: false, moodSheet: false, customMoodOpen:false, myCustomMood:null, partnerCustomMood:null, myMood: '', myMoodLabel: '', partnerMood: '', partnerMoodLabel: '', interactionError: '', loading: false, busy: false, error: '', profile: null, space: null, members: [], featured: null, items: [], nextCursor: null, timelineDate: '', headerUser: null, partner: null, navTop: 48, navHeight: 32 },
+  data: { layoutSheet:false,layoutError:'',moduleOrder:homeLayout.positions(homeLayout.DEFAULT_ORDER),moduleVisible:homeLayout.visibility([]),layoutRows:homeLayout.rows(homeLayout.DEFAULT_ORDER),periodCards:[],periodError:'',letterReady:0,...widgets.data, homeSection:'daily', moods, festival: '', weatherSheet: false, moodSheet: false, customMoodOpen:false, myCustomMood:null, partnerCustomMood:null, myMood: '', myMoodLabel: '', partnerMood: '', partnerMoodLabel: '', interactionError: '', loading: false, busy: false, error: '', profile: null, space: null, members: [], featured: null, items: [], nextCursor: null, timelineDate: '', headerUser: null, partner: null, navTop: 48, navHeight: 32 },
   onPullDownRefresh() { return refresh(this); },
   getRefreshChildren() {
     if(!this.selectComponent || !this.data.space)return [];
@@ -55,22 +55,30 @@ Page({
     subscribe(this, ticket.state);
   },
   onHide() { if(this._midnightTimer)clearTimeout(this._midnightTimer);stopInteractionMotion(this);hide(this); }, onUnload() { this.onHide(); },
-  onScopeCleared() {this._layoutScope=null;this._homeOrder=null;this._layoutDraft=null;this.setData({layoutSheet:false,layoutError:'',moduleOrder:homeLayout.positions(homeLayout.DEFAULT_ORDER),layoutRows:homeLayout.rows(homeLayout.DEFAULT_ORDER)});this.setData({periodCards:[],periodError:'',letterReady:0});stopInteractionMotion(this);this.setData({interactionPending:null,lastCaughtKind:'',interactionMessage:'',interactionDirection:'outbound',moodSheet:false,customMoodOpen:false,myMood:'',myMoodLabel:'',myCustomMood:null,partnerMood:'',partnerMoodLabel:'',partnerCustomMood:null});this.syncTabBar();},
+  onScopeCleared() {this._layoutScope=null;this._homeOrder=null;this._homeHidden=null;this._layoutDraft=null;this._layoutHiddenDraft=null;this.setData({layoutSheet:false,layoutError:'',moduleOrder:homeLayout.positions(homeLayout.DEFAULT_ORDER),moduleVisible:homeLayout.visibility([]),layoutRows:homeLayout.rows(homeLayout.DEFAULT_ORDER)});this.setData({periodCards:[],periodError:'',letterReady:0});stopInteractionMotion(this);this.setData({interactionPending:null,lastCaughtKind:'',interactionMessage:'',interactionDirection:'outbound',moodSheet:false,customMoodOpen:false,myMood:'',myMoodLabel:'',myCustomMood:null,partnerMood:'',partnerMoodLabel:'',partnerCustomMood:null});this.syncTabBar();},
   onWeatherSheet(event) { const open=!!(event && event.detail && event.detail.open);if(this.data.weatherSheet!==open)this.setData({weatherSheet:open});this.syncTabBar(); },
   onMoodSheet(event) { const open=!!(event && event.detail && event.detail.open);if(this.data.moodSheet!==open)this.setData({moodSheet:open});this.syncTabBar(); },
   syncTabBar() {setDockHidden(this,'home-sheets',!!(this.data.weatherSheet || this.data.countdownSheet || this.data.moodSheet || this.data.layoutSheet));},
   loadHomeLayout(profile){
     const state=getApp().globalData,scope=JSON.stringify([profile._id,state.env || state.dataMode]);
     if(this._layoutScope===scope)return;
-    this._layoutScope=scope;this._homeOrder=homeLayout.load(wx,profile._id,state.env || state.dataMode);this._layoutDraft=null;
-    this.setData({layoutSheet:false,layoutError:'',moduleOrder:homeLayout.positions(this._homeOrder),layoutRows:homeLayout.rows(this._homeOrder)});this.syncTabBar();
+    const saved=homeLayout.loadSettings(wx,profile._id,state.env || state.dataMode);
+    this._layoutScope=scope;this._homeOrder=saved.order;this._homeHidden=saved.hidden;this._layoutDraft=null;this._layoutHiddenDraft=null;
+    this.setData({layoutSheet:false,layoutError:'',moduleOrder:homeLayout.positions(this._homeOrder),moduleVisible:homeLayout.visibility(this._homeHidden),layoutRows:homeLayout.rows(this._homeOrder,this._homeHidden)});this.syncTabBar();
   },
-  onLayoutOpen(){if(this.data.busy || this.data.loading || !this.data.profile || !this.data.space)return;this._layoutDraft=(this._homeOrder || homeLayout.DEFAULT_ORDER).slice();this.setData({layoutSheet:true,layoutError:'',layoutRows:homeLayout.rows(this._layoutDraft)});touch(wx);this.syncTabBar();},
-  onLayoutClose(){this._layoutDraft=null;this.setData({layoutSheet:false,layoutError:''});this.syncTabBar();},
-  onLayoutMove(e){if(!this.data.layoutSheet || !this._layoutDraft)return;const {id,step}=e.currentTarget.dataset,next=homeLayout.move(this._layoutDraft,id,Number(step));if(next.join()===this._layoutDraft.join())return;this._layoutDraft=next;this.setData({layoutRows:homeLayout.rows(next),layoutError:''});touch(wx);},
-  onLayoutReset(){if(!this.data.layoutSheet)return;this._layoutDraft=homeLayout.DEFAULT_ORDER.slice();this.setData({layoutRows:homeLayout.rows(this._layoutDraft),layoutError:''});},
+  onLayoutOpen(){if(this.data.busy || this.data.loading || !this.data.profile || !this.data.space)return;this._layoutDraft=(this._homeOrder || homeLayout.DEFAULT_ORDER).slice();this._layoutHiddenDraft=(this._homeHidden || []).slice();this.setData({layoutSheet:true,layoutError:'',layoutRows:homeLayout.rows(this._layoutDraft,this._layoutHiddenDraft)});touch(wx);this.syncTabBar();},
+  onLayoutClose(){this._layoutDraft=null;this._layoutHiddenDraft=null;this.setData({layoutSheet:false,layoutError:''});this.syncTabBar();},
+  onLayoutMove(e){if(!this.data.layoutSheet || !this._layoutDraft)return;const {id,step}=e.currentTarget.dataset,next=homeLayout.move(this._layoutDraft,id,Number(step));if(next.join()===this._layoutDraft.join())return;this._layoutDraft=next;this.setData({layoutRows:homeLayout.rows(next,this._layoutHiddenDraft),layoutError:''});touch(wx);},
+  onLayoutToggle(e){
+    if(!this.data.layoutSheet || !this._layoutDraft || !this._layoutHiddenDraft)return;
+    const id=e.currentTarget.dataset.id,visible=e.detail.value;
+    if(!homeLayout.DEFAULT_ORDER.includes(id) || typeof visible!=='boolean')return;
+    this._layoutHiddenDraft=visible ? this._layoutHiddenDraft.filter(value=>value!==id):homeLayout.normalizeHidden([...this._layoutHiddenDraft,id]);
+    this.setData({layoutRows:homeLayout.rows(this._layoutDraft,this._layoutHiddenDraft),layoutError:''});touch(wx);
+  },
+  onLayoutReset(){if(!this.data.layoutSheet)return;this._layoutDraft=homeLayout.DEFAULT_ORDER.slice();this._layoutHiddenDraft=[];this.setData({layoutRows:homeLayout.rows(this._layoutDraft,this._layoutHiddenDraft),layoutError:''});},
   onLayoutSave(){if(!this.data.layoutSheet || !this._layoutDraft || !this.data.profile)return;const state=getApp().globalData;if(state.session.currentUserId()!==this.data.profile._id){this.onLayoutClose();return;}
-    try{const order=homeLayout.save(wx,this.data.profile._id,state.env || state.dataMode,this._layoutDraft);this._homeOrder=order;this.setData({moduleOrder:homeLayout.positions(order)});this.onLayoutClose();touch(wx);if(wx.showToast)wx.showToast({title:'首页顺序已保存',icon:'success'});}
+    try{const saved=homeLayout.saveSettings(wx,this.data.profile._id,state.env || state.dataMode,{order:this._layoutDraft,hidden:this._layoutHiddenDraft});this._homeOrder=saved.order;this._homeHidden=saved.hidden;this.setData({moduleOrder:homeLayout.positions(saved.order),moduleVisible:homeLayout.visibility(saved.hidden)});this.onLayoutClose();touch(wx);if(wx.showToast)wx.showToast({title:'首页设置已保存',icon:'success'});}
     catch(error){this.setData({layoutError:error.message});}
   },
   onMoodOpen() { if(this.data.busy || this.data.loading || !this.data.space)return;touch(wx); this.setData({ moodSheet: true }); this.syncTabBar(); },
