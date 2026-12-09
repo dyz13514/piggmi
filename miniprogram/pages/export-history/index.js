@@ -1,7 +1,10 @@
+const { touch } = require('../../services/feedback.js');
 const { today, addDays, dateDistance, isValidDate } = require('../../domain/calendar.js');
 const { parts, rangeLabel } = require('../../domain/handbook.js');
 const recordExport = require('../../services/record-export.js');
 const { loadOverview, hide, resultData } = require('../../services/page-state.js');
+
+const HISTORY_TTL = 30000;
 
 const modes = [
   { key: 'all', label: '全部日期' },
@@ -56,7 +59,10 @@ Page({
   },
   async onShow() {
     const ready = await loadOverview(this);
-    if (ready && this.data.tab === 'history') await this.loadHistory();
+    if (ready && this.data.tab === 'history' && this.historyNeedsRefresh()) await this.loadHistory();
+  },
+  historyNeedsRefresh() {
+    return !this._historyLoaded || Date.now() - this._historyReadAt >= HISTORY_TTL;
   },
   onHide() { hide(this); },
   onUnload() { this._disposed = true; hide(this); },
@@ -80,14 +86,16 @@ Page({
   onSelectTab(event) {
     if (this.data.exporting || this.data.historyLoading || this.data.active) return;
     const { tab } = event.currentTarget.dataset;
-    if (tab !== 'create' && tab !== 'history') return;
+    if ((tab !== 'create' && tab !== 'history') || tab === this.data.tab) return;
+    touch(wx);
     this.setData({ tab });
-    if (tab === 'history' && !this._historyLoaded) return this.loadHistory();
+    if (tab === 'history' && this.historyNeedsRefresh()) return this.loadHistory();
   },
   onDateMode(event) {
     if (this.data.exporting) return;
     const { mode } = event.currentTarget.dataset;
-    if (!modes.some(option => option.key === mode)) return;
+    if (mode === this.data.dateMode || !modes.some(option => option.key === mode)) return;
+    touch(wx);
     const { startDate, endDate } = mode === 'custom'
       ? { startDate: this.data.customStart, endDate: this.data.customEnd } : recentDates();
     this.setData({ dateMode: mode, startDate, endDate, shownDays: dateDistance(startDate, endDate) + 1, exportDone: null, error: '', exportNote: '' });
@@ -99,12 +107,19 @@ Page({
     if (!['start', 'end'].includes(edge) || !isValidDate(date)) return;
     const startDate = edge === 'start' || date < this.data.startDate ? date : this.data.startDate;
     const endDate = edge === 'end' || date > this.data.endDate ? date : this.data.endDate;
+    if (startDate === this.data.startDate && endDate === this.data.endDate) return;
+    touch(wx);
     this.setData({ startDate, endDate, customStart: startDate, customEnd: endDate,
       shownDays: dateDistance(startDate, endDate) + 1, exportDone: null, error: '', exportNote: '' });
   },
   onExportParts(event) {
     if (this.data.exporting) return;
-    const selected = new Set(event.detail.value);
+    const key = event.currentTarget.dataset.key;
+    if (!parts.some(part => part.key === key)) return;
+    const selected = new Set(this.data.exportParts.filter(part => part.checked).map(part => part.key));
+    if (selected.has(key)) selected.delete(key);
+    else selected.add(key);
+    touch(wx);
     this.setData({
       exportParts: parts.map(part => ({ ...part, checked: selected.has(part.key) })),
       selectedCount: selected.size, hasJournal: selected.has('moments') || selected.has('memories'),
@@ -112,10 +127,13 @@ Page({
     });
   },
   onExportComments(event) {
-    if (!this.data.exporting) this.setData({ exportComments: event.detail.value, exportDone: null, error: '', exportNote: '' });
+    if (this.data.exporting) return;
+    touch(wx);
+    this.setData({ exportComments: event.detail.value, exportDone: null, error: '', exportNote: '' });
   },
   async onExportRecords() {
-    if (this.data.loading || !this.data.profile) return;
+    if (this.data.loading || this.data.exporting || !this.data.selectedCount || !this.data.profile) return;
+    touch(wx);
     const { dateMode, startDate, endDate } = this.data;
     const range = dateMode === 'all' ? undefined : dateMode === 'recent' ? recentDates() : { startDate, endDate };
     if (range) this.setData({ ...range, shownDays: dateDistance(range.startDate, range.endDate) + 1 });
@@ -124,7 +142,10 @@ Page({
       this._historyLoaded = false;
     }
   },
-  onCopyExportLink() { return recordExport.copyDownloadLink(this, wx, getApp().globalData); },
+  onCopyExportLink() {
+    touch(wx);
+    return recordExport.copyDownloadLink(this, wx, getApp().globalData);
+  },
   async loadHistory() {
     if (this.data.historyLoading || this.data.active || !this.data.profile) return;
     const active = this.accountGuard();
@@ -135,6 +156,7 @@ Page({
       if (!Array.isArray(items)) throw Error('云端导出服务版本不匹配，请更新云函数后重试。');
       this.setData({ items: items.map(fileView) });
       this._historyLoaded = true;
+      this._historyReadAt = Date.now();
     } catch (error) {
       if (active()) this.setData({ historyError: error.message || '导出历史读取失败，请重试。' });
     } finally {
@@ -143,6 +165,7 @@ Page({
   },
   async onDownload(event) {
     if (this.data.active || this.data.historyLoading) return;
+    touch(wx);
     const { name } = event.currentTarget.dataset;
     const active = this.accountGuard();
     this.setData({ active: name, historyError: '' });
@@ -159,6 +182,7 @@ Page({
   },
   async onDelete(event) {
     if (this.data.active || this.data.historyLoading) return;
+    touch(wx);
     const { name } = event.currentTarget.dataset;
     const active = this.accountGuard();
     this.setData({ active: name, historyError: '' });

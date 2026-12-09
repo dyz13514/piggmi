@@ -2,7 +2,7 @@
 .archive-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16rpx; margin-bottom: 16rpx; }
 .archive-heading { margin: 0; }
 .archive-meta { color: var(--muted-strong); font-size: var(--text-caption); line-height: 1.5; font-variant-numeric: tabular-nums; }
-.part-option.is-selected { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent-fill); }
+.part-option.is-selected { font-weight:600; background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent-fill); }
 .date-ticket {
   display: flex;
   margin-top: 16rpx;
@@ -20,7 +20,10 @@
 .part-option {
   display: flex;
   align-items: center;
-  gap: 8rpx;
+  justify-content: center;
+  margin: 0;
+  width: 100%;
+  min-width: 0;
   box-sizing: border-box;
   min-height: var(--touch-target);
   padding: 10rpx 14rpx;
@@ -31,7 +34,6 @@
   font-size: var(--text-secondary);
   line-height: 1.4;
 }
-.part-option checkbox { flex: 0 0 36rpx; width: 36rpx; transform: scale(.76); transform-origin: left center; }
 .comment-row { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; margin-top: 12rpx; min-height: var(--touch-target); font-size: var(--text-secondary); }
 .comment-row switch { flex-shrink: 0; transform: scale(.84); transform-origin: right center; }
 .archive-state { padding: 40rpx 20rpx; text-align: center; background: var(--surface); border: 1rpx solid var(--line); border-radius: var(--radius-card); color: var(--muted-strong); font-size: var(--text-secondary); line-height: 1.6; }
@@ -55,3 +57,7 @@
 }
 
 .file-mark image { width: 36rpx; height: 36rpx; filter: var(--icon-filter, none); }
+
+.three-choices .choice-highlight { width:calc((100% - 32rpx) / 3); }
+.three-choices .recent { transform:translateX(calc(100% + 8rpx)); }
+.three-choices .custom { transform:translateX(calc(200% + 16rpx)); }

@@ -38,13 +38,30 @@ function showGuest(page) {
 function scopeKey(profile,space) {
   return JSON.stringify([profile._id,space ? space._id : null,profile.pairSpaceId || null,space ? space.memberIds : [],space ? space.relationId || null : null]);
 }
-async function scopeCheck(state) {
-  if(!state.needsScopeCheck) return;
-  if(!state._scopeCheck) state._scopeCheck=(async()=>{
-    const client=readingClient(state.client,true);
-    resultData(await client.call('profile.get'));resultData(await client.call('space.get'));state.needsScopeCheck=false;
-  })().finally(()=>{state._scopeCheck=null;});
-  await state._scopeCheck;
+async function scopeCheck(state, ticket) {
+  const previous = state._scopeCheck;
+  if (previous && previous.userId === ticket.userId && previous.version === ticket.sessionVersion) {
+    return previous.promise;
+  }
+  const check = { userId: ticket.userId, version: ticket.sessionVersion };
+  state._scopeCheck = check;
+  const reader = readingClient(state.client, true);
+  check.promise = (async () => {
+    const profile = resultData(await reader.call('profile.get'));
+    const space = resultData(await reader.call('space.get'));
+    if (state._scopeCheck === check) state.needsScopeCheck = false;
+    return { profile, space };
+  })().finally(() => {
+    if (state._scopeCheck === check) state._scopeCheck = null;
+  });
+  return check.promise;
+}
+function cachedOverview(state, userId) {
+  if (!userId || state.needsScopeCheck || !state.client.peek) return null;
+  const profile = state.client.peek('profile.get');
+  if (!profile?.ok || profile.data?._id !== userId) return null;
+  const space = state.client.peek('space.get');
+  return space?.ok ? { profile: profile.data, space: space.data } : null;
 }
 async function loadOverview(page,options={}) {
   attachTheme(page,page.getPlatform ? page.getPlatform() : (typeof wx!=='undefined' ? wx : {}),true);
@@ -57,17 +74,19 @@ async function loadOverview(page,options={}) {
       if(page.allowGuest)return showGuest(page);
       openLogin(page);return;
     }
-    page.setData({guest:false});
+    const state=ticket.state;
+    let overview = force ? null : cachedOverview(state, ticket.userId);
     const oldUser=page.data.profile && page.data.profile._id;
     if(oldUser && oldUser!==ticket.userId) clearScope(page);
     hadContent=!!page.data.profile;if(!hadContent)page.setData({profile:null,space:null,members:[]});
-    page.setData({motionClass:preferences(page.getPlatform ? page.getPlatform() : (typeof wx!=='undefined' ? wx : {})).motion ? '' : 'motion-off',loading:!hadContent,refreshing:hadContent,busy:false,error:'',refreshError:''});
-    if(ticket.state.ensureReady) {await ticket.state.ensureReady();if(!page._visible || page._epoch!==ticket.epoch) return;ticket.userId=ticket.state.session.currentUserId();}
-    if(ticket.state.needsScopeCheck) await scopeCheck(ticket.state);if(!current(page,ticket)) return;
+    page.setData({guest:false,motionClass:preferences(page.getPlatform ? page.getPlatform() : (typeof wx!=='undefined' ? wx : {})).motion ? '' : 'motion-off',loading:!hadContent && !overview,refreshing:hadContent,busy:false,error:'',refreshError:''});
+    if(!overview && ticket.state.ensureReady) {await ticket.state.ensureReady();if(!page._visible || page._epoch!==ticket.epoch) return;ticket.userId=ticket.state.session.currentUserId();}
+    if (ticket.state.needsScopeCheck) overview = await scopeCheck(ticket.state, ticket);
+    if (!current(page,ticket)) return;
     const reader=readingClient(ticket.state.client,force);
-    const profile=resultData(await reader.call('profile.get'));if(!current(page,ticket)) return;
+    const profile=overview ? overview.profile : resultData(await reader.call('profile.get'));if(!current(page,ticket)) return;
     attachUpdates(page,runtime(page),()=>loadOverview(page));
-    const space=resultData(await reader.call('space.get'));if(!current(page,ticket)) return;
+    const space=overview ? overview.space : resultData(await reader.call('space.get'));if(!current(page,ticket)) return;
     const scope=scopeKey(profile,space);
     if(page._loadedScope && page._loadedScope!==scope) {clearScope(page);hadContent=false;page.setData({loading:true,refreshing:false});}
     page.setData({profile,space,members:space ? space.members : []});page._loadedScope=scope;

@@ -41,7 +41,10 @@ function syncNativeColors(platform, color) {
   try { if(platform.setNavigationBarColor)platform.setNavigationBarColor({frontColor:'#000000',backgroundColor:color,fail() {}}); } catch (_) {}
 }
 function attachTheme(target, platform, native=false) {
-  const apply = next => { target.setData(next); if(native)syncNativeColors(platform,next.themeBackground); };
+  const apply = next => {
+    if(target.data?.themeStyle !== next.themeStyle) target.setData(next);
+    if(native)syncNativeColors(platform,next.themeBackground);
+  };
   apply(themeData(platform));
   if(!target._stopTheme)target._stopTheme=watchTheme(platform,apply);
 }

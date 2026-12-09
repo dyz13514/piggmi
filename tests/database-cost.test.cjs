@@ -61,7 +61,12 @@ test('photo calendars work and detail reads avoid unrelated records while preser
   await ok(s.A, 'media.complete', { id: prepared.id, fileID: 'cloud://test-env.bucket/' + prepared.cloudPath });
   const moment = await ok(s.A, 'moment.create', { text: '', mediaIds: [prepared.id], recordDate: '2026-10-16', requestId: 'photo' });
   await ok(s.A, 'memory.create', { title: '另一个集合', text: '与日常详情无关', mediaIds: [], date: '2026-10-16', requestId: 'other' });
+  s.db.reads.length = 0;
   assert.equal((await ok(s.B, 'moment.calendar', { month: '2026-10' })).days[0].count, 1);
+  assert.equal(s.db.reads.some(value => value.startsWith('piggymi_media/')), false);
+  s.db.reads.length = 0;
+  assert.deepEqual((await ok(s.B, 'moment.list', { date: '2026-10-15' })).items, []);
+  assert.equal(s.db.reads.some(value => value.startsWith('piggymi_media/')), false);
   s.db.reads.length = 0;
   assert.equal((await ok(s.B, 'moment.get', { id: moment._id })).photos.length, 1);
   assert.equal(s.db.reads.some(value => value.endsWith('/query')), false);

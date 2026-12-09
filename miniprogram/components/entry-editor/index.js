@@ -19,6 +19,6 @@ Component({
     },
     detached(){this.onUnload();}
   },
-  pageLifetimes:{hide(){this.onHide();},show(){if(this._controller)this.onShow();}},
+  pageLifetimes:{hide(){this.onHide();},show(){if(this._controller && !this._visible)this.onShow();}},
   methods
 });

@@ -17,7 +17,7 @@ const READ_TABLES = {
   'countdown.list': ['countdowns'],
   'countdown.featured': ['countdowns'],
   'moment.list': ['moments', 'media'],
-  'moment.calendar': ['moments', 'media'],
+  'moment.calendar': ['moments'],
   'memory.list': ['memories', 'media'],
   'interaction.list': ['interactions'],
   'checkin.calendar': ['checkins'],
@@ -146,6 +146,11 @@ async function hydrate(db, userId, action, data) {
     }
     state[table].push(...await query(db, table, filter));
   }));
+  if (action === 'moment.list') {
+    const { recordDate } = require('./domain/daily.js');
+    state.moments = state.moments.filter(record => (!data.date || recordDate(record) === data.date) &&
+      (data.owner !== 'mine' || record.ownerId === userId) && (data.owner !== 'partner' || record.ownerId !== userId));
+  }
   if (mediaRead) await referencedMedia(db, state, spaceIds);
   if (tables.includes('media') && (action.startsWith('avatar.') || action === 'profile.delete')) state.media.push(...await query(db, 'media', { spaceId: `avatar:${userId}` }));
   return { state, locks };
@@ -181,6 +186,9 @@ function changesBetween(state, next, userId, openid) {
   return changes;
 }
 async function operate(state, operation, userId, openid, action, data) {
+  // Calendar aggregation reads dates and moods directly from the authorized snapshot.
+  // It has no media dependency or writes. execute still verifies the scope revisions.
+  if (action === 'moment.calendar') return { result: await operation({ read: () => state }), changes: [] };
   const memory = createMemoryStore(state);
   const result = await operation(memory);
   const next = memory.read();

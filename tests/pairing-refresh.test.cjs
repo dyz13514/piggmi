@@ -43,3 +43,20 @@ test('an idle visible page does not query its relationship on a timer', async t 
   assert.equal(calls,loaded);
   hide(s.page);
 });
+
+test('a new editor gets a warm overview synchronously and foreground refresh checks each scope document once', async () => {
+  const s = fixture();
+  await s.client.read('profile.get');
+  await s.client.read('space.get');
+  const before = s.client.stats.reads;
+  const editor = { ...s.page, data: {}, onOverviewLoaded() { this.setData({ canEdit: true }); } };
+  const open = loadOverview(editor);
+  assert.equal(editor.data.canEdit, true);
+  assert.equal(editor.data.loading, false);
+  await open;
+  assert.equal(s.client.stats.reads, before);
+  s.state.needsScopeCheck = true;
+  await loadOverview(editor, { force: true });
+  assert.equal(s.client.stats.reads - before, 2);
+  hide(editor);
+});

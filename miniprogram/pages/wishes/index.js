@@ -36,7 +36,7 @@ Page({
     touch(wx);return this.changeFilters({ visibility });
   },
   onCategory(event) { const category = event.currentTarget.dataset.category; if (['all', ...categoryValues].includes(category) && category !== this.data.category) {touch(wx);return this.changeFilters({ category });} },
-  onToggleStatusMenu() { if (!this.data.busy) this.setData({ statusMenuOpen: !this.data.statusMenuOpen }); },
+  onToggleStatusMenu() { if (this.data.busy) return; touch(wx); this.setData({ statusMenuOpen: !this.data.statusMenuOpen }); },
   onCloseStatusMenu() { this.setData({ statusMenuOpen: false }); },
   onStatusFilter(event) {
     const status = event.currentTarget.dataset.status;

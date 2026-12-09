@@ -13,12 +13,12 @@ button.ui-pressed { transform:scale(.97);transition-duration:80ms; }
 .choice-track .filter-button,.choice-track .segment-button { position:relative;z-index:1; }
 .choice-track .filter-button.selected,.choice-track .segment-button.chosen { background:transparent;animation:none; }
 .choice-track .selected .choice-label,.choice-track .chosen .choice-label { animation:choice-copy 320ms ease-out; }
-.editor-heading,.editor-intro { animation:copy-arrive 380ms ease-out both; }
+.glass-menu-label,.wish-status-option text,.nav-title,.archive-section-head,.editor-heading,.editor-intro { animation:copy-arrive 380ms ease-out both; }
 .editor-intro { animation-delay:40ms; }
 .motion-off button,button.motion-off,.motion-off .inline-icon { transition:none; }
 .motion-off button.ui-pressed,button.motion-off.ui-pressed,.motion-off .upload-button.ui-pressed .inline-icon { transform:none; }
 .motion-off .choice-highlight { transition:none; }
-.motion-off .choice-label,.motion-off .editor-heading,.motion-off .editor-intro { animation:none; }
+.motion-off .glass-menu-label,.motion-off .wish-status-option text,.motion-off .nav-title,.motion-off .archive-section-head,.motion-off .choice-label,.motion-off .editor-heading,.motion-off .editor-intro { animation:none; }
 .motion-off .inline-panel,.motion-off .inline-panel .prose,.motion-off .inline-panel .row-subtitle,.motion-off button { animation:none; }
 .motion-off button[class],.motion-off .choice-track .choice-label { animation:none; }
 @keyframes choice-settle { 0% {transform:scale(.97);} 60% {transform:scale(1.025);} 100% {transform:scale(1);} }
@@ -28,5 +28,5 @@ button.ui-pressed { transform:scale(.97);transition-duration:80ms; }
 @media (prefers-reduced-motion:reduce) {
   button,.inline-icon,.choice-track .choice-highlight { transition:none !important; }
   button.ui-pressed,.upload-button.ui-pressed .inline-icon { transform:none; }
-  button,.inline-panel,.inline-panel .prose,.inline-panel .row-subtitle,.choice-track .choice-label,.editor-heading,.editor-intro { animation:none !important; }
+  button,.inline-panel,.inline-panel .prose,.inline-panel .row-subtitle,.choice-track .choice-label,.glass-menu-label,.wish-status-option text,.nav-title,.archive-section-head,.editor-heading,.editor-intro { animation:none !important; }
 }
