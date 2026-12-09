@@ -25,7 +25,8 @@
     "pages/letter-edit/index",
     "pages/letter-detail/index",
     "pages/revisit/index",
-    "pages/period/index"
+    "pages/period/index",
+    "pages/export-history/index"
   ],
   "window": {
     "backgroundColor": "#FCFAFC",

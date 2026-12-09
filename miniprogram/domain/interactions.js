@@ -16,12 +16,17 @@ async function send(store, context, data, { clock, ids }) {
     state.interactions.push(record); return present(state, record);
   });
 }
+// Full received history in chronological order; the feed only shows the newest
+// few, while the record export needs the whole list.
+function received(state, context) {
+  const { user, spaceIds } = content.currentSpace(state, context);
+  return state.interactions.filter(value => spaceIds.includes(value.spaceId) && value.toId === user._id)
+    .sort((a, b) => a.createdAt - b.createdAt || content.compareId(a, b));
+}
 async function list(store, context) {
-  const state = store.read(), { user, spaceIds } = content.currentSpace(state, context);
-  const received = state.interactions.filter(value => spaceIds.includes(value.spaceId) && value.toId === user._id)
-    .sort((a, b) => b.createdAt - a.createdAt || content.compareId(b, a));
-  const unread = received.filter(value => value.readAt === null);
-  const visible = [...unread, ...received.filter(value => value.readAt !== null)].slice(0, 3);
+  const state = store.read(), rows = [...received(state, context)].reverse();
+  const unread = rows.filter(value => value.readAt === null);
+  const visible = [...unread, ...rows.filter(value => value.readAt !== null)].slice(0, 3);
   return { items: visible.map(value => present(state, value)), unread: unread.length };
 }
 async function read(store, context, data, { clock }) {
@@ -43,4 +48,4 @@ async function collect(store,context,data,{clock}) {
     return {readCount,kind:anchor.kind};
   });
 }
-module.exports = { send, list, read, collect };
+module.exports = { send, list, read, collect, received };

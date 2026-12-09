@@ -1,0 +1,7 @@
+<template name="handbook-export">
+  <button wx:if="{{isCloud}}" class="content-row settings-row" bindtap="onOpenExport" disabled="{{busy}}" hover-class="ui-pressed">
+    <image class="settings-icon" src="/images/ui/export.svg" />
+    <view class="row-body">回忆手账</view>
+    <text class="chevron">›</text>
+  </button>
+</template>

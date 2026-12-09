@@ -60,4 +60,4 @@ function save(store,context,data,deps){return store.transaction(state=>{
  return get({read:()=>state},context,data,deps);
 });}
 function remove(store,context,data,deps){return store.transaction(state=>{scopeFor(state,context,data);const record=state.periods.find(r=>r._id===data.id && r.ownerId===context.userId && r.deletedAt===null);if(!record)c.forbidden();record.deletedAt=deps.clock.now();record.updatedAt=record.deletedAt;return get({read:()=>state},context,data,deps);});}
-module.exports={get,configure,save,remove,sharing,settingsFor,registered};
+module.exports={get,configure,save,remove,sharing,settingsFor,registered,allowed};

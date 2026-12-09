@@ -70,4 +70,4 @@ function calendar(store,context,data,{clock}){
   }
   return {month:data.month,days:[...days.values()].sort((a,b)=>a.date.localeCompare(b.date))};
 }
-module.exports={list,create,set,archive,calendar};
+module.exports={list,create,set,archive,calendar,visibleChecks};

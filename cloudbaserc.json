@@ -1,5 +1,5 @@
 {
   "envId": "piggymi-d3g7ycx1a7f9defd7",
   "functionRoot": "cloudfunctions",
-  "functions": [{"name":"piggymiApi","runtime":"Nodejs20.19","handler":"index.main","timeout":15,"memorySize":256,"installDependency":true}]
+  "functions": [{"name":"piggymiApi","runtime":"Nodejs20.19","handler":"index.main","timeout":15,"memorySize":256,"installDependency":true},{"name":"piggymiExport","runtime":"Nodejs20.19","handler":"index.main","timeout":60,"memorySize":1024,"installDependency":true}]
 }

@@ -57,6 +57,9 @@ function createCouplePage(platform, getApplication, close) { return {
     });
   },
   onOpenPeriod(){if(this.data.space)platform.navigateTo({url:'/pages/period/index'});},
+  onOpenExport() {
+    if (this.data.isCloud && !this.data.busy) platform.navigateTo({ url: '/pages/export-history/index' });
+  },
   onOpenRelationship() { platform.navigateTo({ url: '/pages/relationship/index' }); },
   onOpenProfile() { if(!this.data.busy)this.setData({section:this.data.section==='profile' ? '' : 'profile',nicknameInput:this.data.profile.nickname,genderInput:this.data.profile.gender || '',error:''}); },
   applyProfile(profile){const members=this.data.members.map(member=>member._id===profile._id ? {...member,nickname:profile.nickname,gender:profile.gender || '',avatarKind:profile.avatarKind,avatarPath:profile.avatarPath} : member);this.setData({profile,members,...pair(profile,members),ownFailed:false},()=>{if(this.measurePortraits)this.measurePortraits();});},

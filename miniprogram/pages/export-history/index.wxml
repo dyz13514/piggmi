@@ -1,0 +1,103 @@
+<page-meta page-style="{{pageStyle}}" />
+<view class="page archive-page {{motionClass}}" style="{{themeStyle}}">
+  <page-header title="回忆手账" />
+  <view class="filter-tabs">
+    <button class="filter-button {{tab === 'create' ? 'selected' : ''}}" aria-pressed="{{tab === 'create'}}" data-tab="create" bindtap="onSelectTab" disabled="{{exporting || historyLoading || active}}" hover-class="ui-pressed">新建手账</button>
+    <button class="filter-button {{tab === 'history' ? 'selected' : ''}}" aria-pressed="{{tab === 'history'}}" data-tab="history" bindtap="onSelectTab" disabled="{{exporting || historyLoading || active}}" hover-class="ui-pressed">导出历史</button>
+  </view>
+
+  <view wx:if="{{refreshError}}" class="error" role="alert">{{refreshError}}<button class="small-button" bindtap="onShow">重试</button></view>
+  <view wx:if="{{loading && !profile}}" class="archive-state" role="status">正在读取…</view>
+  <view wx:elif="{{!profile && error}}" class="error" role="alert">{{error}}<button class="small-button" bindtap="onShow">重试</button></view>
+  <block wx:elif="{{profile && tab === 'create'}}">
+    <view wx:if="{{!space}}" class="archive-state">创建或加入空间后，就可以把记录导出为手账。</view>
+    <block wx:else>
+      <view class="archive-section">
+        <view class="archive-section-head">
+          <text class="section-title archive-heading">日期范围</text>
+          <text class="archive-meta" wx:if="{{dateMode !== 'all'}}">共 {{shownDays}} 天</text>
+        </view>
+        <view class="filter-tabs">
+          <button wx:for="{{modes}}" wx:key="key" class="filter-button {{dateMode === item.key ? 'selected' : ''}}" aria-pressed="{{dateMode === item.key}}" data-mode="{{item.key}}" bindtap="onDateMode" disabled="{{exporting}}" hover-class="ui-pressed">{{item.label}}</button>
+        </view>
+        <view wx:if="{{dateMode !== 'all'}}" class="date-ticket">
+          <picker class="date-picker" mode="date" value="{{startDate}}" start="1900-01-01" end="2100-12-31" disabled="{{dateMode !== 'custom' || exporting}}" data-edge="start" bindchange="onDateChange">
+            <view class="date-field" aria-label="开始日期 {{startDate}}">
+              <view class="date-key">开始日期 <text wx:if="{{dateMode === 'custom'}}" class="date-caret">⌄</text></view>
+              <text class="date-value">{{startDate}}</text>
+            </view>
+          </picker>
+          <view class="ticket-divider" aria-hidden="true"></view>
+          <picker class="date-picker" mode="date" value="{{endDate}}" start="1900-01-01" end="2100-12-31" disabled="{{dateMode !== 'custom' || exporting}}" data-edge="end" bindchange="onDateChange">
+            <view class="date-field" aria-label="结束日期 {{endDate}}">
+              <view class="date-key">结束日期 <text wx:if="{{dateMode === 'custom'}}" class="date-caret">⌄</text></view>
+              <text class="date-value">{{endDate}}</text>
+            </view>
+          </picker>
+        </view>
+      </view>
+
+      <view class="archive-section">
+        <view class="archive-section-head">
+          <text class="section-title archive-heading">收录内容</text>
+          <text class="archive-meta">已选 {{selectedCount}} 项</text>
+        </view>
+        <checkbox-group class="part-grid" bindchange="onExportParts">
+          <label wx:for="{{exportParts}}" wx:key="key" class="part-option {{item.checked ? 'is-selected' : ''}}">
+            <checkbox value="{{item.key}}" checked="{{item.checked}}" color="{{themeAccent}}" disabled="{{exporting}}" aria-label="{{item.label}}" />
+            <text>{{item.label}}</text>
+          </label>
+        </checkbox-group>
+        <label wx:if="{{hasJournal}}" class="comment-row">
+          <text>附上日常与回忆的评论</text>
+          <switch checked="{{exportComments}}" color="{{themeAccent}}" bindchange="onExportComments" disabled="{{exporting}}" aria-label="附上日常与回忆的评论" />
+        </label>
+      </view>
+
+      <button class="primary-button" bindtap="onExportRecords" disabled="{{loading || exporting || !selectedCount}}" loading="{{exporting}}" hover-class="ui-pressed">生成 Word 手账</button>
+      <view wx:if="{{error}}" class="error" role="alert">{{error}}</view>
+      <view wx:if="{{exportNote}}" class="archive-meta export-note" role="status">{{exportNote}}</view>
+      <view wx:if="{{exportDone}}" class="export-receipt" role="status">
+        <view class="archive-section-head receipt-head">
+          <text class="section-title archive-heading">手账已生成</text>
+          <text class="archive-meta">{{exportDone.sizeLabel}}</text>
+        </view>
+        <view wx:if="{{exportDone.skippedPhotos}}" class="archive-meta">有 {{exportDone.skippedPhotos}} 张照片未能嵌入。</view>
+        <button wx:if="{{exportDone.linkFileID}}" class="text-button receipt-link" bindtap="onCopyExportLink" hover-class="ui-pressed">复制临时下载链接</button>
+        <button wx:else class="text-button receipt-link" data-tab="history" bindtap="onSelectTab" hover-class="ui-pressed">查看导出历史 <text aria-hidden="true">›</text></button>
+      </view>
+    </block>
+  </block>
+
+  <block wx:elif="{{profile && tab === 'history'}}">
+    <view wx:if="{{historyError}}" class="error" role="alert">{{historyError}}
+      <button class="small-button" bindtap="loadHistory" disabled="{{historyLoading || active}}">刷新列表</button>
+    </view>
+    <view wx:if="{{historyLoading && !items.length}}" class="archive-state" role="status">正在读取导出历史…</view>
+    <view wx:elif="{{!items.length && !historyError}}" class="archive-state">
+      <image class="empty-mark" src="/images/ui/export-history.svg" mode="aspectFit" />
+      <view class="section-title archive-heading">还没有导出的手账</view>
+      <button class="text-button receipt-link" data-tab="create" bindtap="onSelectTab" hover-class="ui-pressed">新建手账 <text aria-hidden="true">›</text></button>
+    </view>
+    <block wx:if="{{items.length}}">
+      <view class="archive-section-head history-head">
+        <text class="section-title archive-heading">已导出文件</text>
+        <text class="archive-meta">{{items.length}} 份</text>
+      </view>
+      <view wx:for="{{items}}" wx:key="name" class="history-file">
+        <view class="history-top">
+          <view class="file-mark" aria-hidden="true"><image src="/images/ui/export.svg" mode="aspectFit" /></view>
+          <view class="file-copy">
+            <view class="file-name">{{item.rangeLabel}}</view>
+            <view class="archive-meta">{{item.dateLabel}}{{item.sizeLabel ? ' · ' + item.sizeLabel : ''}}</view>
+          </view>
+        </view>
+        <view class="history-actions">
+          <button class="text-button file-action" data-name="{{item.name}}" bindtap="onDownload" disabled="{{historyLoading || active}}" hover-class="ui-pressed">复制下载链接</button>
+          <button class="text-button file-action file-delete" data-name="{{item.name}}" bindtap="onDelete" disabled="{{historyLoading || active}}" hover-class="ui-pressed">删除</button>
+        </view>
+      </view>
+      <view class="archive-meta history-note">下载链接 15 分钟内有效，请妥善保管。</view>
+    </block>
+  </block>
+</view>
