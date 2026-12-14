@@ -66,7 +66,9 @@ test('typed invitation is reachable and confirms for unbound recipient; joined l
  await join.onConfirmJoin();assert.equal((await client.call('space.get')).data.memberIds.length,2);
  const again=pageAt('join',context);again.onLoad({token});await again.onShow();assert.equal(again.data.preview.status,'joined');again.onEnterSpace();assert.equal(s.routes.at(-1),'/pages/index/index');
 });
-test('featured countdown outside first page does not fetch an unseen second page on warm return',async()=>{
- const s=await setup();let last;for(let i=1;i<=25;i++)last=(await s.client.call('countdown.create',{title:'日子'+i,targetDate:`2026-11-${String(i).padStart(2,'0')}`,requestId:'many-'+i})).data;
- await s.client.call('countdown.feature',{id:last._id,featured:true});const home=pageAt('index',s);await home.onShow();assert.equal(home.data.countdownItems.length,21);home.setData({countdownIndex:4});home.onHide();const count=s.client.stats.reads;await home.onShow();assert.equal(home.data.countdownItems.length,21);assert.equal(home.data.countdownIndex,4);assert.equal(s.client.stats.reads,count);
+test('the nearest countdowns load one page and a warm return keeps the manually selected card',async()=>{
+ const s=await setup();for(let i=1;i<=25;i++)await s.client.call('countdown.create',{title:'日子'+i,targetDate:`2099-11-${String(i).padStart(2,'0')}`,requestId:'many-'+i});
+ const home=pageAt('index',s);await home.onShow();assert.equal(home.data.countdownItems.length,20);assert.equal(home.data.countdownItems[0].title,'日子1');
+ home.onCountdownChange({detail:{current:4}});home.onHide();const count=s.client.stats.reads;
+ await home.onShow();assert.equal(home.data.countdownItems.length,20);assert.equal(home.data.countdownIndex,4);assert.equal(s.client.stats.reads,count);
 });

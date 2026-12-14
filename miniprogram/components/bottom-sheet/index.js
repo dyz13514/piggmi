@@ -2,7 +2,7 @@ const {attachTheme,detachTheme}=require('../../services/themes.js');
 const { preferences,touch } = require('../../services/feedback.js');
 Component({
   options: { multipleSlots: true },
-  properties: { open: Boolean, title: String, busy: Boolean },
+  properties: { open: Boolean, title: String, busy: Boolean, fixedFooter: Boolean },
   data: { motion: true, rendered: false, phase: '' },
   observers: { open(value) { this.updateOpen(value); } },
   lifetimes: { attached() { attachTheme(this,wx); }, detached() { detachTheme(this); clearTimeout(this._motionTimer); } },

@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { createWeatherService, coordinates, TTL } = require('../cloudfunctions/piggymiApi/weather');
 const { createWeatherWidget, describeWeather, initial } = require('../miniprogram/services/weather-widget');
-const { festivalOn } = require('../miniprogram/services/festivals');
+const { festivalOn, upcomingFestival } = require('../miniprogram/services/festivals');
 const { createHandler } = require('../cloudfunctions/piggymiApi/handler');
 const { database } = require('./cloud-fixture.cjs');
 const NOW = Date.parse('2026-10-16T03:00:00Z');
@@ -123,6 +123,9 @@ test('festival labels include lunar dates, new year eve, overlaps and ignore lea
   assert.equal(festivalOn('2026-02-16'), '除夕'); assert.equal(festivalOn('2026-02-17'), '春节');
   assert.equal(festivalOn('2026-06-19'), '端午节'); assert.equal(festivalOn('2026-09-25'), '中秋节');
   assert.equal(festivalOn('2020-10-01'), '中秋节 · 国庆节'); assert.equal(festivalOn('2023-03-22'), '');
+  assert.deepEqual(upcomingFestival('2026-12-22'), { label:'圣诞节', days:3 });
+  assert.equal(upcomingFestival('2026-12-21'), null);
+  assert.deepEqual(upcomingFestival('2026-09-24'), { label:'中秋节', days:1 });
   assert.equal(festivalOn('2026-10-16'), ''); assert.equal(festivalOn('2027-01-01'), '元旦'); assert.equal(festivalOn(null), '');
 });
 test('weather reads do not invalidate couple records in the shared read cache', async () => {
@@ -152,10 +155,10 @@ test('home updates its festival and daily timeline after midnight while still vi
   const file = path.resolve('miniprogram/pages/index/index.js'); let definition;
   vm.runInNewContext(fs.readFileSync(file, 'utf8'), { Date, Page: value => { definition = value; }, wx: platform, getApp: () => app, require: name => require(path.resolve(path.dirname(file), name)), setTimeout: (callback, delay) => { const id = ++nextTimer; timers.set(id, { callback, delay }); return id; }, clearTimeout: id => timers.delete(id) });
   const page = { ...definition, data: structuredClone(definition.data), setData: patch => Object.assign(page.data, patch) };
-  await page.onShow(); assert.equal(page.data.festival, ''); assert.equal(page.data.items.length, 1);
+  await page.onShow(); assert.equal(page.data.festival, ''); assert.equal(page.data.festivalHint, '还有 1 天 · 中秋节'); assert.equal(page.data.items.length, 1);
   const midnight = timers.get(page._midnightTimer); assert.equal(midnight.delay, 1050);
   t.mock.timers.tick(2000); await midnight.callback();
-  assert.equal(page.data.festival, '中秋节'); assert.equal(page.data.timelineDate, '2026-09-25'); assert.equal(page.data.items.length, 0);
+  assert.equal(page.data.festival, '中秋节'); assert.equal(page.data.festivalHint, ''); assert.equal(page.data.timelineDate, '2026-09-25'); assert.equal(page.data.items.length, 0);
   page.onHide(); assert.equal(timers.has(page._midnightTimer), false);
 });
 test('logout removes the signed-in users local weather city and cached reading', () => {

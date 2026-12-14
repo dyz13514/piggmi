@@ -19,12 +19,12 @@ Page({
     if (this.data.busy || this.data.loading || this._picking || !this.data.profile) return;
     const state = getApp().globalData, userId = state.session.currentUserId();
     const active = () => !this._disposed && this.draftUserId === userId && state.session.currentUserId() === userId;
-    this._picking = true; this.setData({ busy: true, error: '' });
+    this._picking = true; this.setData({ busy: true, avatarPending:true, error: '' });
     try {
       const changed = await state.avatars.choose(active);
       if (changed && active()) { const profile = resultData(await (state.client.read ? state.client.read('profile.get') : state.client.call('profile.get'))); if (active()) this.setData({ profile, avatarSrc: avatar(profile), avatarKind: profile.avatarKind }); }
     } catch (error) { if (active()) this.setData({ error: error.message }); }
-    finally { this._picking = false; if (active()) this.setData({ busy: false }); }
+    finally { this._picking = false; if (active()) this.setData({ busy: false, avatarPending:false }); }
   },
   onPreset(event) {
     if (this._picking || !this.data.profile) return;

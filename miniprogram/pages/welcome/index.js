@@ -59,10 +59,10 @@ Page({
   async onChooseAvatar() {
     if(this._picking || this.data.busy || this.data.loading || !this.data.profile) return;
     const state=getApp().globalData,userId=state.session.currentUserId(),active=()=>!this._disposed && state.session.currentUserId()===userId;
-    this._picking=true;this.setData({busy:true,error:''});
+    this._picking=true;this.setData({busy:true,avatarPending:true,error:''});
     try { if(await state.avatars.choose(active) && active()) { const profile=resultData(await (state.client.read ? state.client.read('profile.get') : state.client.call('profile.get')));if(active()) this.setData({profile,avatarSrc:avatar(profile),avatarKind:profile.avatarKind}); } }
     catch(error) {if(active()) this.setData({error:error.message});}
-    finally {this._picking=false;if(active()) this.setData({busy:false});}
+    finally {this._picking=false;if(active()) this.setData({busy:false,avatarPending:false});}
   },
   onSave() { if(this._picking || !this.data.profile) return; return runAction(this,client=>client.call('profile.update',{nickname:this.data.nickname,gender:this.data.gender,completeOnboarding:true}),()=>{touch(wx);this.onFinish();}); },
   onBrowse() { if(!this.data.busy && !this.data.loading) wx.switchTab({url:'/pages/index/index'}); },

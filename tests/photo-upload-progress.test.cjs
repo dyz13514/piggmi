@@ -69,3 +69,161 @@ test('both routed editor controllers reject save with failed draft IDs before an
     page.onSave();assert.match(page.data.error,/重试或移除/);
   }
 });
+test('moment, memory and wish drafts accept edits through upload progress and save the latest text once ready', async () => {
+  const {createEditPage} = require('../miniprogram/services/journal-pages');
+  const {createWishEditPage} = require('../miniprogram/services/wish-editor');
+  for (const kind of ['moment','memory','wish']) {
+    const calls = [];
+    let release, progress;
+    const state = {
+      session:{currentUserId:()=>'author'},
+      photos:{choose(count, active, options) {
+        progress = options.onChange;
+        return new Promise(resolve=>{release=resolve;});
+      }},
+      client:{async call(action, data) {
+        calls.push({action,data});
+        return {ok:true,data:{mediaIds:data.mediaIds}};
+      }}
+    };
+    const app = ()=>({globalData:state}), wx = {navigateBack(){}};
+    const editor = kind==='wish' ? createWishEditPage(wx,app) : createEditPage(kind,wx,app);
+    const page = {...editor,data:{...editor.data,canEdit:true,date:'2026-12-06'},draftUserId:'author',setData(patch){Object.assign(this.data,patch);}};
+    const pending = page.onAddPhotos();
+    page.onHide(); page.onShow();
+    assert.equal(page.data.busy,false);
+    assert.equal(page.data.photoBusy,true);
+    const input = {detail:{value:'照片上传时写下的文字'}};
+    if (kind==='wish') page.onNoteInput(input); else page.onTextInput(input);
+    progress([{_id:'pending',uploadState:'uploading',progress:42}]);
+    await page.onSave();
+    assert.equal(calls.length,0);
+    const rows = [{_id:'photo',uploadState:'ready'}];
+    progress(rows);release(rows);await pending;
+    await page.onSave();
+    assert.equal(calls.length,1);
+    assert.equal(calls[0].data[kind==='wish' ? 'note':'text'],input.detail.value);
+    assert.deepEqual(calls[0].data.mediaIds,['photo']);
+  }
+});
+
+function editorFor(s,kind='moment') {
+  const state={session:{currentUserId:()=> 'user-a', version:()=>1},photos:s.media.photos};
+  const app=()=>({globalData:state});
+  const platform={chooseLocation:o=>o.success({name:'海边',address:'海滨路',latitude:1,longitude:2})};
+  const editor=kind==='wish' ? require('../miniprogram/services/wish-editor').createWishEditPage(platform,app)
+    : require('../miniprogram/services/journal-pages').createEditPage(kind,platform,app);
+  return {...editor,draftUserId:'user-a',data:{...editor.data,canEdit:true},setData(v){Object.assign(this.data,v);}};
+}
+const event=dataset=>({currentTarget:{dataset}});
+
+test('map, cover, reordering and two independent retries survive out of order completion',async()=>{
+  const s=setup(3),p=editorFor(s,'memory');
+  const initial=p.onAddPhotos();await tick();
+  assert.equal(p.data.photoBusy,true);assert.equal(p.data.photoPicking,false);
+  s.jobs[0].finish(true);s.jobs[1].finish(true);await tick();
+  const [a,b,c]=p.data.photos;
+  const one=p.onAddPhotos(event({retry:a._id})),two=p.onAddPhotos(event({retry:b._id}));
+  await p.onAddPhotos(event({retry:a._id}));await tick();
+  assert.equal(s.jobs.length,4);assert.equal(s.peak(),2);
+  p.onCover(event({id:p.data.photos[1]._id}));
+  p.onMovePhoto(event({id:c._id,step:-1}));
+  await p.onChooseLocation();assert.equal(p.data.locationName,'海边');
+  p.onTextInput({detail:{value:'最新草稿'}});
+  s.jobs[3].finish();await tick();
+  assert.equal(s.jobs.length,5);s.jobs[4].finish();await Promise.all([one,two]);
+  assert.equal(p.data.photoBusy,true);assert.equal(p.data.coverMediaId,'media-5');
+  s.jobs[2].finish();await initial;
+  assert.deepEqual(mediaIds(p.data.photos),['media-4','media-3','media-5']);
+  assert.equal(p.data.photoBusy,false);assert.equal(p.data.photoFailed,false);
+  assert.equal(p.data.text,'最新草稿');assert.equal(p.data.locationAddress,'海滨路');
+  assert.equal(s.peak(),2);
+});
+
+test('overlapping additions share two slots, removals never resurrect or start queued transfers',async()=>{
+  const s=setup(3),p=editorFor(s);
+  const first=p.onAddPhotos();await tick();
+  const second=p.onAddPhotos();await tick();
+  assert.equal(p.data.photos.length,6);assert.equal(s.jobs.length,2);
+  for(const id of [p.data.photos[0]._id,p.data.photos[2]._id])p.onRemovePhoto(event({id}));
+  s.jobs[0].finish();s.jobs[1].finish();await tick();
+  s.jobs[2].finish();s.jobs[3].finish();await tick();s.jobs[4].finish();
+  await Promise.all([first,second]);
+  assert.equal(s.peak(),2);assert.equal(s.jobs.length,5);
+  assert.deepEqual(mediaIds(p.data.photos),['media-2','media-3','media-4','media-5']);
+  assert.equal(s.calls.filter(c=>c.action==='media.complete').length,4);
+  assert.equal(p.data.photoBusy,false);
+});
+
+test('wish retry is not blocked by its sibling and removing the last failure unlocks save',async()=>{
+  const s=setup(2),p=editorFor(s,'wish');
+  const first=p.onAddPhotos();await tick();s.jobs[0].finish(true);await tick();
+  const retry=p.onAddPhotos(event({retry:p.data.photos[0]._id}));await tick();
+  s.jobs[2].finish(true);await retry;s.jobs[1].finish();await first;
+  assert.equal(p.data.photoFailed,true);
+  p.onRemovePhoto(event({id:p.data.photos[0]._id}));
+  assert.equal(p.data.photoFailed,false);assert.equal(p.data.error,'');
+});
+
+function signedFixture(statuses, confirmations=[]) {
+  const counts={read:0,prepare:0,put:0,complete:0};
+  const platform={
+    getFileSystemManager:()=>({readFile(o){counts.read++;o.success({data:new ArrayBuffer(120)});}}),
+    getImageInfo:o=>o.success({width:120,height:100}),
+    request(o){
+      assert.equal(o.method,'PUT');assert.equal(o.timeout,90000);
+      counts.put++;
+      const status=statuses.shift();
+      if(status==='blocked')return o.fail({errMsg:'request:fail url not in domain list'});
+      if(status===0)o.fail({errMsg:'request:fail timeout'});else o.success({statusCode:status});
+    }
+  };
+  const client={async call(action,data){
+    if(action==='media.prepare'){counts.prepare++;return {ok:true,data:{id:'same',fileID:'file',uploadUrl:'https://example.invalid'}};}
+    if(action==='media.complete'){
+      counts.complete++;assert.deepEqual(data,{id:'same',fileID:'file'});
+      if(confirmations.shift()===false)return {ok:false,error:{code:'CLOUD_CONNECTION_FAILED',message:'lost'}};
+      return {ok:true,data:{_id:'same',path:'file'}};
+    }
+    return {ok:true,data:true};
+  }};
+  const {photos}=createCloudMedia({platform,client,session:{currentUserId:()=> 'user-a'}});
+  return {counts,run:(count=1)=>photos.choose(count,()=>true,{files:Array.from({length:count},()=>({tempFilePath:'file',size:120})),onChange(){}})};
+}
+test('signed PUT recovers after timeout and 503; lost confirmation never uploads the bytes again',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const f=signedFixture([0,503,200],[false,true]);
+  const done=f.run();
+  for(let i=0;i<3;i++){await tick();t.mock.timers.tick(3000);}
+  assert.equal((await done)[0].uploadState,'ready');
+  assert.deepEqual(f.counts,{read:1,prepare:1,put:3,complete:2});
+});
+test('signed PUT does not loop on authorization errors or after exhausting retries',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const denied=signedFixture([403]);assert.equal((await denied.run())[0].uploadState,'failed');
+  assert.equal(denied.counts.put,1);assert.equal(denied.counts.complete,0);
+  const unstable=signedFixture([502,502,502]);const done=unstable.run();
+  for(let i=0;i<2;i++){await tick();t.mock.timers.tick(3000);}
+  assert.equal((await done)[0].uploadState,'failed');assert.equal(unstable.counts.put,3);
+});
+
+test('compression falls back to a verified under-limit pass when a later pass fails',async()=>{
+  const {preparePhoto}=require('../miniprogram/services/photo-processing');
+  let pass=0;
+  const platform={
+    getImageInfo:o=>o.success({width:4000,height:3000}),
+    compressImage:o=>++pass===1 ? o.success({tempFilePath:'small',size:720000}) : o.fail(Error('compression failed'))
+  };
+  assert.deepEqual(await preparePhoto(platform,{tempFilePath:'a',size:4000000}),{tempFilePath:'small',size:720000});
+  assert.equal(pass,2);
+});
+
+test('a blocked WeChat request domain stops allocating uploads for the rest of this batch',async()=>{
+  const f=signedFixture(['blocked','blocked']);
+  const rows=await f.run(6);
+  assert.equal(rows.length,6);
+  assert.ok(rows.every(row=>row.uploadState==='failed' && row.uploadCode==='MEDIA_DOMAIN_BLOCKED'));
+  assert.equal(f.counts.prepare,2);
+  assert.equal(f.counts.put,2);
+  assert.equal(f.counts.complete,0);
+});

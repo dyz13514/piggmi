@@ -14,11 +14,19 @@ Git 跟踪共享的 `project.config.json`，不跟踪开发工具自动生成的
 
 ## 云函数
 
-目标为当前环境下的 `piggymiApi`，配置见 `cloudbaserc.json`。微信开发者工具右键云函数，选择「上传并部署：云端安装依赖」。仅编译、构建或上传小程序不会更新云函数。
+目标为当前环境下的 `piggymiApi` 与 `piggymiExport`，配置见 `cloudbaserc.json`。微信开发者工具右键云函数，选择「上传并部署：云端安装依赖」。仅编译、构建或上传小程序不会更新云函数。两个函数都包含 `domain`／`data` 构建副本，部署前先运行 `npm run build:cloud`；`piggymiExport` 的 domain 副本缺失会导致导出直接失败。
 
 部署后读取函数状态，确认 Active／CodeResult=success；重要改动下载云端代码，与本地关键文件比较。涉及微信 OpenAPI 权限时以开发工具部署为准，不能只凭通用 CloudBase 上传推断微信权限已更新。通知定时器要单独核验微信侧触发器和实际执行记录。
 
 `provision-cloud.cjs` 是特定环境的建表／权限维护工具，可按 `--letters-only`、`--periods-only`、`--checkins-only`、`--updates-only` 执行指定部分。修改数据安全规则或初始化新环境前先检查脚本中的环境和数据库标识；日常功能调整不必重建表。
+
+## 换云开发环境
+
+`cloudbaserc.json` 的 `envId` 是唯一真源。拿到新环境 ID 后运行 `npm run set:env -- <envId>`，脚本会同步 `miniprogram/config/runtime.js` 与两个云函数 `index.js` 里的 env 常量；只改一处会漏。云函数保留显式 env 字符串，因为 `media-actions.js` 要用它校验 `cloud://` fileID 前缀。
+
+新环境先在开发者工具「云开发」中创建（同账号、国内站、NoSQL）。NoSQL 实例 Tag 是环境级的，旧值 `tnt-crz4rxam0` 只适用于原环境；建表前用 `TCB_DB_TAG=<新Tag> node scripts/provision-cloud.cjs` 指定，或在 `cloudbaserc.json` 加 `dbTag` 字段。
+
+完整数据迁移：`npm run migrate:env -- --old-env <旧ID> --new-env <新ID> --new-prefix 'cloud://<新ID>.<bucket>'`。默认 dry-run，加 `--apply` 才写云端；备份落在 `.migration/`（已忽略，含用户数据，禁止提交）。脚本只搬 13 张表和 `piggymi/` 存储并重写 `cloud://` fileID，不删除任何环境资源；云函数部署、触发器、订阅消息模板、小程序发版仍需人工完成，见项目迁移方案。
 
 ## 开发版本上传
 

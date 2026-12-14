@@ -23,3 +23,25 @@ test('identity switch rejects old in-flight result, failed reads do not cache an
 test('cache enforces entry and memory bounds with least recently used eviction',async()=>{
  const s=setup({maxEntries:2,maxBytes:1000});await s.client.read('moment.get',{id:'a'});await s.client.read('moment.get',{id:'b'});await s.client.read('moment.get',{id:'a'});await s.client.read('moment.get',{id:'c'});assert.equal(s.client.peek('moment.get',{id:'b'}),null);assert.ok(s.client.inspect().bytes<=1000);assert.equal(s.client.inspect().entries,2);
 });
+
+test('a restarted cloud client reuses only a verified recent mailbox count',async()=>{
+  const map = new Map();
+  const storage = {getStorageSync:k=>map.get(k),setStorageSync:(k,v)=>map.set(k,v),removeStorageSync:k=>map.delete(k)};
+  let user='a', revision=1, time=1000, reads=0;
+  async function launch(){
+    const client=createReadClient({async call(action){
+      if(action==='profile.get')return {ok:true,data:{_id:user,spaceId:'s',_updates:{letter:revision}}};
+      if(action==='space.get')return {ok:true,data:{_id:'s',memberIds:['a','b']}};
+      return {ok:true,data:{ready:++reads}};
+    }},{storage,session:{currentUserId:()=>user},now:()=>time});
+    await client.read('profile.get');await client.read('space.get');
+    return client;
+  }
+  const count=async(client,force=false)=>(await client.read('letter.summary',{},{force})).data.ready;
+  assert.equal(await count(await launch()),1);
+  assert.equal(await count(await launch()),1);
+  revision++;assert.equal(await count(await launch()),2);
+  user='b';assert.equal(await count(await launch()),3);
+  time+=31000;assert.equal(await count(await launch()),4);
+  assert.equal(await count(await launch(),true),5);
+});

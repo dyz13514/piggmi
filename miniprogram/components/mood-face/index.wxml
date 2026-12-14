@@ -1,6 +1,23 @@
+<template name="face">
 <view class="face mood-{{mood || 'empty'}} {{compact ? 'compact' : ''}} {{large ? 'large' : ''}} {{editor ? 'editor-face' : ''}} tone-{{tone}}" role="img" aria-label="{{label}}">
   <text wx:if="{{emoji}}" class="custom-emoji">{{emoji}}</text>
   <view wx:elif="{{mood === 'custom'}}" class="drawing"><view wx:for="{{lines}}" wx:key="key" class="drawn-line" style="{{item.style}}" /></view>
   <image wx:elif="{{presetIcon}}" class="preset-face" src="{{presetIcon}}" mode="aspectFit" />
   <text wx:else class="empty-mark">·</text>
 </view>
+</template>
+<view wx:if="{{mark || (zoomable && mood)}}" class="face-trigger" catchtap="openPreview" role="button" aria-label="放大查看{{mark || label}}">
+  <text wx:if="{{mark}}" class="mark-small">{{mark}}</text>
+  <template wx:else is="face" data="{{mood,compact,large,editor,tone,label,emoji,presetIcon,lines}}" />
+</view>
+<template wx:else is="face" data="{{mood,compact,large,editor,tone,label,emoji,presetIcon,lines}}" />
+<root-portal wx:if="{{expanded}}">
+  <view class="face-backdrop" catchtap="closePreview" catchtouchmove="blockScroll" role="button" aria-label="关闭表情预览">
+    <view class="face-stage">
+      <text wx:if="{{mark || emoji}}" class="mark-full" style="font-size:{{mark ? markSize : emojiSize}}rpx">{{mark || emoji}}</text>
+      <template wx:else is="face" data="{{mood,label,emoji,presetIcon,lines}}" />
+      <text wx:if="{{!mark}}" class="face-caption">{{label}}</text>
+    </view>
+    <text class="face-dismiss">轻点任意处收起</text>
+  </view>
+</root-portal>

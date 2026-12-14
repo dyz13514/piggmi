@@ -5,7 +5,17 @@
   <view wx:if="{{loading}}" class="muted">正在读取事件…</view>
   <view wx:elif="{{!space}}" class="panel"><view class="muted">请先创建或加入你们的空间。</view><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="primary-button" bindtap="onGoHome">返回此刻</button></view>
   <block wx:else><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="primary-button" bindtap="onCreate" disabled="{{busy}}">添加一个日子</button><view wx:if="{{!items.length}}" class="panel"><view class="muted">还没有倒计时</view></view>
-    <view wx:for="{{items}}" wx:key="_id" class="panel"><view class="countdown-label">{{item.label}}</view><view class="section-title">{{item.title}}</view><view class="muted">{{item.targetDate}}{{item.featured ? ' · 正在此刻首页展示' : ''}}</view><view wx:if="{{item.note}}" class="prose">{{item.note}}</view><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="text-button" bindtap="onFeature" data-id="{{item._id}}" data-featured="{{item.featured}}" disabled="{{busy}}">{{item.featured ? '取消首页展示' : '放到此刻首页'}}</button><button class="secondary-button" bindtap="onPlan" data-id="{{item._id}}" disabled="{{busy}}">这次的计划</button><view class="detail-toolbar"><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="secondary-button" bindtap="onEdit" data-id="{{item._id}}" disabled="{{busy}}">编辑</button><button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" class="danger-button" bindtap="onDelete" data-id="{{item._id}}" disabled="{{busy}}">删除</button></view></view>
-    <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" size="mini" wx:if="{{nextCursor}}" class="secondary-button" bindtap="onLoadMore" disabled="{{busy}}" loading="{{busy}}">加载更多</button>
+    <view class="panel">
+      <label class="display-row">自动隐藏已过日期<switch color="{{themeAccent}}" checked="{{hidePast}}" disabled="{{busy || loading}}" bindchange="onHidePast" /></label>
+      <view class="hint">按下次发生日期排序，已过期的排在最后。隐藏设置仅对本机首页生效。</view>
+    </view>
+    <view wx:for="{{items}}" wx:key="_id" class="panel">
+      <view class="countdown-label">{{item.label}}</view><view class="section-title">{{item.title}}</view>
+      <view class="muted">{{item.displayDate || item.targetDate}}{{item.repeat !== 'none' && repeatLabels[item.repeat] ? ' · ' + repeatLabels[item.repeat] : ''}}{{item.pastHidden ? ' · 已按日期隐藏' : item.manuallyHidden ? ' · 已隐藏' : ''}}</view>
+      <view wx:if="{{item.note}}" class="prose">{{item.note}}</view>
+      <label class="display-row">首页显示<switch checked="{{item.visible}}" disabled="{{busy || item.pastHidden}}" color="{{themeAccent}}" data-id="{{item._id}}" bindchange="onToggle" /></label>
+      <button class="secondary-button" bindtap="onPlan" data-id="{{item._id}}" disabled="{{busy}}">这次的计划</button>
+      <view class="detail-toolbar"><button class="secondary-button" bindtap="onEdit" data-id="{{item._id}}" disabled="{{busy}}">编辑</button><button class="danger-button" bindtap="onDelete" data-id="{{item._id}}" disabled="{{busy}}">删除</button></view>
+    </view>
   </block>
 </view>

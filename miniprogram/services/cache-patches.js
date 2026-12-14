@@ -1,5 +1,6 @@
 // Reconcile only canonical write responses and complete lists. Partial pages,
 // calendars, permissions and time-dependent letters still require a fresh read.
+const {compareUpcoming}=require('../domain/countdown-schedule.js');
 const {recordDate}=require('../domain/daily.js');
 const {matchesStatus}=require('../domain/wish-status.js');
 function recordKind(action){if(action==='moment.cherish' || action==='letter.cherish')return 'memory';return /^(moment|memory|wish|countdown)\.(create|update|delete|setMood|like|comment|commentRemove)$/.test(action) ? action.split('.')[0] : null;}
@@ -26,7 +27,7 @@ function patchEntry(entry,action,input,value,userId){
  const items=result.data.items.filter(row=>row._id!==id);
  if(!removed && matches(kind,value,entry.data,userId))items.push(value);
  const compareId=(a,b)=>a._id<b._id ? -1 : a._id>b._id ? 1:0;
- items.sort((a,b)=>kind==='countdown' ? a.targetDate.localeCompare(b.targetDate) || compareId(a,b) : (kind==='memory' ? b.date.localeCompare(a.date) : 0) || b.createdAt-a.createdAt || compareId(a,b));
+ items.sort((a,b)=>kind==='countdown' ? compareUpcoming(a,b) : (kind==='memory' ? b.date.localeCompare(a.date) : 0) || b.createdAt-a.createdAt || compareId(a,b));
  const page=items.slice(0,20);
  return {...result,data:{...result.data,items:page,nextCursor:items.length>20 ? page[19]._id : null}};
 }

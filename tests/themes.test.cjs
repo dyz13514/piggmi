@@ -6,8 +6,8 @@ const target=()=>({data:{},setData(patch){Object.assign(this.data,patch);}});
 const tap=id=>({currentTarget:{dataset:{theme:id}}});
 function luminance(hex){const [r,g,b]=hex.slice(1).match(/../g).map(value=>parseInt(value,16)/255).map(value=>value<=.04045?value/12.92:Math.pow((value+.055)/1.055,2.4));return .2126*r+.7152*g+.0722*b;}
 const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
-test('six themes restore safely, persist independently and keep essential text readable',()=>{
- const wx=platform();assert.equal(themeData(wx).themeId,'rose');assert.equal(new Set(themes.map(value=>value.id)).size,6);
+test('eight themes restore safely, persist independently and keep essential text readable',()=>{
+ const wx=platform();assert.equal(themeData(wx).themeId,'rose');assert.equal(new Set(themes.map(value=>value.id)).size,8);
  for(const theme of themes){assert.ok(contrast(theme.colors.ink,theme.colors.page)>=4.5);assert.ok(contrast(theme.colors.muted,theme.colors.page)>=4.5,theme.id);assert.ok(contrast(theme.colors.accentInk,theme.colors.accentSoft)>=4.5);saveTheme(wx,theme.id);assert.equal(themeData(wx).themeId,theme.id);assert.ok(themeData(wx).themeStyle.includes('--card-start:'+theme.colors.cardStart));assert.ok(!themeData(wx).themeStyle.includes('background-color:'));assert.ok(themeData(wx).pageStyle.includes('background-color:'+theme.colors.page));}
  wx.storage.set(KEY,{id:'obsolete'});assert.equal(themeData(wx).themeId,'rose');assert.equal(themeData({getStorageSync(){throw Error('corrupt');}}).themeId,'rose');
  assert.throws(()=>saveTheme(wx,'unknown'));assert.deepEqual(wx.storage.get(KEY),{id:'obsolete'});assert.equal(themeData(platform()).themeId,'rose');
@@ -50,4 +50,22 @@ test('isolated custom mood and cover editors follow all device themes without re
  const last=mounted.map(({component})=>component.data.themeId);
  saveTheme(wx,'sea');
  assert.deepEqual(mounted.map(({component})=>component.data.themeId),last);
+});
+
+test('calendar and compose pencil inherit the selected icon filter, and notices and confirmations use the theme', async () => {
+ const fs = require('node:fs');
+ const read = file => fs.readFileSync('miniprogram/'+file,'utf8');
+ const home = read('pages/index/index.wxml'), editor = read('components/entry-editor/index.wxml');
+ assert.match(home, /<image class="[^"]*theme-icon[^"]*" src="\/images\/ui\/calendar\.png"/);
+ assert.match(editor, /<image class="[^"]*theme-icon[^"]*" src="[^"]*'pencil'[^"]*"/);
+ assert.match(editor, /class="entry-scroll" style="{{themeStyle}}"/);
+ assert.match(read('app.wxss'), /\.theme-icon[^{}]*\{[^}]*filter:var\(--icon-filter/);
+ assert.match(read('app.wxss'), /\.error \{[^}]*background:var\(--accent-soft[^}]*color:var\(--accent-ink/);
+ const wx = platform();
+ const {confirmation} = require('../miniprogram/services/content-ui');
+ for (const theme of themes) {
+   saveTheme(wx,theme.id);
+   wx.showModal = options => {assert.equal(options.confirmColor,theme.colors.accentInk);options.success({confirm:true});};
+   assert.equal(await confirmation(wx,'删除倒计时','确认删除？'),true);
+ }
 });

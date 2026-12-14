@@ -184,3 +184,19 @@ test('the sixth preset mood saves in cloud and is readable by the paired partner
  const read=await ok(s.B,'moment.get',{id:saved._id});assert.equal(read.mood,'restless');
  assert.equal(require('../miniprogram/domain/daily').moodFor(read.mood).label,'烦躁');
 });
+
+test('saved faces and check-in text expand, dismiss on hide and leave picker taps alone',()=>{
+  const file=path.resolve('miniprogram/components/mood-face/index.js');
+  let component;
+  vm.runInNewContext(fs.readFileSync(file,'utf8'),{Component:value=>{component=value;},require:name=>require(path.resolve(path.dirname(file),name))});
+  const face={data:{...component.data,mood:'happy'},setData(data){Object.assign(this.data,data);},...component.methods};
+  face.openPreview();assert.equal(face.data.expanded,false);
+  face.data.zoomable=true;face.openPreview();assert.equal(face.data.expanded,true);
+  component.pageLifetimes.hide.call(face);assert.equal(face.data.expanded,false);
+  face.data={mark:'👨‍👩‍👧‍👧'};
+  component.observers.mark.call(face,face.data.mark);
+  const large=face.data.markSize;
+  face.openPreview();assert.equal(face.data.expanded,true);
+  component.observers.mark.call(face,'(✿◠‿◠)');
+  assert.equal(face.data.expanded,false);assert.ok(face.data.markSize<large);
+});

@@ -17,9 +17,9 @@ function ticketFor(page) {
 function current(page,ticket) {return page._visible && page._epoch===ticket.epoch && ticket.state.session.currentUserId()===ticket.userId && (ticket.state.session.version ? ticket.state.session.version() : 0)===ticket.sessionVersion;}
 function resultData(result) {if(!result.ok) throw Object.assign(Error(result.error.message),{code:result.error.code});return result.data;}
 function clearScope(page) {
-  const defaults={profile:null,space:null,members:[],headerUser:null,partner:null,items:[],nextCursor:null,record:null,canManage:false,canEdit:false,featured:null,countdownItems:[],countdownCursor:null,countdownIndex:0,countdownSheet:false,received:[],unread:0,sentKind:'',interactionMessage:'',interactionError:'',widgetError:'',dayItems:[],dayCursor:null,cells:[],summaries:[],expandedId:'',title:'',text:'',note:'',location:null,locationName:'',locationAddress:'',photos:[],mood:'',activity:'',coverMediaId:'',nicknameInput:'',genderInput:'',gender:'',aliasInput:'',alias:'',partnerName:'',section:'',invite:null,preview:null,previewToken:''};
+  const defaults={avatarPending:false,profile:null,space:null,members:[],headerUser:null,partner:null,items:[],nextCursor:null,record:null,canManage:false,canEdit:false,featured:null,countdownItems:[],countdownCursor:null,countdownIndex:0,countdownSheet:false,received:[],unread:0,sentKind:'',interactionMessage:'',interactionError:'',widgetError:'',dayItems:[],dayCursor:null,cells:[],summaries:[],expandedId:'',title:'',text:'',note:'',location:null,locationName:'',locationAddress:'',photos:[],mood:'',activity:'',coverMediaId:'',nicknameInput:'',genderInput:'',gender:'',aliasInput:'',alias:'',partnerName:'',section:'',invite:null,preview:null,previewToken:''};
   page.setData(Object.fromEntries(Object.entries(defaults).filter(([key])=>Object.prototype.hasOwnProperty.call(page.data,key))));
-  page._countdownLoadedCount=0;page._loadedScope=null;page._listFilter=null;page._filterViews=null;page.draftKey=null;
+  page._countdownViewKey=null;page._loadedScope=null;page._listFilter=null;page._filterViews=null;page.draftKey=null;
   if(page.onScopeCleared) page.onScopeCleared();
 }
 function openLogin(page) {

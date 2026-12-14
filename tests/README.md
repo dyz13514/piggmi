@@ -10,6 +10,7 @@
 | 缓存、刷新、动效和页面生命周期 | background-refresh、read-cache、save-cache、event-updates、pull-refresh、home-layout、ui |
 | 云端与通知并发 | cloud-backend、cloud-client、database-cost、notify、notify-concurrency |
 | 封面、信件、计划和重温 | couple-features、couple-feature-pages、cover-presentation |
+| 记录导出 | export、record-export |
 
 `helpers.cjs` 提供稳定时钟和编号，`cloud-fixture.cjs` 提供数据库与微信能力替身。两者被多套测试及测量脚本引用，保留。部分相似名称分别测试领域层、云端适配器和页面生命周期，不是重复用例。
 

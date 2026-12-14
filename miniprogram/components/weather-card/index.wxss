@@ -1,10 +1,10 @@
 @import '../../styles/motion.wxss';
 :host { display:block; }
 .weather-tool::after,.weather-refresh::after,.location-button::after,.permission-button::after,.search-button::after,.city-result::after,.disable-button::after { border:0; }
-.weather-error,.settings-error { margin-top:14rpx; font-size:var(--text-caption,22rpx); line-height:1.6; color:#9b6176; }
+.weather-error,.settings-error { margin-top:14rpx; font-size:var(--text-caption,22rpx); line-height:1.6; color:var(--accent-ink,#77415e); }
 .settings-copy { font-size:var(--text-body,28rpx); line-height:1.7; color:var(--muted-strong,#756b7e); margin:0 0 24rpx; }
 .location-button { padding:22rpx; border-radius:var(--radius-control,40rpx); background:var(--secondary-soft,#eee8f2); color:var(--secondary-ink,#75637f); font-size:var(--text-body,28rpx); line-height:1.5; }
-.permission-button { background:transparent; color:#9b6176; font-size:var(--text-secondary,24rpx); padding:12rpx; }
+.permission-button { background:transparent; color:var(--accent-ink,#77415e); font-size:var(--text-secondary,24rpx); padding:12rpx; }
 .city-label { margin:30rpx 0 14rpx; font-size:var(--text-secondary,24rpx); color:var(--muted-strong,#756b7e); }
 .city-search { display:flex; align-items:center; background:var(--secondary-soft,#eee8f2); border-radius:var(--radius-control,40rpx); padding:8rpx 10rpx 8rpx 20rpx; gap:var(--space-1,8rpx); }
 .city-input { flex:1; min-width:0; font-size:var(--text-body,28rpx); height:66rpx; }

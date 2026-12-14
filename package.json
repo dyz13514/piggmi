@@ -9,7 +9,9 @@
     "build:cloud": "node scripts/build-cloud-function.cjs",
     "upload:exp": "node scripts/upload-experience.cjs",
     "sync:exp": "node scripts/build-cloud-function.cjs && node scripts/upload-experience.cjs",
-    "watch:exp": "node scripts/watch-experience.cjs"
+    "watch:exp": "node scripts/watch-experience.cjs",
+    "set:env": "node scripts/set-env.cjs",
+    "migrate:env": "node scripts/migrate-env.cjs"
   },
   "engines": {
     "node": ">=20"

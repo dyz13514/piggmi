@@ -4,7 +4,8 @@ const { preferences, savePreferences, touch } = require('./feedback.js');
 const {attachUpdates,flushUpdates}=require('./page-updates.js');
 const { loadOverview, refresh, runAction, hide, resultData } = require('./page-state.js');
 const { pair, layout } = require('./presentation.js');
-const { requestModuleSubscriptions, notifyView } = require('./notifications.js');
+const { requestId } = require('./content-ui.js');
+const { batchFor, requestModuleSubscriptions, notifyView } = require('./notifications.js');
 const account = require('./account-actions.js');
 const { today, isValidDate, describeDate } = require('../domain/calendar.js');
 function together(space) {
@@ -15,14 +16,14 @@ function createCouplePage(platform, getApplication, close) { return {
   updateTopics: [],
   data: { ...themeData(platform),themeError:'',wePage:{},coverFailed:false,isCloud: false, loading: false, busy: false, error: '', profile: null, space: null, members: [], nicknameInput: '', genderInput:'', preferences: { motion:true, haptics:true }, section: '', aliasInput: '', showTestTools: false, navTop: 48, navHeight: 32, headerUser: null, partner: null, relationshipStartDate:'', relationshipToday:'', togetherDays:0, startDateInput:'',
     testAccounts: [{ id: 'demo-a', label: '测试账号 A' }, { id: 'demo-b', label: '测试账号 B' }, { id: 'demo-outsider', label: '第三个账号' }],
-    notify: { modules: [], supported: false, subscribing: false, granted: null } },
+    notify: notifyView(null) },
   onPullDownRefresh() { return refresh(this); },
   getApplication() { return getApplication(); },
   getPlatform() { return platform; },
   onShow() { this._visible=true;if(this._picking){this.setData({busy:true});attachUpdates(this,getApplication().globalData,()=>loadOverview(this));return;}this.setData({ ...layout(platform), preferences: preferences(platform), isCloud: getApplication().globalData.dataMode === 'cloud', showTestTools: getApplication().globalData.dataMode === 'local' && getApplication().globalData.localTestTools === true }); return loadOverview(this); },
   onHide() { hide(this); }, onUnload() { this._disposed=true;hide(this); },
   onOverviewLoaded(profile, space) {
-    if(this._notifyOwner!==profile._id){this._notifyOwner=profile._id;this._notifyTicket=null;this.setData({notify:notifyView(null)});}
+    if(this._notifyOwner!==profile._id){this._notifyOwner=profile._id;this._notifyTicket=null;this._notifyGrant=null;this.setData({notify:notifyView(null)});}
     if (this.draftUser !== profile._id) { this.draftUser = profile._id; this.setData({ aliasInput: profile.partnerAlias, section: '' }); }
     const state=getApplication().globalData,images=state.presentationImages,wePage={...(space && space.wePage || {})};
     const scope=JSON.stringify([profile._id,space && space._id,space && space.relationId,space && space.memberIds]);this._imageScope=scope;this._remoteCover=wePage.coverPath;
@@ -32,7 +33,7 @@ function createCouplePage(platform, getApplication, close) { return {
   },
   onCoverError(){const images=getApplication().globalData.presentationImages,key='cover:'+this.data.wePage.coverMediaId;if(images)images.forget(key);if(this._remoteCover && this.data.wePage.coverPath!==this._remoteCover)this.setData({wePage:{...this.data.wePage,coverPath:this._remoteCover}});else this.setData({coverFailed:true});},
   onEditCover(){if(this.data.space)platform.navigateTo({url:'/pages/couple-edit/index'});},
-  onScopeCleared() {this._notifyTicket=null;this._imageScope=null;this.setData({wePage:{},coverFailed:false,notify:notifyView(null)}); this.setData({ ...together(null), startDateInput:'' }); },
+  onScopeCleared() {this._notifyTicket=null;this._notifyGrant=null;this._imageScope=null;this.setData({wePage:{},coverFailed:false,notify:notifyView(null)}); this.setData({ ...together(null), startDateInput:'' }); },
   onOpenTogether() {
     if(!this.data.space || this.data.busy || this.data.loading)return;
     const values=together(this.data.space);
@@ -67,9 +68,9 @@ function createCouplePage(platform, getApplication, close) { return {
     if(this.data.busy || this.data.loading || this._picking || !this.data.profile)return;
     const state=getApplication().globalData,user=state.session.currentUserId(),version=state.session.version ? state.session.version():0;
     const active=()=>!this._disposed && state.session.currentUserId()===user && (!state.session.version || state.session.version()===version);
-    this._picking=true;this.setData({busy:true,error:''});
+    this._picking=true;this.setData({busy:true,avatarPending:true,error:''});
     try{if(await state.avatars.choose(active) && active()){const profile=resultData(await (state.client.read ? state.client.read('profile.get'):state.client.call('profile.get')));if(active())this.applyProfile(profile);}}
-    catch(error){if(active())this.setData({error:error.message});}finally{this._picking=false;if(active()){this.setData({busy:false});flushUpdates(this);}}
+    catch(error){if(active())this.setData({error:error.message});}finally{this._picking=false;if(active()){this.setData({busy:false,avatarPending:false});flushUpdates(this);}}
   },
   onAvatarPreset(e){if(this._picking)return;return runAction(this,async(client,ticket)=>{await ticket.state.avatars.reset((e.detail && e.detail.kind) || e.currentTarget.dataset.kind);return client.read ? client.read('profile.get'):client.call('profile.get');},profile=>this.applyProfile(profile));},
   onOpenAlias() { if (this.data.partner) this.setData({ section: this.data.section === 'alias' ? '' : 'alias' }); },
@@ -94,41 +95,76 @@ function createCouplePage(platform, getApplication, close) { return {
     if (opening && this.data.profile) return this.loadNotifications();
   },
   loadNotifications() {
-    return runAction(this, client => client.call('notify.settings'), value => { this.setData({ notify: notifyView(value) }); });
+    return runAction(this, client => client.call('notify.settings'), value => {
+      const next = notifyView(value, this.data.notify);
+      const session = getApplication().globalData.session, version = session.version ? session.version() : 0;
+      if (this._notifyGrant && (this._notifyGrant.userId !== session.currentUserId() || this._notifyGrant.version !== version)) this._notifyGrant = null;
+      if (this._notifyGrant) {next.savePending = true;next.feedbackKey = this._notifyGrant.key;next.error = '授权已完成，继续保存次数。';}
+      this.setData({ notify:next });
+    });
   },
+  onToggleNotifyOther() {this.setData({'notify.otherOpen':!this.data.notify.otherOpen});},
   onNotifyModule(event) {
     const key = event.currentTarget.dataset.key, enabled = event.detail.value === true;
-    if (!['journal', 'comment', 'interaction', 'wish', 'countdown', 'period'].includes(key)) return;
+    if (this.data.notify.subscribing || this.data.notify.savePending || !this.data.notify.modules.some(module=>module.key===key)) return;
     return runAction(this, client => client.call('notify.configure', { modules: { [key]: enabled } }), value => {
-      this.setData({ notify: notifyView(value) }); touch(platform);
-      if (platform.showToast) platform.showToast({ title: enabled ? '已开启这一类的通知' : '已关闭这一类的通知', icon: 'none' });
+      this.setData({ notify: notifyView(value, this.data.notify) });
+      touch(platform);
     });
   },
   async onNotifySubscribe(event) {
-    if(this.data.busy || this.data.loading || this.data.notify.subscribing || !this.data.profile)return;
-    const state=getApplication().globalData;
-    if(state.dataMode!=='cloud'){if(platform.showToast)platform.showToast({title:'本地测试模式不发送微信通知',icon:'none'});return;}
-    const all=this.data.notify.modules.filter(module=>module.configured && module.enabled);
-    const key=event && event.currentTarget && event.currentTarget.dataset.key;
-    const start=!key && Number.isInteger(this.data.notify.nextBatch) && this.data.notify.nextBatch<all.length ? this.data.notify.nextBatch : 0;
-    const modules=key ? all.filter(module=>module.key===key) : all.slice(start,start+3);
-    if(!modules.length){this.setData({error:'请先开启至少一类已配置模板的通知。'});return;}
-    const userId=state.session.currentUserId(),version=state.session.version ? state.session.version() : 0;
-    const ticket={};this._notifyTicket=ticket;
-    const active=()=>!this._disposed && this._notifyTicket===ticket && getApplication().globalData===state && state.session.currentUserId()===userId && (!state.session.version || state.session.version()===version);
-    this.setData({'notify.subscribing':true,error:''});
+    if (this.data.busy || this.data.loading || this.data.notify.subscribing || !this.data.profile) return;
+    const state = getApplication().globalData;
+    if (state.dataMode !== 'cloud') return;
+    const userId = state.session.currentUserId(), version = state.session.version ? state.session.version() : 0;
+    if (this.data.profile._id !== userId) return;
+    if (this._notifyGrant && (this._notifyGrant.userId !== userId || this._notifyGrant.version !== version)) this._notifyGrant = null;
+    const dataset = event && event.currentTarget && event.currentTarget.dataset || {};
+    const key = dataset.key;
+    if (dataset.retry && !this._notifyGrant) {
+      this.setData({'notify.error':'本次授权会话已结束，请重新选择要补充的通知。','notify.savePending':false,'notify.feedbackKey':''});
+      return;
+    }
+    const modules = batchFor(this.data.notify.modules, key);
+    if (!this._notifyGrant && !modules.length) {
+      this.setData({'notify.error':'请先开启想补充次数的通知。','notify.savePending':false});
+      return;
+    }
+
+    const ticket = {};
+    this._notifyTicket = ticket;
+    const active = () => !this._disposed && this._notifyTicket === ticket && getApplication().globalData === state &&
+      state.session.currentUserId() === userId && (!state.session.version || state.session.version() === version);
+    const feedbackKey = this._notifyGrant ? this._notifyGrant.key : key || '';
+    this.setData({'notify.subscribing':true,'notify.feedbackKey':feedbackKey,'notify.error':'','notify.message':''});
     try {
-      const grants=await requestModuleSubscriptions(platform,modules,active);
-      if(!active())return;
-      const accepted=grants.filter(item=>item.result==='accept');
-      const value=resultData(await state.client.call('notify.grant',{grants}));
-      if(!active())return;
-      this.setData({notify:{...notifyView(value),granted:accepted.length,nextBatch:key ? (this.data.notify.nextBatch || 0) : (start+3<all.length ? start+3 : 0)}});
-      if(platform.showToast)platform.showToast({title:accepted.length ? `已订阅 ${accepted.length} 条通知` : '这次没有新增订阅条数',icon:accepted.length ? 'success' : 'none'});
-    } catch(error) {
-      if(active())this.setData({error:'订阅未完成，请重试。'});
+      if (!this._notifyGrant) {
+        const grants = await requestModuleSubscriptions(platform, modules, active);
+        if (!active()) return;
+        const accepted = grants.filter(item=>item.result==='accept');
+        if (!accepted.length) {
+          const note = grants.some(item=>item.result==='filter') ? '微信过滤了其中的模板，可以试试单独增加次数。' :
+            grants.some(item=>item.result==='ban') ? '有模板已在微信设置中关闭。' : '这次没有新增次数。';
+          this.setData({'notify.message':note});
+          return;
+        }
+        this._notifyGrant = { userId, version, key:feedbackKey, payload:{ requestId:requestId(), grants:accepted }, requested:grants.length };
+      }
+      const pending = this._notifyGrant;
+      const value = resultData(await state.client.call('notify.grant', pending.payload));
+      if (!active()) return;
+      this._notifyGrant = null;
+      const acceptedCount = pending.payload.grants.length;
+      const message = acceptedCount < pending.requested ? `微信同意了 ${acceptedCount} 类，其余次数不变。` : `已更新 ${acceptedCount} 类通知的次数。`;
+      this.setData({notify:{...notifyView(value, this.data.notify),feedbackKey,message}});
+    } catch (error) {
+      if (!active()) return;
+      const savePending = !!this._notifyGrant;
+      this.setData({'notify.savePending':savePending,'notify.error':savePending ?
+        '微信授权已完成，但次数暂未保存。可点「重试保存」，无需重新授权。' :
+        modules.length > 1 ? `${error.message}可以单独补充需要的提醒。` : error.message});
     } finally {
-      if(active())this.setData({'notify.subscribing':false});
+      if (active()) this.setData({'notify.subscribing':false});
     }
   },
   onOpenAccount() { this.setData({ section: this.data.section === 'account' ? '' : 'account' }); },

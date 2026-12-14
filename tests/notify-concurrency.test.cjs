@@ -57,19 +57,66 @@ test('closing, switching accounts or relogging in drops late subscription result
  for(const change of ['dispose','switch','relogin']){const s=subscriptionPage(),pending=s.page.onNotifySubscribe();if(change==='dispose')s.page._disposed=true;else if(change==='switch')s.switchUser();else s.newLogin();s.resolve();await pending;assert.equal(s.calls.length,0);assert.equal(s.toasts.length,0);}
  const s=subscriptionPage(),pending=s.page.onNotifySubscribe();s.resolve();await pending;assert.equal(s.calls[0].user,'A');assert.equal(s.calls[0].action,'notify.grant');assert.equal(s.page.data.notify.subscribing,false);
 });
-test('invalidated subscription stops before requesting the next three templates',async()=>{
+test('an invalidated subscription ignores late authorization',async()=>{
  let active=true,count=0;const modules=Array.from({length:6},(_,i)=>({key:'m'+i,tmplId:'t'+i}));
  const grants=await requestModuleSubscriptions({requestSubscribeMessage(o){count++;active=false;o.success({t0:'accept'});}},modules,()=>active);
  assert.equal(count,1);assert.deepEqual(grants,[]);
 });
-test('each tap opens at most three templates; the next tap covers the remaining modules',async()=>{
- const calls=[],grants=[];
+function commonSubscriptionPage(request, save) {
  const modules=['journal','comment','interaction','wish','countdown','period'].map(key=>({key,tmplId:'T-'+key,configured:true,enabled:true}));
- const state={dataMode:'cloud',session:{currentUserId:()=> 'A',version:()=>1},client:{async call(action,data){grants.push(data.grants.map(g=>g.module));return {ok:true,data:{modules,supported:true}};}}};
- const app={globalData:state};const controller=createCouplePage({requestSubscribeMessage(o){calls.push(o.tmplIds);o.success(Object.fromEntries(o.tmplIds.map(id=>[id,'accept'])));}},()=>app);
- const page={...controller,data:{...controller.data,profile:{_id:'A'},notify:{modules}},setData(patch){for(const [key,value] of Object.entries(patch)){if(key.startsWith('notify.'))this.data.notify[key.slice(7)]=value;else this.data[key]=value;}}};
- await page.onNotifySubscribe();assert.equal(calls.length,1);assert.equal(page.data.notify.nextBatch,3);
- await page.onNotifySubscribe();assert.equal(calls.length,2);assert.equal(page.data.notify.nextBatch,0);
- assert.deepEqual(grants,[['journal','comment','interaction'],['wish','countdown','period']]);
- await page.onNotifySubscribe({currentTarget:{dataset:{key:'period'}}});assert.deepEqual(calls[2],['T-period']);
+ const state={dataMode:'cloud',session:{currentUserId:()=> 'A',version:()=>1},client:{async call(action,data){return save(action,data,{modules,supported:true});}}};
+ const app={globalData:state};const controller=createCouplePage({requestSubscribeMessage:request},()=>app);
+ return {...controller,data:{...controller.data,profile:{_id:'A'},notify:{modules}},setData(patch){for(const [key,value] of Object.entries(patch)){if(key.startsWith('notify.'))this.data.notify[key.slice(7)]=value;else this.data[key]=value;}}};
+}
+test('common top-up uses a stable order for equal balances and low-frequency reminders still support individual top-up',async()=>{
+ const calls=[],grants=[];
+ const page=commonSubscriptionPage(options=>{calls.push(options.tmplIds);options.success(Object.fromEntries(options.tmplIds.map(id=>[id,'accept'])));},
+ (_,data,value)=>{grants.push(data.grants.map(grant=>grant.module));return {ok:true,data:value};});
+ await page.onNotifySubscribe();
+ await page.onNotifySubscribe();
+ await page.onNotifySubscribe({currentTarget:{dataset:{key:'period'}}});
+ assert.deepEqual(calls,[['T-journal','T-comment','T-interaction'],['T-journal','T-comment','T-interaction'],['T-period']]);
+ assert.deepEqual(grants,[['journal','comment','interaction'],['journal','comment','interaction'],['period']]);
+});
+test('top-up prefers lower balances, and requests one low-frequency template per tap',async()=>{
+ const calls=[];
+ const page=commonSubscriptionPage(options=>{
+   calls.push(options.tmplIds);
+   options.success(Object.fromEntries(options.tmplIds.map(id=>[id,'accept'])));
+ },(_,data,value)=>{
+   for(const grant of data.grants){const module=value.modules.find(item=>item.key===grant.module);module.quota=(module.quota || 0)+1;}
+   return {ok:true,data:value};
+ });
+ for(const module of page.data.notify.modules)module.label=module.key;
+ const optionalTap={currentTarget:{dataset:{key:'optional'}}};
+ await page.onNotifySubscribe();
+ await page.onNotifySubscribe();
+ await page.onNotifySubscribe(optionalTap);
+ assert.equal(page.data.notify.nextOptionalLabel,'countdown');
+ await page.onNotifySubscribe(optionalTap);
+ await page.onNotifySubscribe(optionalTap);
+ assert.deepEqual(calls,[['T-journal','T-comment','T-interaction'],['T-journal','T-comment','T-interaction'],['T-wish'],['T-countdown'],['T-period']]);
+});
+test('native failures retain the actual error and a save retry reuses the original authorization',async()=>{
+ let nativeCalls=0;
+ const saves=[];
+ const page=commonSubscriptionPage(options=>{
+   nativeCalls++;
+   if(nativeCalls===1)options.fail({errCode:20001});
+   else options.success({'T-period':'accept'});
+ },(_,data,value)=>{
+   saves.push(data);
+   return saves.length===1 ? {ok:false,error:{message:'timeout'}} : {ok:true,data:value};
+ });
+ const tap={currentTarget:{dataset:{key:'period'}}};
+ await page.onNotifySubscribe(tap);
+ assert.match(page.data.notify.error,/找不到.*20001/);
+ assert.equal(saves.length,0);
+ await page.onNotifySubscribe(tap);
+ assert.equal(page.data.notify.savePending,true);
+ await page.onNotifySubscribe();
+ assert.equal(nativeCalls,2);
+ assert.equal(saves.length,2);
+ assert.equal(saves[0].requestId,saves[1].requestId);
+ assert.equal(page.data.notify.savePending,false);
 });

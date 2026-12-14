@@ -140,6 +140,10 @@ async function hydrate(db, userId, action, data) {
     const filter = { spaceId };
     if (READ_TABLES[action] && table !== 'media' && table !== 'interactions' && table !== 'checkins') filter.deletedAt = null;
     if (action === 'interaction.list') filter.toId = userId;
+    if (action === 'letter.summary') {
+      filter.recipientId = userId;
+      filter.status = 'sent';
+    }
     if (action === 'wish.list' && table === 'wishes') {
       if (data.visibility === undefined || ['shared', 'private'].includes(data.visibility)) filter.visibility = data.visibility === undefined ? 'shared' : data.visibility;
       if (data.visibility === 'private') filter.ownerId = userId;

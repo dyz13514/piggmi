@@ -150,3 +150,30 @@ test('failed wish update/delete preserves privacy and deleted countdown requests
   await countdowns.remove(store, b, { id: event._id }, deps);
   await assert.rejects(countdowns.create(store, a, eventInput('event'), deps), { code: 'REQUEST_ALREADY_USED' });
 });
+
+test('repeat dates keep their original weekday, month day or anniversary, and the nearest view uses the next occurrence', async () => {
+  const { nextOccurrence } = load('miniprogram/domain/countdown-schedule.js');
+  const weekly = {targetDate:'2026-10-06',repeat:'weekly'};
+  const monthly = {targetDate:'2026-01-31',repeat:'monthly'};
+  const yearly = {targetDate:'2024-02-29',repeat:'yearly'};
+  assert.equal(nextOccurrence(weekly,'2026-10-12'),'2026-10-13');
+  assert.equal(nextOccurrence(weekly,'2026-09-29'),'2026-10-06');
+  assert.equal(nextOccurrence(monthly,'2026-02-01'),'2026-02-28');
+  assert.equal(nextOccurrence(monthly,'2026-03-01'),'2026-03-31');
+  assert.equal(nextOccurrence(yearly,'2027-01-01'),'2027-02-28');
+  assert.equal(nextOccurrence(yearly,'2028-01-01'),'2028-02-29');
+
+  const {store,deps} = await setup();
+  const create = (key, fields) => countdowns.create(store, a, eventInput(key,fields), deps);
+  const thisWeek = await create('weekly',weekly);
+  const upcoming = await create('soon',{targetDate:'2026-10-15'});
+  const past = await create('past',{targetDate:'2026-10-12'});
+  const old = await create('old',{targetDate:'2026-01-10'});
+  assert.equal(thisWeek.targetDate,weekly.targetDate);
+  assert.equal(thisWeek.displayDate,'2026-10-13');
+  const list = await countdowns.list(store,a,{order:'upcoming'},deps);
+  assert.deepEqual(list.items.map(record=>record._id),[thisWeek._id,upcoming._id,past._id,old._id]);
+  assert.equal((await countdowns.update(store,b,{id:thisWeek._id,note:'修改备注'},deps)).repeat,'weekly');
+  await assert.rejects(create('invalid',{repeat:'daily'}),{code:'INVALID_INPUT'});
+  await assert.rejects(create('not-string',{repeat:['weekly']}),{code:'INVALID_INPUT'});
+});

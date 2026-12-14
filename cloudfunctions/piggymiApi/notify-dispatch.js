@@ -6,7 +6,7 @@ const periods = require('./domain/periods.js');
 const { PREFIX } = require('./cloud-store.js');
 const {deliver}=require('./notify-delivery.js');
 // 这些动作会产生面向对方的通知；其余动作在 eventFor 中直接返回 null。
-const NOTIFY_ACTIONS = new Set(['moment.create', 'moment.setMood', 'memory.create', 'moment.comment', 'interaction.send', 'wish.create', 'wish.update', 'period.save']);
+const NOTIFY_ACTIONS = new Set(['moment.create', 'moment.setMood', 'memory.create', 'moment.comment', 'moment.like', 'interaction.send', 'wish.create', 'wish.update', 'period.save']);
 function excerpt(value, max) {
   const text = typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
   return Array.from(text).slice(0, max).join('');
@@ -33,6 +33,9 @@ function eventFor(action, data, result, actorId) {
       if (!last || last.ownerId !== actorId) return null;
       return { module: 'comment', recipientId: result.ownerId, key: `comment:${result._id}:${last._id}`, title: excerpt(last.text, 20), pageId: result._id };
     }
+    case 'moment.like':
+      if (data.liked !== true || !result.likeAdded || result.ownerId === actorId) return null;
+      return { module:'comment', kind:'like', recipientId:result.ownerId, key:`like:${result._id}:${actorId}`, pageId:result._id };
     case 'interaction.send':
       if (result.toId === actorId) return null;
       return { module: 'interaction', recipientId: result.toId, key: 'interaction', merge: true, kind: result.kind === 'hug' ? 'hug' : 'miss' };
@@ -58,6 +61,7 @@ function slotsFor(event, who, now) {
     case 'journal:moment': return { thing: `${who}发布了新的日常：${event.title}`, time: now };
     case 'journal:memory': return { thing: `${who}收藏了新的回忆：${event.title}`, time: now };
     case 'journal:mood': return { thing: `${who}记录了今天的心情：${event.title}`, time: now };
+    case 'comment:like': return { who, thing: `${templates.clip(who, 8)}赞了你的日常`, time:now };
     case 'comment:': return { thing: `${who}评论了你：${event.title}`, time: now };
     case 'interaction:miss': return { thing: `${who}发来一句「想你」`, time: now };
     case 'interaction:hug': return { thing: `${who}送来一个抱抱`, time: now };
@@ -94,15 +98,23 @@ function createDispatcher({ cloud, db, clock = { now: () => Date.now() } }) {
     async afterAction({ action, data, result, userId }) {
       try {
         const event=eventFor(action,data,result,userId);
-        if(!event)return null;
+        if(!event || !templates.configured(event.module))return null;
         const context=await partnerContext(db,userId);
         if(!context || (event.recipientId && event.recipientId!==context.partner._id))return null;
         const now=clock.now();
         return await deliver({cloud,db,recipientId:context.partner._id,event,now,
           validate:async transaction=>{
             const fresh=await partnerContext(transaction,userId);
-            return !!(fresh && fresh.partner._id===context.partner._id && fresh.space._id===context.space._id && fresh.space.relationId===context.space.relationId &&
-              (event.guard!=='sharing' || periods.sharing(fresh.actor,fresh.partner,fresh.space)));
+            if (!fresh || fresh.partner._id!==context.partner._id || fresh.space._id!==context.space._id ||
+                fresh.space.relationId!==context.space.relationId) return false;
+            if (event.guard==='sharing') return periods.sharing(fresh.actor,fresh.partner,fresh.space);
+            if (event.kind==='like') {
+              const moment = await readDoc(transaction, 'moments', event.pageId);
+              return !!(moment && moment.deletedAt===null && moment.ownerId===fresh.partner._id &&
+                [fresh.actor.spaceId, fresh.actor.pairSpaceId].includes(moment.spaceId) &&
+                (moment.likedBy || []).includes(userId));
+            }
+            return true;
           },
           makePayload:()=>{
             const slots=slotsFor(event,context.actor.nickname || '对方',now),payload=slots && templates.build(event.module,slots);

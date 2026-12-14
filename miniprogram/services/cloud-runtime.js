@@ -51,6 +51,7 @@ function createCloudRuntime(platform, config) {
       } catch (error) { return { ok: false, error: { code: 'CLOUD_CONNECTION_FAILED', message: '暂时无法连接云端，请检查网络后重试。' } }; }
     }
   };
+  const polling = require('./cloud-poll.js').createCloudPoll(request => transport.call(request), config.cacheNow);
   const client = createReadClient({ async call(action, data) {
     if (!savedUserId) return signedOut();
     const epoch = generation;
@@ -63,23 +64,25 @@ function createCloudRuntime(platform, config) {
     // Server-side consent proof for the one call that can create an account.
     if (action === 'profile.get' && savedConsent) data = { ...data, consent: true };
     let result = await transport.call({ action, data });
+    if (result.ok && epoch === generation && data?._clientMutationId && !action.startsWith('media.')) polling.activity(action);
     if(result.ok && action==='space.get'){presentationImages.scope({_id:session.currentUserId()},result.data);const scope=JSON.stringify([result.data && result.data._id,result.data && result.data.relationId,result.data && result.data.memberIds]);if(photoScope!==undefined && photoScope!==scope)privatePhotos.clear();photoScope=scope;}
     if(!result.ok && result.error.code==='UNKNOWN_ACTION' && /^(space\.cover|meeting\.|period\.|letter\.|letterPhoto\.|revisit\.)/.test(action))result={ok:false,error:{code:'SERVICE_UPDATE_REQUIRED',message:'这项功能的云端服务待更新，填写的内容已保留。'}};
     if (epoch === generation && action === 'profile.get' && result.ok && updates) updates.observe(result.data._updates,result.data._updateTokens);
     if(epoch!==generation)return signedOut();
     return result.ok ? {...result,data:await privatePhotos.resolve(result.data,()=>epoch===generation)} : result;
-  } }, {session,environment:`cloud:${config.env}`,now:config.cacheNow});
+  } }, {session,environment:`cloud:${config.env}`,storage:platform,now:config.cacheNow});
   updates = createUpdateHub({
     client,
     connect(onChange,onError) {
       if (!identity || identity.updatesVersion !== 1 || !platform.cloud.database) return null;
+      if (identity.poll) return polling.subscribe('updates.read',onChange,onError);
       return platform.cloud.database({env:config.env}).collection('piggymi_users')
         .where({_id:identity.userId,_openid:identity.watchOpenid})
         .watch({onChange,onError});
     },
     onMissing() { logout(); }
   });
-  if(platform.onNetworkStatusChange) platform.onNetworkStatusChange(value=>updates.network(value.isConnected));
+  if(platform.onNetworkStatusChange) platform.onNetworkStatusChange(value=>{ polling.network(value.isConnected); updates.network(value.isConnected); });
   function authenticate(explicit) {
     if (pending) return pending;
     const epoch = generation;
@@ -115,7 +118,7 @@ function createCloudRuntime(platform, config) {
     privatePhotos.clear();presentationImages.clear();
     generation++; identity = null; pending = null;
     for (const watcher of [...watchers]) watcher.close();
-    updates.reset();
+    updates.reset(); polling.reset();
     client.invalidate();
   }
   function watchInteractions(onChange, onError) {
@@ -123,7 +126,7 @@ function createCloudRuntime(platform, config) {
     const failed = error => { console.warn('piggymi interaction watch:', error && (error.errCode || error.code || error.name) || 'UNKNOWN'); onError(error); };
     const epoch = generation;
     try {
-      const watcher = platform.cloud.database({ env: config.env }).collection('piggymi_interactions').where({ _openid: identity.watchOpenid }).orderBy('createdAt', 'desc').limit(1).watch({
+      const watcher = identity.poll ? polling.subscribe('interactions.latest',onChange,failed) : platform.cloud.database({ env: config.env }).collection('piggymi_interactions').where({ _openid: identity.watchOpenid }).orderBy('createdAt', 'desc').limit(1).watch({
         onChange: value => { if (epoch === generation) onChange(value); },
         onError: error => { if (epoch === generation) failed(error); }
       });
@@ -133,7 +136,7 @@ function createCloudRuntime(platform, config) {
     catch (error) { onError(error); return { close() {} }; }
   }
   return { client, session, presentationImages, login, logout, ensureReady, agreeToTerms, watchInteractions,
-    subscribeUpdates:listener=>identity && identity.updatesVersion===1 && platform.cloud.database ? updates.subscribe(listener) : ()=>{},pauseUpdates:()=>updates.pause(),resumeUpdates:()=>updates.resume(),reconnectUpdates:()=>updates.reconnect(),
+    subscribeUpdates:listener=>identity && identity.updatesVersion===1 && platform.cloud.database ? updates.subscribe(listener) : ()=>{},pauseUpdates:()=>{ polling.pause(); updates.pause(); },resumeUpdates:()=>{ polling.resume(); updates.resume(); },reconnectUpdates:()=>updates.reconnect(),
     ...createCloudMedia({ platform, client, session }) };
 }
 module.exports = { createCloudRuntime };

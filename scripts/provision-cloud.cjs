@@ -1,8 +1,11 @@
 // Run with an already authorized official CloudBase CLI. Never stores credentials.
 const { execFileSync } = require('node:child_process');
-const { envId } = require('../cloudbaserc.json');
+const { envId, dbTag } = require('../cloudbaserc.json');
 const cli = process.argv[2] || 'tcb';
-const tag = 'tnt-crz4rxam0';
+// The NoSQL instance tag is per-environment. A new environment has a different
+// one: pass TCB_DB_TAG=<tag> (or set "dbTag" in cloudbaserc.json) before
+// provisioning it. The legacy default keeps the original env working as-is.
+const tag = process.env.TCB_DB_TAG || dbTag || 'tnt-crz4rxam0';
 function run(args) {
   return execFileSync(cli, args.concat('--json'), {
     encoding: 'utf8', env: { ...process.env, TCB_DISABLE_REPORT: '1' }, stdio: ['ignore', 'pipe', 'pipe']

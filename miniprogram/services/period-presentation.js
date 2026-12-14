@@ -1,14 +1,29 @@
 const {today}=require('../domain/calendar.js');
 const {distance,kindOf}=require('../domain/period-calendar.js');
 const shortDate=date=>`${Number(date.slice(5,7))}月${Number(date.slice(8,10))}日`;
+function cycleStatus(person,date,periodToday,observedToday){
+ const {active,prediction:p,canEdit}=person;
+ const status=(phase,icon,title,detail)=>({phase,phaseIcon:'/images/ui/'+icon,title,detail});
+ if(active)return status('active','drop.svg',`经期第 ${active.day} 天`,`${shortDate(active.startDate)}开始 · ${canEdit ? '记得照顾好自己':'记得多关心她'}`);
+ if(observedToday)return status('observed','cycle-flower.svg','今天有排卵记录','本人记录的迹象 · 仅供参考');
+ if(periodToday)return status('finished','check.png','今天月经已结束',`${shortDate(periodToday.startDate)}开始 · 本次共 ${distance(periodToday.startDate,date)+1} 天`);
+ if(!p)return status('empty','calendar.png','还没有记录',canEdit ? '可以从今天开始，也可以补记之前的日期':'等待对方记录');
+ const days=distance(date,p.startDate);
+ if(days<0)return status('past','cycle-clock.svg','已过预计经期开始日',`原预计${shortDate(p.startDate)}开始 · 暂无新记录`);
+ if(days===0)return status('due','drop.svg','预计今天来月经','实际日期以本人记录为准');
+ if(p.ovulationDate===date)return status('estimated','cycle-flower.svg','预计今天排卵',`仅为估算 · 下次月经预计${shortDate(p.startDate)}`);
+ if(days<=7)return status('soon','cycle-moon.svg',`预计 ${days} 天后来月经`,`预计${shortDate(p.startDate)}开始 · 仅供参考`);
+ return status('between','calendar.png',`下次月经预计${shortDate(p.startDate)}`,
+  p.ovulationDate && p.ovulationDate>date && p.ovulationDate<p.startDate ? `预计${shortDate(p.ovulationDate)}排卵 · 仅供参考`:`距预计开始还有 ${days} 天`);
+}
 function personView(person,profile,now=Date.now()){
  const mine=person.ownerId===profile._id,name=mine ? '我':profile.partnerAlias || person.nickname,date=today(now);
- let title='还没有记录',detail=person.canEdit ? '记下月经和排卵日期，也可以补记、修改':'等待女方本人记录';
- if(person.active){title=`经期第 ${person.active.day} 天`;detail=`${shortDate(person.active.startDate)}开始，记得照顾好自己`;}
- else if(person.recordedOvulation && person.recordedOvulation.startDate<=date && (person.recordedOvulation.endDate || person.recordedOvulation.startDate)>=date){title=person.recordedOvulation.startDate===(person.recordedOvulation.endDate || person.recordedOvulation.startDate) ? '今天有排卵记录':`排卵记录第 ${distance(person.recordedOvulation.startDate,date)+1} 天`;detail=`${shortDate(person.recordedOvulation.startDate)} · 本人记录`;}
- else if(person.prediction){const n=distance(date,person.prediction.startDate);title=n<0 ? '预计日期已过' : n===0 ? '预计今天开始':n<=7 ? `预计 ${n} 天后开始`:`预计${shortDate(person.prediction.startDate)}开始`;detail=n<0 ? '等实际开始后再记录':'实际以本人记录为准';}
+ const periodToday=person.records.find(r=>kindOf(r)==='period' && r.endDate===date);
+ const observedToday=person.records.find(r=>kindOf(r)==='ovulation' && r.startDate<=date && (r.endDate || r.startDate)>=date);
  const p=person.prediction;
- return {...person,mine,name,title,detail,showOvulationNote:!!(person.recordedOvulation && (person.active || (person.recordedOvulation.endDate || person.recordedOvulation.startDate)<date)),
+ return {...person,mine,name,...cycleStatus(person,date,periodToday,observedToday),
+  periodTodayId:periodToday ? periodToday._id:'',observedTodayId:observedToday ? observedToday._id:'',
+  showOvulationNote:!!(person.recordedOvulation && (person.active || (person.recordedOvulation.endDate || person.recordedOvulation.startDate)<date)),
   predictionLabel:p ? `${shortDate(p.startDate)} — ${shortDate(p.endDate)}`:'',
   ovulationLabel:p && p.ovulationDate ? shortDate(p.ovulationDate):'',
   recordedOvulationLabel:person.recordedOvulation ? shortDate(person.recordedOvulation.startDate):'',

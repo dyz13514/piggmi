@@ -144,7 +144,7 @@ function createJournal(collection) {
         const likedBy = record.likedBy || [];
         // Set the requested state so retries never toggle a successful like off.
         record.likedBy = data.liked ? [...new Set([...likedBy, user._id])] : likedBy.filter(id => id !== user._id);
-        return view(state, record);
+        return { ...view(state, record), likeAdded: data.liked && !likedBy.includes(user._id) };
       });
     },
     async comment(store, context, data, { clock, ids }) {

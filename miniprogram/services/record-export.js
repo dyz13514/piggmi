@@ -27,6 +27,10 @@ async function copyDownloadLink(page, platform, state) {
   const fileID = page.data.exportDone && page.data.exportDone.linkFileID;
   if (!fileID) return;
   try {
+    if (page.data.exportDone.linkUrl) {
+      await platform.setClipboardData({data:page.data.exportDone.linkUrl});
+      return;
+    }
     const result = await platform.cloud.getTempFileURL({ fileList: [fileID], config: { env: state.env } });
     const link = result.fileList && result.fileList[0] && result.fileList[0].tempFileURL;
     if (!link) throw Error('Missing download link');
@@ -72,7 +76,7 @@ async function run(page, platform, app, { dateRange, active = () => true } = {})
     }
     const info = result.data;
     const exportDone = { size: info.size, sizeLabel: sizeLabel(info.size), generatedLabel: info.generatedLabel, skippedPhotos: info.skippedPhotos || 0 };
-    const downloadable = { ...exportDone, linkFileID: info.fileID };
+    const downloadable = { ...exportDone, linkFileID: info.fileID, linkUrl: info.url };
     if (info.size > 10 * 1024 * 1024) {
       page.setData({ exporting: false, exportNote: '', exportDone: downloadable });
       return true;
@@ -82,7 +86,7 @@ async function run(page, platform, app, { dateRange, active = () => true } = {})
     let download;
     try {
       download = await Promise.race([
-        platform.cloud.downloadFile({ fileID: info.fileID, config: { env: state.env } }),
+        info.url ? new Promise((resolve,reject) => platform.downloadFile({url:info.url,success:resolve,fail:reject})) : platform.cloud.downloadFile({ fileID: info.fileID, config: { env: state.env } }),
         new Promise((_, reject) => { timer = setTimeout(() => reject(Error('download timeout')), 25000); })
       ]);
     } catch (_) {

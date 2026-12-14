@@ -1,0 +1,15 @@
+<template name="countdown-reminder">
+  <view class="editor-remind">
+    <label class="editor-remind-label">重复周期</label>
+    <picker mode="selector" range="{{repeatOptions}}" value="{{reminder.repeatIndex}}" data-field="repeat" bindchange="onReminderChange" disabled="{{busy}}">
+      <button class="date-field" disabled="{{busy}}" aria-label="重复周期"><text class="date-main">{{repeatOptions[reminder.repeatIndex]}}</text><text class="chevron">⌄</text></button>
+    </picker>
+    <text wx:if="{{reminder.repeat === 'monthly'}}" class="editor-remind-hint">遇到没有这一天的月份，按当月最后一天计算。</text>
+    <text wx:if="{{reminder.repeat === 'yearly'}}" class="editor-remind-hint">2 月 29 日在平年按 2 月 28 日计算。</text>
+    <label class="editor-remind-label editor-remind-time">微信通知</label>
+    <picker mode="selector" range="{{remindOptions}}" value="{{reminder.remindIndex}}" data-field="remindDays" bindchange="onReminderChange" disabled="{{busy}}">
+      <button class="date-field" disabled="{{busy}}" aria-label="微信通知时间"><text class="date-main">{{remindOptions[reminder.remindIndex]}}</text><text class="chevron">⌄</text></button>
+    </picker>
+    <text class="editor-remind-hint">每次按所选时间提醒，需在「我们 → 通知」订阅纪念日并有剩余次数。</text>
+  </view>
+</template>

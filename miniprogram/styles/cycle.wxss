@@ -1,0 +1,18 @@
+/* Keep the theme as the base. The icon and label also distinguish each state. */
+.cycle-active,.cycle-finished,.cycle-empty,.cycle-observed,.cycle-estimated,.cycle-between,.cycle-soon,.cycle-due,.cycle-past {
+ background:linear-gradient(112deg,var(--cycle-tint,transparent),transparent 85%),var(--accent-pale,#fff2f5);
+}
+.cycle-active {--cycle-tint:rgba(224,103,131,.19);--cycle-medallion:rgba(217,95,124,.17);}
+.cycle-finished {--cycle-tint:rgba(109,178,147,.17);}
+.cycle-between,.cycle-empty {--cycle-tint:var(--secondary-soft,#f7eeed);}
+.cycle-observed {--cycle-tint:rgba(163,125,204,.24);--cycle-medallion:rgba(156,113,197,.18);}
+.cycle-estimated {--cycle-tint:rgba(175,150,215,.14);}
+.cycle-soon {--cycle-tint:rgba(231,173,92,.19);--cycle-medallion:rgba(222,164,82,.18);}
+.cycle-due {--cycle-tint:rgba(224,103,131,.12);}
+.cycle-past {--cycle-tint:rgba(124,143,177,.18);}
+.cycle-symbol {
+ display:flex;align-items:center;justify-content:center;flex-shrink:0;box-sizing:border-box;
+ width:84rpx;height:84rpx;border-radius:50%;background:var(--cycle-medallion,rgba(255,255,255,.68));
+}
+.cycle-symbol image {width:44rpx;height:44rpx;}
+.cycle-estimated .cycle-symbol,.cycle-due .cycle-symbol {border:2rpx dashed var(--accent,#b77385);}

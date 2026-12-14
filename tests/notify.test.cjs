@@ -47,7 +47,8 @@ const things = s => s.sent.map(payload => Object.keys(payload.data).filter(key =
 test('通知偏好与微信授权条数分开保存：打开开关不等于取得发送资格', async () => {
   const s = setup(); await pair(s);
   const view = await ok(s.B, 'notify.settings');
-  assert.deepEqual(view.modules.map(item => item.enabled), [true, true, true, true, true, true]);
+  assert.equal(view.modules.length, 6);
+  assert.ok(view.modules.every(item => item.enabled));
   assert.equal(view.modules.every(item => item.quota === 0), true);
   assert.equal(view.modules.every(item => item.configured), true);
   assert.equal(view.supported, true);
@@ -279,12 +280,13 @@ test('小程序端订阅每次最多请求 3 个模板，状态文案反映模�
     { key: 'wish', tmplId: 'T4' }, { key: 'countdown', tmplId: '' }, { key: 'period', tmplId: '' }
   ];
   const grants = await requestModuleSubscriptions(platform, modules);
-  assert.deepEqual(calls, [['T1', 'T2', 'T3'], ['T4']]); // 一次不超过 3 个模板
-  assert.deepEqual(grants.map(item => item.result), ['accept', 'reject', 'reject', 'reject']);
-  assert.equal(grants.length, 4); // 未配置模板的模块不请求授权
+  assert.deepEqual(calls, [['T1', 'T2', 'T3']]); // 一次不超过 3 个模板
+  assert.deepEqual(grants.map(item => item.result), ['accept', 'reject', 'reject']);
+  assert.equal(grants.length, 3); // 未配置模板的模块不请求授权
   assert.equal(statusFor({ configured: false, quota: 3 }), '模板配置中');
-  assert.equal(statusFor({ configured: true, quota: 2 }), '可接收约 2 条');
-  assert.match(statusFor({ configured: true, quota: 0 }), /订阅/);
+  assert.equal(statusFor({ configured: true, quota: 2 }), '剩余约 2 条');
+  assert.equal(statusFor({ configured: true, quota: 0 }), '剩余 0 条');
+  await assert.rejects(requestModuleSubscriptions({requestSubscribeMessage(o){o.fail({errCode:20001});}}, modules), /找不到.*20001/);
   assert.deepEqual(await requestModuleSubscriptions({}, []), []);
 });
 
@@ -313,4 +315,55 @@ test('journal, comment and interaction deliveries all carry the correct UTC+8 ca
   await ok(s.A, 'interaction.send', {kind:'hug',requestId:'time-hug'});
   assert.equal(s.sent.length, 3);
   assert.deepEqual(s.sent.map(payload=>Object.entries(payload.data).find(([key])=>key.startsWith('time'))[1].value), Array(3).fill('2026年10月20日 20:30'));
+});
+
+test('a weekly reminder reaches the next occurrence and deduplicates each day and lead reminder independently', async () => {
+  const s = setup(); await pair(s);
+  await grant(s.A, 'countdown', 5);
+  await grant(s.B, 'countdown', 5);
+  const record = await ok(s.A, 'countdown.create', {
+    requestId:'repeat', title:'每周散步', targetDate:'2026-11-20', repeat:'weekly', remindDays:7
+  });
+  let date = '2026-11-27';
+  const run = () => runTimer({ cloud:{openapi:s.openapi}, db:s.db, clock:{now:()=>Date.parse(date+'T00:00:00Z')} });
+  assert.equal((await run()).sent,4);
+  assert.deepEqual([...new Set(s.sent.map(payload=>payload.data.time2.value))].sort(),['2026年11月27日','2026年12月4日']);
+  assert.equal((await run()).sent,0);
+  date = '2026-12-04';
+  assert.equal((await run()).sent,4);
+  assert.equal((await run()).sent,0);
+  date = '2026-12-05';
+  assert.equal((await run()).sent,0);
+  await ok(s.A,'countdown.update',{id:record._id,repeat:'none'});
+  date = '2026-12-11';
+  assert.equal((await run()).sent,0);
+});
+
+test('点赞通知仅发送给作者一次，自赞、重复请求和取消点赞不会再发', async () => {
+  const s = setup(); await pair(s);
+  await grant(s.A, 'comment', 2);
+  const moment = await ok(s.A, 'moment.create', { requestId:'like-test', text:'海边散步' });
+  await ok(s.A, 'moment.like', { id:moment._id, liked:true });
+  assert.equal(s.sent.length, 0);
+  await ok(s.B, 'moment.like', { id:moment._id, liked:true });
+  await ok(s.B, 'moment.like', { id:moment._id, liked:true });
+  await ok(s.B, 'moment.like', { id:moment._id, liked:false });
+  await ok(s.B, 'moment.like', { id:moment._id, liked:true });
+  assert.equal(s.sent.length, 1);
+  assert.equal(s.sent[0].touser, 'A');
+  assert.equal(s.sent[0].templateId, TEMPLATE_IDS.comment);
+  assert.equal(s.sent[0].page, 'pages/moment-detail/index?id='+moment._id);
+  assert.match(things(s)[0], /赞了你的日常/);
+  await ok(s.B, 'moment.comment', {id:moment._id, text:'好看'});
+  assert.equal(s.sent.length, 2);
+  assert.equal(s.sent[1].templateId, TEMPLATE_IDS.comment);
+  assert.equal(await quotaOf(s.A, 'comment'), 0);
+});
+
+test('saving the same accepted authorization again does not double count', async () => {
+  const s = setup(); await pair(s);
+  const grantRequest = {requestId:'one-native-authorization',grants:[{module:'journal',result:'accept'}]};
+  await ok(s.B,'notify.grant',grantRequest);
+  await ok(s.B,'notify.grant',grantRequest);
+  assert.equal(await quotaOf(s.B,'journal'),1);
 });

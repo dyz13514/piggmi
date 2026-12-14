@@ -1,1 +1,1 @@
-{"component":true,"usingComponents":{"bottom-sheet":"/components/bottom-sheet/index"}}
+{"component":true,"usingComponents":{"mood-face":"/components/mood-face/index","bottom-sheet":"/components/bottom-sheet/index"}}

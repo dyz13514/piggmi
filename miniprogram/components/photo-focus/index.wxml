@@ -1,0 +1,19 @@
+<view class="photo-focus {{motionClass}}" style="{{themeStyle}}" catchtouchmove="onStop" aria-label="查看回忆照片">
+  <swiper class="focus-swiper" current="{{activeIndex}}" bindchange="onPhotoChange" duration="{{motionClass ? 0 : 220}}">
+    <swiper-item wx:for="{{paths}}" wx:key="*this">
+      <image wx:if="{{index >= activeIndex - 1 && index <= activeIndex + 1}}" class="focus-photo" src="{{item}}" mode="aspectFit" binderror="onImageError" bindload="onImageLoad" bindlongpress="onOpenOriginal" data-path="{{item}}" />
+      <text wx:if="{{index === activeIndex && activeError}}" class="focus-error" role="alert">照片暂时打不开</text>
+    </swiper-item>
+  </swiper>
+  <view class="focus-tools" style="top:{{navTop}}px;">
+    <button class="focus-tool" bindtap="onClose" hover-class="focus-press" aria-label="关闭照片">
+      <canvas type="2d" class="focus-lens lens-close" aria-hidden="true" />
+      <text class="focus-close" aria-hidden="true">×</text>
+    </button>
+    <button class="focus-tool" bindtap="onOpenOriginal" hover-class="focus-press" aria-label="使用微信预览原图">
+      <canvas type="2d" class="focus-lens lens-original" aria-hidden="true" />
+      <view class="focus-expand" aria-hidden="true"><view class="focus-expand-start" /><view class="focus-expand-end" /></view>
+    </button>
+  </view>
+  <text wx:if="{{paths.length > 1}}" class="focus-count">{{activeIndex + 1}} / {{paths.length}}</text>
+</view>

@@ -103,3 +103,44 @@ test('failed visibility saves retain drafts and account switches discard another
  assert.equal(p.data.layoutSheet,false);assert.ok(Object.values(p.data.moduleVisible).every(Boolean));
  p.onHide();
 });
+
+test('home overflow keeps the existing layout panel, countdown and letter entry points', async () => {
+  const {page, platform, bar} = await setup();
+  const routes = [];
+  platform.navigateTo = ({url}) => routes.push(url);
+  page.onToggleMoreMenu();
+  assert.equal(page.data.moreMenuOpen, true);
+  page.onOpenCountdowns();
+  assert.equal(page.data.moreMenuOpen, false);
+  page.onToggleMoreMenu();
+  page.onLetters();
+  assert.deepEqual(routes, ['/pages/countdowns/index', '/pages/letters/index']);
+  assert.equal(page.data.moreMenuOpen, false);
+  page.onToggleMoreMenu();
+  page.onLayoutOpen();
+  assert.equal(page.data.moreMenuOpen, false);
+  assert.equal(page.data.layoutSheet, true);
+  assert.equal(bar.data.hidden, true);
+  page.onLayoutClose();
+  page.onToggleMoreMenu();
+  page.onHide();
+  assert.equal(page.data.moreMenuOpen, false);
+});
+
+test('dock press moves its reflection and clears it on release or hiding', () => {
+  const {def, instance, wx} = dock();
+  const bar = instance();
+  wx.getWindowInfo = () => ({windowWidth:375});
+  bar.onTabPress({ ...tap({index:0}), touches:[{clientX:100}] });
+  assert.equal(bar.data.pressed, true);
+  assert.ok(bar.data.lightX > 50);
+  bar.onTabRelease();
+  assert.equal(bar.data.pressed, false);
+  assert.equal(bar.data.lightX, 50);
+  bar.onTabPress(tap({index:2}));
+  def.pageLifetimes.hide.call(bar);
+  assert.equal(bar.data.pressed, false);
+  bar.data.motionClass = 'motion-off';
+  bar.onTabPress(tap({index:0}));
+  assert.equal(bar.data.pressed, false);
+});

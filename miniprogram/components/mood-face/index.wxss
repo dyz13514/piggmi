@@ -12,5 +12,17 @@
 .compact .custom-emoji { font-size:21rpx; }
 .large .custom-emoji { font-size:50rpx; }
 .drawing { position:absolute;inset:0; }
-.drawn-line { position:absolute;height:2.8%;border-radius:999rpx;background:currentColor;transform-origin:0 50%;margin-top:-1.4%; }
-.editor-face { width:300rpx;height:300rpx;border-width:3rpx; }
+.drawn-line { position:absolute;height:2.8%;border-radius:999rpx;background:currentColor;transform-origin:1.4% 50%;margin-left:-1.4%;margin-top:-1.4%; }
+.editor-face { width:min(420rpx,66vw);height:min(420rpx,66vw);border-width:3rpx; }
+
+:host { max-width:100%; }
+.face-trigger { display:inline-flex; align-items:center; justify-content:center; max-width:100%; }
+.face-trigger .compact { width:44rpx; height:44rpx; }
+.face-trigger .compact .custom-emoji { font-size:30rpx; }
+.mark-small { font-size:34rpx; line-height:1.5; overflow-wrap:anywhere; }
+.face-backdrop { position:fixed; inset:0; z-index:9999; background:rgba(28,24,29,.78); display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.face-stage { width:84vw; max-height:78vh; display:flex; flex-direction:column; align-items:center; gap:40rpx; }
+.face-stage .face { width:min(420rpx,60vh); height:min(420rpx,60vh); }
+.mark-full { color:#fff; text-align:center; max-width:100%; line-height:1.35; overflow-wrap:anywhere; word-break:break-all; white-space:normal; }
+.face-caption { font-size:34rpx; color:white; font-weight:500; }
+.face-dismiss { margin-top:60rpx; font-size:26rpx; color:rgba(255,255,255,.82); }

@@ -7,7 +7,7 @@ for(const [name,fn] of Object.entries(createDetailPage('memory',{},()=>({}))))if
 Component({
   options:{styleIsolation:'apply-shared'},
   properties:{userId:{type:String,observer(id){if(this.data.active && id!==this._owner)this.closeNow();}}},
-  data:{active:false,phase:'',motion:true,record:null,busy:false,loading:false,motionClass:'',navTop:48,navHeight:32,source:{left:0,top:100,width:180,height:240},scale:{x:.5,y:.4}},
+  data:{active:false,photoFocus:null,phase:'',motion:true,record:null,busy:false,loading:false,motionClass:'',navTop:48,navHeight:32,source:{left:0,top:100,width:180,height:240},scale:{x:.5,y:.4}},
   lifetimes:{detached(){clearTimeout(this._viewerEnter);clearTimeout(this._viewerClose);if(this._controller)this.onUnload();this.setDock(false);}},
   pageLifetimes:{hide(){if(this.data.active)this.onHide();},show(){if(this.data.active){this.setDock(true);this.onShow();}}},
   methods:{
@@ -26,6 +26,15 @@ Component({
       this.setDock(true);touch(wx);this.onLoad({id});this.onShow();
       if(motion)this._viewerEnter=setTimeout(()=>{if(this.data.active)this.setData({phase:'entered'});},40);
     },
+    onFocusPhoto(event) {
+      const { path } = event.currentTarget.dataset;
+      const photos = this.data.record && this.data.record.photos || [];
+      const paths = [...new Set(photos.filter(photo => !photo.failed && photo.path).map(photo => photo.path))];
+      const index = paths.indexOf(path);
+      if (index >= 0) this.setData({ photoFocus:{paths,index} });
+    },
+    onClosePhoto() { if (this.data.photoFocus) this.setData({ photoFocus:null }); },
+    onScopeCleared() { this.onClosePhoto(); },
     onClose(){if(!this.data.busy){touch(wx);this.close();}},
     close(){
       if(!this.data.active || this.data.phase==='closing')return;
@@ -34,7 +43,7 @@ Component({
     },
     closeNow(){
       clearTimeout(this._viewerEnter);clearTimeout(this._viewerClose);if(this._controller)this.onUnload();this._controller=null;
-      this.setData({active:false,record:null,phase:''});this.setDock(false);
+      this.setData({active:false,photoFocus:null,record:null,phase:''});this.setDock(false);
       if(this._changed){this._changed=false;this.triggerEvent('changed');}
     },
     onStop(){}

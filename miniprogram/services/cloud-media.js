@@ -3,6 +3,55 @@ const { preparePhoto } = require('./photo-processing.js');
 const invoke = (target, method, options) => new Promise((resolve, reject) => target[method]({ ...options, success: resolve, fail: reject }));
 function createCloudMedia({ platform, client, session }) {
   let uploadBatch = 0;
+  // The cap belongs to this runtime, not to a single picker batch.
+  const queue = [];
+  let running = 0;
+  function pump() {
+    while (running < 2 && queue.length) {
+      const { job, resolve, reject } = queue.shift();
+      running++;
+      job().then(resolve,reject).finally(() => { running--; pump(); });
+    }
+  }
+  function enqueue(job) {
+    return new Promise((resolve,reject) => { queue.push({job,resolve,reject}); pump(); });
+  }
+  async function retryTransient(operation, active, report, label) {
+    for (let attempt = 0; active(); attempt++) {
+      try { return await operation(); }
+      catch (error) {
+        if (!active()) return null;
+        const reason = String(error.errMsg || error.message || '');
+        if (/url not in domain list|不在.*合法域名/i.test(reason)) {
+          throw new DomainError('MEDIA_DOMAIN_BLOCKED','微信未允许该上传域名，请联系管理员配置后重试。');
+        }
+        const transient = error.code === 'CLOUD_CONNECTION_FAILED' || error.code === 'CLOUD_OPERATION_FAILED' ||
+          [408,429,500,502,503,504].includes(error.statusCode) ||
+          /timeout|timed out|connection (reset|lost|refused)|network (error|disconnected)|socket hang up|ERR_NETWORK_CHANGED|ERR_CONNECTION_RESET/i.test(reason);
+        if (!transient || attempt >= 2) throw error;
+        report({uploadState:'retrying',uploadLabel:label + ' · ' + (attempt+1) + '/2'});
+        await new Promise(resolve => setTimeout(resolve, 700 * 3 ** attempt + Math.random()*300));
+      }
+    }
+    return null;
+  }
+  async function signedUpload(prepared, filePath, active, report) {
+    const {data} = await invoke(platform.getFileSystemManager(),'readFile',{filePath});
+    if (!data || !data.byteLength) throw new DomainError('MEDIA_READ_FAILED','无法读取照片，请重新选择。');
+    return retryTransient(async () => {
+      report({uploadState:'uploading',uploadLabel:'正在上传',progress:0});
+      const response = await invoke(platform,'request',{
+        url:prepared.uploadUrl, method:'PUT', data, timeout:90000,
+        header:{'content-type':'image/jpeg'}
+      });
+      if (response.statusCode >= 200 && response.statusCode < 300) return {fileID:prepared.fileID};
+      const error = new DomainError('MEDIA_UPLOAD_FAILED',
+        [401,403].includes(response.statusCode) ? '上传凭证不可用，请点重试。' :
+        response.statusCode === 413 ? '照片过大，请换一张较小的照片。' : '照片未上传成功，请重试。');
+      error.statusCode = response.statusCode;
+      throw error;
+    },active,report,'重试上传');
+  }
   async function call(action, data) {
     const result = await client.call(action, data);
     if (!result.ok) throw new DomainError(result.error.code, result.error.message);
@@ -25,18 +74,24 @@ function createCloudMedia({ platform, client, session }) {
     preparedId(prepared.id);
     if (!active()) return null;
     const filePath=processed.tempFilePath;
-    if (!active()) return null;
-    report({uploadState:'uploading',uploadLabel:'正在上传',progress:0});
-    const uploaded = await new Promise((resolve,reject) => {
+    const uploaded = prepared.uploadUrl
+      ? await signedUpload(prepared,filePath,active,report)
+      : await new Promise((resolve,reject) => {
+      report({uploadState:'uploading',uploadLabel:'正在上传',progress:0});
       const task = platform.cloud.uploadFile({cloudPath:prepared.cloudPath,filePath,success:resolve,fail:reject});
       if(task && typeof task.onProgressUpdate === 'function')task.onProgressUpdate(value => {
         if(active())report({progress:Math.max(0,Math.min(99,Math.round(Number(value.progress) || 0)))});
       });
       if(task && typeof task.then === 'function')task.then(resolve,reject);
     });
-    if (!active()) return null;
-    report({uploadState:'confirming',uploadLabel:'正在确认',progress:99});
-    return call(`${prefix}.complete`, { id: prepared.id, fileID: uploaded.fileID });
+    if (!uploaded || !active()) return null;
+    const confirm = () => {
+      report({uploadState:'confirming',uploadLabel:'正在确认',progress:99});
+      return call(`${prefix}.complete`, { id: prepared.id, fileID: uploaded.fileID });
+    };
+    // media.complete accepts the same id + fileID again. Never repeat prepare
+    // automatically: it allocates a new media record on every call.
+    return prefix === 'media' ? retryTransient(confirm,active,report,'重试确认') : confirm();
   }
   return {
     photos: {
@@ -51,22 +106,31 @@ function createCloudMedia({ platform, client, session }) {
           const batch = ++uploadBatch;
           const rows = files.map((file,index) => ({_id:`upload-${batch}-${index}`,path:file.tempFilePath,uploadState:'queued',uploadLabel:'等待上传',progress:0}));
           const prepared = new Set(), completed = new Set();
+          let blockedDomain;
           const emit = () => {if(active())options.onChange(rows.map(row => ({...row})));};
-          let cursor = 0;
           emit();
-          async function worker() {
-            while(active() && cursor < files.length) {
-              const index = cursor++;
-              const report = patch => {if(active()){rows[index]={...rows[index],...patch};emit();}};
-              try {
-                const value = await upload('media',files[index],active,report,id => prepared.add(id));
-                if(value){completed.add(value._id);rows[index]={...value,path:files[index].tempFilePath,remotePath:value.path,uploadState:'ready',progress:100};emit();}
-              } catch(error) {
-                report({uploadState:'failed',uploadLabel:'上传失败，点此重试',uploadError:error instanceof DomainError ? error.message : '照片上传未完成，请检查网络后重试。'});
+          await Promise.all(files.map((file,index) => enqueue(async () => {
+            const present = () => active() && (!options.present || options.present(index));
+            if (!present()) return;
+            const report = patch => {
+              if (!present()) return;
+              rows[index] = {...rows[index],...patch};
+              emit();
+            };
+            try {
+              if (blockedDomain) throw blockedDomain;
+              const value = await upload('media',file,present,report,id => prepared.add(id));
+              if (value && present()) {
+                completed.add(value._id);
+                rows[index] = {...value,path:file.tempFilePath,remotePath:value.path,uploadState:'ready',progress:100};
+                emit();
               }
+            } catch (error) {
+              if (error && error.code === 'MEDIA_DOMAIN_BLOCKED') blockedDomain = error;
+              report({uploadState:'failed',uploadLabel:'上传失败，点此重试',uploadCode:error?.code || '',
+                uploadError:error instanceof DomainError ? error.message : '照片上传未完成，请检查网络后重试。'});
             }
-          }
-          await Promise.all(Array.from({length:Math.min(2,files.length)},() => worker()));
+          })));
           const abandoned=[...prepared].filter(id => !active() || !completed.has(id));
           if(abandoned.length)await call('media.discard',{ids:abandoned}).catch(() => {});
           return active() ? rows : [];

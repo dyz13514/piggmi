@@ -1,13 +1,14 @@
+const {runPhotoTask}=require('./photo-task.js');
 const {loadOverview,refresh,runAction,hide,current,resultData}=require('./page-state.js');
 const {requestId}=require('./content-ui.js');
 const {today}=require('../domain/calendar.js');
-const {attachUpdates,flushUpdates}=require('./page-updates.js');
+const {attachUpdates}=require('./page-updates.js');
 const {chooseLetterPhotos}=require('./letter-photos.js');
 function base(platform,application){return {
- data:{loading:false,busy:false,error:'',refreshError:'',profile:null,space:null,members:[],record:null,items:[],photos:[]},
+ data:{loading:false,busy:false,photoBusy:false,error:'',refreshError:'',profile:null,space:null,members:[],record:null,items:[],photos:[]},
  getApplication:application,getPlatform:()=>platform,
- onShow(){this._visible=true;if(this._picking){this.setData({busy:true});attachUpdates(this,application().globalData,()=>loadOverview(this));return;}return loadOverview(this);},
- onPullDownRefresh(){return refresh(this);},onRetry(){return loadOverview(this,{force:true});},
+ onShow(){this._visible=true;if(this._photoActive && this._photoActive()){attachUpdates(this,application().globalData,()=>loadOverview(this));return;}return loadOverview(this);},
+ onPullDownRefresh(){return refresh(this);},onRetry(){if(this._picking)return;return loadOverview(this,{force:true});},
  onHide(){hide(this);},onUnload(){this._disposed=true;hide(this);},
  onScopeCleared(){this._draftScope=null;this._seen=[];this.setData({record:null,items:[],photos:[],title:'',text:'',input:'',wePage:{}});},
  onPreview(e){const photos=this.data.photos.length ? this.data.photos : this.data.record && this.data.record.photos || [];platform.previewImage({urls:photos.map(p=>p.path),current:e.currentTarget.dataset.path});},
@@ -17,10 +18,15 @@ function coupleEdit(platform,application){const b=base(platform,application);ret
  data:{...b.data,wePage:{},fields:[{key:'title',label:'封面标题',max:20},{key:'caption',label:'封面文案',max:100},{key:'memoTitle',label:'留言标题',max:24},{key:'memo',label:'留言内容',max:120},{key:'footer',label:'底部小字',max:50}]},
  onOverviewLoaded(profile,space){if(!space)return;const key=JSON.stringify([profile._id,space._id,space.relationId]);if(key===this._draftScope)return;this._draftScope=key;this._original=space.wePage || {};this._relationId=space.relationId || null;const images=application().globalData.presentationImages,wePage={...this._original};if(images){images.scope(profile,space);if(wePage.coverMediaId)wePage.coverPath=images.path('cover:'+wePage.coverMediaId,wePage.coverPath);}this.setData({wePage});},
  onInput(e){this.setData({wePage:{...this.data.wePage,[e.currentTarget.dataset.key]:e.detail.value}});},
- async onChoose(event){if(this.data.busy || this.data.loading)return;const state=application().globalData,scope=this._draftScope,user=state.session.currentUserId(),version=state.session.version ? state.session.version():0;
- const active=()=>!this._disposed && this._draftScope===scope && state.session.currentUserId()===user && (!state.session.version || version===state.session.version());
- this._picking=true;this.setData({busy:true,error:''});try{const files=event && event.currentTarget.dataset.existing && this.data.wePage.coverPath ? [{tempFilePath:this.data.wePage.coverPath}] : undefined;const photos=await state.photos.choose(1,active,{files,transform:file=>this.selectComponent('#cover-cropper').request(file.tempFilePath,active)});if(active() && photos.length)this.setData({wePage:{...this.data.wePage,coverMediaId:photos[0]._id,coverPath:photos[0].previewPath || photos[0].path},photos:this.data.photos.concat(photos)});}catch(e){if(active())this.setData({error:e.message});}finally{this._picking=false;if(active()){this.setData({busy:false});flushUpdates(this);}}},
- onRemove(){this.setData({wePage:{...this.data.wePage,coverMediaId:'',coverPath:''}});},
+ onChoose(event) {
+   const state = application().globalData;
+   return runPhotoTask(this, state, async active => {
+     const files = event && event.currentTarget.dataset.existing && this.data.wePage.coverPath ? [{tempFilePath:this.data.wePage.coverPath}] : undefined;
+     const photos = await state.photos.choose(1, active, {files, transform:file=>this.selectComponent('#cover-cropper').request(file.tempFilePath,active)});
+     if (active() && photos.length) this.setData({wePage:{...this.data.wePage,coverMediaId:photos[0]._id,coverPath:photos[0].previewPath || photos[0].path}, photos:this.data.photos.concat(photos)});
+   });
+ },
+ onRemove(){if(this._picking || this.data.busy)return;this.setData({wePage:{...this.data.wePage,coverMediaId:'',coverPath:''}});},
  onSave(){if(this._picking)return;const patch={};for(const key of ['title','caption','memoTitle','memo','footer','coverMediaId'])if((this.data.wePage[key] || '')!==(this._original[key] || ''))patch[key]=this.data.wePage[key] || '';
  if(!Object.keys(patch).length){platform.navigateBack({delta:1});return;}
  return runAction(this,client=>client.call('space.cover',{patch,relationId:this._relationId}),value=>{this._savedCoverId=value.coverMediaId;const state=application().globalData,images=state.presentationImages;if(images && value.coverMediaId){images.scope(this.data.profile,this.data.space);const photo=this.data.photos.find(p=>p._id===value.coverMediaId);images.warm('cover:'+value.coverMediaId,photo && (photo.previewPath || photo.path) || value.coverPath);}if(platform.showToast)platform.showToast({title:'已保存',icon:'success'});platform.navigateBack({delta:1});});},
@@ -57,9 +63,14 @@ function letterEdit(platform,application){const b=base(platform,application);ret
  if(this.id){const record=resultData(await t.state.client.call('letter.get',{id:this.id}));if(!current(this,t))return;if(!record.canEdit)throw Error('这封信已经不能修改。');this.setData({title:record.title,text:record.text,openDate:record.openDate,photos:record.photos});this._savedMediaIds=new Set(record.mediaIds);}
  this._draftScope=key;this._relationId=s.relationId || null;this.setData({canEdit:true});},
  onInput(e){this.setData({[e.currentTarget.dataset.key]:e.detail.value});},
- async onPhotos(){if(this.data.busy || this.data.loading || !this.data.canEdit || this.data.photos.length>=3)return;const state=application().globalData,scope=this._draftScope,user=state.session.currentUserId(),version=state.session.version ? state.session.version():0;
- const active=()=>!this._disposed && scope===this._draftScope && user===state.session.currentUserId() && (!state.session.version || version===state.session.version());this._picking=true;this.setData({busy:true,error:''});
- try{const photos=await chooseLetterPhotos(platform,state.client,3-this.data.photos.length,active,ids=>state.photos.discard(ids));if(active())this.setData({photos:this.data.photos.concat(photos)});}catch(e){if(active())this.setData({error:e.message});}finally{this._picking=false;if(active()){this.setData({busy:false});flushUpdates(this);}}},
+ onPhotos() {
+   if (!this.data.canEdit || this.data.photos.length >= 3) return;
+   const state = application().globalData;
+   return runPhotoTask(this, state, async active => {
+     const photos = await chooseLetterPhotos(platform,state.client,3-this.data.photos.length,active,ids=>state.photos.discard(ids));
+     if (active()) this.setData({photos:this.data.photos.concat(photos)});
+   });
+ },
  onRemovePhoto(e){if(!this.data.busy)this.setData({photos:this.data.photos.filter(p=>p._id!==e.currentTarget.dataset.id)});},
  onSave(e){if(this._picking || !this.data.canEdit)return;const send=e.currentTarget.dataset.send===true;return runAction(this,client=>client.call('letter.save',{id:this.id,title:this.data.title,text:this.data.text,openDate:this.data.openDate,mediaIds:this.data.photos.map(p=>p._id),send,requestId:this.request,relationId:this._relationId}),record=>{this._savedMediaIds=new Set(record.mediaIds);this.id=record._id;if(record.status!==(send ? 'sent':'draft') || record.title!==this.data.title.trim() || record.text!==this.data.text.trim())throw Error('上次操作已经保存，当前修改还在，请再保存一次。');if(platform.showToast)platform.showToast({title:send ? '信已寄出':'草稿已保存',icon:'success'});platform.navigateBack({delta:1});});},
  onUnload(){b.onUnload.call(this);const state=application().globalData;if(state.photos)state.photos.discard(this.data.photos.filter(p=>!this._savedMediaIds || !this._savedMediaIds.has(p._id)).map(p=>p._id)).catch(()=>{});}

@@ -1,7 +1,7 @@
 .record-editor { padding-bottom:calc(180rpx + env(safe-area-inset-bottom)); }
 .editor-meta { display:flex;align-items:center;justify-content:space-between;color:var(--muted,#8d8295);font-size:var(--text-caption,22rpx);letter-spacing:1rpx;margin:6rpx 0 18rpx; }
 .editor-heading { font-size:var(--text-title,52rpx);font-weight:500;letter-spacing:-1rpx;line-height:1.4;margin:0 0 12rpx; }
-.editor-intro { color:var(--muted,#8d8295);font-size:var(--text-secondary,24rpx);line-height:1.8;margin-bottom:38rpx; }
+.editor-intro { color:var(--muted,#8d8295);font-size:var(--text-caption,22rpx);line-height:1.6;margin-bottom:22rpx; }
 .editor-title.editor-title { background:transparent;border-radius:0;border-bottom:1rpx solid var(--line,#ede7ef);padding:24rpx 0;height:64rpx;font-size:var(--text-editor,40rpx);color:var(--ink,#36303d); }
 .editor-prose.editor-prose { display:block;background:transparent;border:0;border-radius:0;padding:28rpx 0 16rpx;box-sizing:border-box;width:100%;min-height:260rpx;height:320rpx;font-size:var(--text-section,32rpx);line-height:1.95;color:var(--ink,#36303d); }
 .editor-note.editor-note { height:190rpx;min-height:190rpx;font-size:var(--text-body,28rpx); }
@@ -39,7 +39,23 @@
 .photo-upload-status {padding:12rpx 0 6rpx;font-size:var(--text-caption,22rpx);line-height:1.6;color:var(--muted,#8d8295);}
 .photo-upload-track {height:5rpx;border-radius:6rpx;background:var(--line,#ede7ef);margin-top:8rpx;overflow:hidden;}
 .photo-upload-fill {height:100%;background:var(--accent,#a36e89);border-radius:6rpx;transition:width 180ms ease;}
-.photo-upload-retry.photo-upload-retry {margin:0;padding:8rpx 0;width:100%;min-width:0;background:var(--accent-soft,#f4e4eb);color:var(--accent,#a36e89);font-size:var(--text-caption,22rpx);line-height:1.6;border-radius:var(--radius-small,16rpx);}
+.photo-upload-retry.photo-upload-retry {margin:0;padding:8rpx 0;width:100%;min-width:0;background:var(--accent-soft,#f4e4eb);color:var(--accent-ink,#77415e);font-size:var(--text-caption,22rpx);line-height:1.6;border-radius:var(--radius-small,16rpx);}
 .motion-off .photo-upload-fill {transition:none;}
 @media (prefers-reduced-motion:reduce) {.photo-upload-fill {transition:none;}}
 .photo-upload-error {display:block;margin-top:6rpx;color:var(--muted,#8d8295);font-size:var(--text-caption,22rpx);line-height:1.5;word-break:break-all;}
+
+.editor-remind {margin-top:26rpx;padding:22rpx 24rpx;background:var(--accent-pale,#f8f1f5);border-radius:var(--radius-inner,24rpx);}
+.editor-remind-label {display:flex;align-items:center;font-size:var(--text-body,28rpx);color:var(--muted-strong,#756b7e);margin-bottom:14rpx;}
+.editor-remind .date-field {width:100%;}
+.editor-remind-hint {display:block;font-size:var(--text-caption,22rpx);line-height:1.7;color:var(--muted,#8d8295);margin-top:14rpx;}
+.editor-remind-time {margin-top:18rpx;}
+
+.record-editor .journal-prose, .countdown-editor .editor-note {height:auto;min-height:76rpx;padding:14rpx 0;font-size:30rpx;line-height:1.65;}
+.record-editor .record-location-editor {padding:16rpx 22rpx;background:var(--surface,#fff);border:1rpx solid var(--line,#e5dee3);border-radius:22rpx;}
+.record-location-editor .record-location-heading {font-size:28rpx;font-weight:600;}
+.record-editor .record-location-editor .input {background:transparent;padding:0;margin:6rpx 0;height:64rpx;font-size:27rpx;}
+.countdown-editor .editor-title {height:90rpx;padding:8rpx 0;box-sizing:border-box;font-size:34rpx;font-weight:500;}
+.countdown-editor .date-field {display:flex;align-items:center;justify-content:space-between;margin-top:12rpx;padding:18rpx 0;}
+.countdown-editor .date-field .date-main {font-size:30rpx;line-height:1.45;}
+.countdown-editor .editor-remind-label {display:block;margin-top:20rpx;font-size:25rpx;font-weight:500;}
+.countdown-editor .editor-remind-hint {display:block;font-size:23rpx;line-height:1.55;}

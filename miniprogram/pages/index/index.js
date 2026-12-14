@@ -11,7 +11,7 @@ const { pair, layout } = require('../../services/presentation.js');
 const { timelineRows } = require('../../services/journal-presentation.js');
 const { moods } = require('../../domain/daily.js');
 const { today } = require('../../domain/calendar.js');
-const { festivalOn } = require('../../services/festivals.js');
+const { festivalOn, upcomingFestival } = require('../../services/festivals.js');
 const widgets = require('../../services/home-widgets.js');
 const { subscribe } = require('../../services/cloud-interactions.js');
 const { stopInteractionMotion } = require('../../services/interaction-moments.js');
@@ -19,7 +19,7 @@ const { setDockHidden } = require('../../services/dock-visibility.js');
 Page({
   allowGuest:true,
   updateTopics: ['moment','countdown','letter','period'],
-  data: { layoutSheet:false,layoutError:'',moduleOrder:homeLayout.positions(homeLayout.DEFAULT_ORDER),moduleVisible:homeLayout.visibility([]),layoutRows:homeLayout.rows(homeLayout.DEFAULT_ORDER),periodCards:[],periodError:'',letterReady:0,...widgets.data, homeSection:'daily', moods, festival: '', weatherSheet: false, moodSheet: false, customMoodOpen:false, myCustomMood:null, partnerCustomMood:null, myMood: '', myMoodLabel: '', partnerMood: '', partnerMoodLabel: '', interactionError: '', loading: false, busy: false, error: '', profile: null, space: null, members: [], featured: null, items: [], nextCursor: null, timelineDate: '', headerUser: null, partner: null, navTop: 48, navHeight: 32 },
+  data: { moreMenuOpen:false, layoutSheet:false,layoutError:'',moduleOrder:homeLayout.positions(homeLayout.DEFAULT_ORDER),moduleVisible:homeLayout.visibility([]),layoutRows:homeLayout.rows(homeLayout.DEFAULT_ORDER),periodCards:[],periodError:'',letterReady:0,...widgets.data, homeSection:'daily', moods, festival: '', festivalHint:'', weatherSheet: false, moodSheet: false, customMoodOpen:false, myCustomMood:null, partnerCustomMood:null, myMood: '', myMoodLabel: '', partnerMood: '', partnerMoodLabel: '', interactionError: '', loading: false, busy: false, error: '', profile: null, space: null, members: [], items: [], nextCursor: null, timelineDate: '', headerUser: null, partner: null, navTop: 48, navHeight: 32 },
   onPullDownRefresh() { return refresh(this); },
   getRefreshChildren() {
     if(!this.selectComponent || !this.data.space)return [];
@@ -32,7 +32,9 @@ Page({
   onShow() {
     if(this._interactionStop) this._interactionStop();select(this,0);
     const date=today(Date.now()), changed=this.data.timelineDate && this.data.timelineDate!==date;
-    this.setData({...layout(wx),interactionError:'',timelineDate:date,festival:festivalOn(date),...(changed ? {items:[],nextCursor:null} : {})});
+    const festival = festivalOn(date), nextFestival = festival ? null : upcomingFestival(date);
+    const festivalHint = nextFestival ? `还有 ${nextFestival.days} 天 · ${nextFestival.label}` : '';
+    this.setData({...layout(wx),interactionError:'',timelineDate:date,festival,festivalHint,...(changed ? {items:[],nextCursor:null} : {})});
     if(typeof setTimeout==='function') {
       if(this._midnightTimer)clearTimeout(this._midnightTimer);
       const remaining=86400000-((Date.now()+8*3600000)%86400000);
@@ -45,17 +47,42 @@ Page({
     this.loadHomeLayout(profile);
     this.setData(pair(profile, space ? space.members : []));
     if (!space) { if (invites.pending(getApp(),wx)) wx.navigateTo({url:'/pages/join/index'}); return; }
-    const [, moments, interactions,letters,periods] = await Promise.all([widgets.loadCountdowns(this, ticket.state.client, ticket), readPages(ticket.state.client,'moment.list',{date:this.data.timelineDate},this.data.items.length), ticket.state.client.call('interaction.list'),ticket.state.client.call('letter.summary',{}).catch(()=>({ok:false})),ticket.state.client.call('period.get',{month:this.data.timelineDate.slice(0,7)}).catch(()=>({ok:false}))]);
-    if (!current(this, ticket)) return;
-    const result = resultData(moments);
-    const checkins = result.items.filter(item => item.checkin);
-    const mine = checkins.find(item => item.ownerId === profile._id), partnerCheckin = checkins.find(item => item.ownerId !== profile._id);
-    this.setData({periodCards:periods && periods.ok ? periods.data.people.filter(p=>p.enabled).map(p=>personView({...p,nickname:(space.members.find(m=>m._id===p.ownerId) || {}).nickname || p.nickname},profile)):this.data.periodCards,periodError:periods && periods.ok ? '':'经期提示暂不可用，点此重试',letterReady:letters && letters.ok ? letters.data.ready || 0 : 0, items: timelineRows(result.items, profile, space.members), nextCursor: result.nextCursor, ...widgets.received(resultData(interactions)),
-      myCustomMood:mine ? mine.customMood || null : null, partnerCustomMood:partnerCheckin ? partnerCheckin.customMood || null : null, myMood: mine ? mine.mood : '', myMoodLabel: mine ? mine.moodLabel : '', partnerMood: partnerCheckin ? partnerCheckin.mood : '', partnerMoodLabel: partnerCheckin ? partnerCheckin.moodLabel : '' });
-    subscribe(this, ticket.state);
+    const client = ticket.state.client;
+    const date = this.data.timelineDate;
+    const apply = async (request, render) => {
+      const response = await request;
+      if (current(this, ticket)) render(response);
+    };
+    const results = await Promise.allSettled([
+      widgets.loadCountdowns(this, client, ticket),
+      apply(readPages(client, 'moment.list', {date}, this.data.items.length), response => {
+        const result = resultData(response);
+        const checkins = result.items.filter(item => item.checkin);
+        const mine = checkins.find(item => item.ownerId === profile._id);
+        const partner = checkins.find(item => item.ownerId !== profile._id);
+        this.setData({items:timelineRows(result.items, profile, space.members), nextCursor:result.nextCursor,
+          myMood:mine?.mood || '', myMoodLabel:mine?.moodLabel || '', myCustomMood:mine?.customMood || null,
+          partnerMood:partner?.mood || '', partnerMoodLabel:partner?.moodLabel || '', partnerCustomMood:partner?.customMood || null});
+      }),
+      apply(client.call('interaction.list'), response => {
+        this.setData(widgets.received(resultData(response)));
+        subscribe(this, ticket.state);
+      }),
+      apply(client.call('letter.summary', {}), response => {
+        this.setData({letterReady:response.ok ? response.data.ready : 0});
+      }),
+      apply(client.call('period.get', {month:date.slice(0,7)}), response => {
+        const cards = response.ok ? response.data.people.filter(p => p.enabled).map(p =>
+          personView({...p,
+            nickname:(space.members.find(m => m._id === p.ownerId) || {}).nickname || p.nickname}, profile)) : [];
+        this.setData({periodCards:cards, periodError:response.ok ? '' : '经期提示暂不可用，点此重试'});
+      })
+    ]);
+    const failed = results.find(result => result.status === 'rejected');
+    if (failed) throw failed.reason;
   },
-  onHide() { if(this._midnightTimer)clearTimeout(this._midnightTimer);stopInteractionMotion(this);hide(this); }, onUnload() { this.onHide(); },
-  onScopeCleared() {this._layoutScope=null;this._homeOrder=null;this._homeHidden=null;this._layoutDraft=null;this._layoutHiddenDraft=null;this.setData({layoutSheet:false,layoutError:'',moduleOrder:homeLayout.positions(homeLayout.DEFAULT_ORDER),moduleVisible:homeLayout.visibility([]),layoutRows:homeLayout.rows(homeLayout.DEFAULT_ORDER)});this.setData({periodCards:[],periodError:'',letterReady:0});stopInteractionMotion(this);this.setData({interactionPending:null,lastCaughtKind:'',interactionMessage:'',interactionDirection:'outbound',moodSheet:false,customMoodOpen:false,myMood:'',myMoodLabel:'',myCustomMood:null,partnerMood:'',partnerMoodLabel:'',partnerCustomMood:null});this.syncTabBar();},
+  onHide() { this.onCloseMoreMenu();if(this._midnightTimer)clearTimeout(this._midnightTimer);stopInteractionMotion(this);hide(this); }, onUnload() { this.onHide(); },
+  onScopeCleared() {this._layoutScope=null;this._homeOrder=null;this._homeHidden=null;this._layoutDraft=null;this._layoutHiddenDraft=null;this.setData({moreMenuOpen:false,layoutSheet:false,layoutError:'',moduleOrder:homeLayout.positions(homeLayout.DEFAULT_ORDER),moduleVisible:homeLayout.visibility([]),layoutRows:homeLayout.rows(homeLayout.DEFAULT_ORDER)});this.setData({periodCards:[],periodError:'',letterReady:0});stopInteractionMotion(this);this.setData({interactionPending:null,lastCaughtKind:'',interactionMessage:'',interactionDirection:'outbound',moodSheet:false,customMoodOpen:false,myMood:'',myMoodLabel:'',myCustomMood:null,partnerMood:'',partnerMoodLabel:'',partnerCustomMood:null});this.syncTabBar();},
   onWeatherSheet(event) { const open=!!(event && event.detail && event.detail.open);if(this.data.weatherSheet!==open)this.setData({weatherSheet:open});this.syncTabBar(); },
   onMoodSheet(event) { const open=!!(event && event.detail && event.detail.open);if(this.data.moodSheet!==open)this.setData({moodSheet:open});this.syncTabBar(); },
   syncTabBar() {setDockHidden(this,'home-sheets',!!(this.data.weatherSheet || this.data.countdownSheet || this.data.moodSheet || this.data.layoutSheet));},
@@ -66,7 +93,13 @@ Page({
     this._layoutScope=scope;this._homeOrder=saved.order;this._homeHidden=saved.hidden;this._layoutDraft=null;this._layoutHiddenDraft=null;
     this.setData({layoutSheet:false,layoutError:'',moduleOrder:homeLayout.positions(this._homeOrder),moduleVisible:homeLayout.visibility(this._homeHidden),layoutRows:homeLayout.rows(this._homeOrder,this._homeHidden)});this.syncTabBar();
   },
-  onLayoutOpen(){if(this.data.busy || this.data.loading || !this.data.profile || !this.data.space)return;this._layoutDraft=(this._homeOrder || homeLayout.DEFAULT_ORDER).slice();this._layoutHiddenDraft=(this._homeHidden || []).slice();this.setData({layoutSheet:true,layoutError:'',layoutRows:homeLayout.rows(this._layoutDraft,this._layoutHiddenDraft)});touch(wx);this.syncTabBar();},
+  onToggleMoreMenu() {
+    if (this.data.busy || this.data.loading || !this.data.space) return;
+    this.setData({ moreMenuOpen: !this.data.moreMenuOpen });
+    touch(wx);
+  },
+  onCloseMoreMenu() { if (this.data.moreMenuOpen) this.setData({ moreMenuOpen: false }); },
+  onLayoutOpen(){if(this.data.busy || this.data.loading || !this.data.profile || !this.data.space)return;this.onCloseMoreMenu();this._layoutDraft=(this._homeOrder || homeLayout.DEFAULT_ORDER).slice();this._layoutHiddenDraft=(this._homeHidden || []).slice();this.setData({layoutSheet:true,layoutError:'',layoutRows:homeLayout.rows(this._layoutDraft,this._layoutHiddenDraft)});touch(wx);this.syncTabBar();},
   onLayoutClose(){this._layoutDraft=null;this._layoutHiddenDraft=null;this.setData({layoutSheet:false,layoutError:''});this.syncTabBar();},
   onLayoutMove(e){if(!this.data.layoutSheet || !this._layoutDraft)return;const {id,step}=e.currentTarget.dataset,next=homeLayout.move(this._layoutDraft,id,Number(step));if(next.join()===this._layoutDraft.join())return;this._layoutDraft=next;this.setData({layoutRows:homeLayout.rows(next,this._layoutHiddenDraft),layoutError:''});touch(wx);},
   onLayoutToggle(e){
@@ -93,13 +126,12 @@ Page({
     return this.saveMood({ mood });
   },
   onPeriod(e){wx.navigateTo({url:'/pages/period/index?owner='+encodeURIComponent(e.currentTarget.dataset.owner || '')});},
-  onPeriodHug(){return this.onInteraction({currentTarget:{dataset:{kind:'hug'}}});},
   onMeeting(e){wx.navigateTo({url:'/pages/meeting/index?id='+encodeURIComponent(e.currentTarget.dataset.id)});},
-  onLetters(){wx.navigateTo({url:'/pages/letters/index'});},
+  onLetters(){this.onCloseMoreMenu();wx.navigateTo({url:'/pages/letters/index'});},
   onOpenMe() { wx.navigateTo({ url: '/pages/me/index' }); },
   onOpenRelationship() { wx.navigateTo({ url: '/pages/relationship/index' }); },
   onOpenWishes() { go(wx, '/pages/wishes/index'); },
-  onOpenCountdowns() { wx.navigateTo({ url: '/pages/countdowns/index' }); },
+  onOpenCountdowns() { this.onCloseMoreMenu();wx.navigateTo({ url: '/pages/countdowns/index' }); },
   onOpenMoments() { wx.navigateTo({ url: '/pages/moments/index' }); },
   onOpenMemories() { go(wx, '/pages/memories/index'); },
   onHomeSection(event) {const value=event.currentTarget.dataset.section;if(!['daily','checkins'].includes(value) || value===this.data.homeSection)return;this.setData({homeSection:value});touch(wx);},
