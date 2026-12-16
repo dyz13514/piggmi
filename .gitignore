@@ -36,3 +36,6 @@ __pycache__/
 .superpowers/
 .workbuddy/
 .upload-build
+
+# CloudBase env migration backups (contain real user data - never commit)
+.migration/

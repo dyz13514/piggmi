@@ -28,3 +28,5 @@
 .entry-like.entry-like { display:flex; align-items:center; gap:8rpx; color:var(--muted,#8d8295); }
 .entry-like.is-liked { color:var(--accent-ink,#77415e); }
 .like-heart { width:26rpx; height:26rpx; flex-shrink:0; }
+
+.theme-icon { filter:var(--icon-filter,none); }

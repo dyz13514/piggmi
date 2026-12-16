@@ -1,1 +1,3 @@
 /* Shared basic styles are defined in app.wxss. */
+
+.display-row { display:flex;align-items:center;justify-content:space-between;gap:20rpx;padding:16rpx 0; }

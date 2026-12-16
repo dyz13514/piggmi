@@ -69,13 +69,17 @@ test('old private content response is ignored after identity switch', async () =
 });
 test('countdown is managed within home flow and cancel deletion preserves event', async () => {
   const { app, client } = await setup(); let back = false;
-  const editor = pageAt('countdown-edit', app, { navigateBack: () => { back = true; } }); editor.onLoad({}); await editor.onShow(); editor.onTitleInput(input('下次见面')); editor.onDateChange(input('2026-10-20')); await editor.onSave(); assert.equal(back, true);
+  const editor = pageAt('countdown-edit', app, { navigateBack: () => { back = true; } }); editor.onLoad({}); await editor.onShow(); editor.onTitleInput(input('下次见面')); editor.onDateChange(input('2026-10-20'));
+  editor.onReminderChange({ ...tap({ field: 'repeat' }), ...input('3') });
+  editor.onReminderChange({ ...tap({ field: 'remindDays' }), ...input('2') });
+  await editor.onSave(); assert.equal(back, true);
   let confirm = false;
   const list = pageAt('countdowns', app, { showModal: opts => opts.success({ confirm }) }); await list.onShow(); const id = list.data.items[0]._id;
-  await list.onFeature(tap({ id, featured: false }));
-  const home = pageAt('index', app); await home.onShow(); assert.equal(home.data.featured.title, '下次见面');
+  assert.equal(list.data.items[0].repeat, 'yearly');
+  const home = pageAt('index', app); await home.onShow(); assert.equal(home.data.countdownItems[0].title, '下次见面');
+  assert.equal(home.data.countdownItems[0].remindDays, 2);
   await list.onDelete(tap({ id })); assert.equal((await client.call('countdown.get', { id })).ok, true);
-  confirm = true; await list.onDelete(tap({ id })); await home.onShow(); assert.equal(home.data.featured, null);
+  confirm = true; await list.onDelete(tap({ id })); await home.onShow(); assert.equal(home.data.countdownItems.length, 0);
 });
 test('unbound new pages keep forms disabled and home navigation is correct', async () => {
   const { app, session } = await setup(); session.selectUser('demo-outsider');

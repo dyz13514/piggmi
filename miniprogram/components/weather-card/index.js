@@ -29,7 +29,7 @@ Component({
       this.onClose(); this.setData({ ...initial, footerWeatherError:'', cityQuery: '' }); this._scope = scope; this._widget = null;
       if (!userId) return;
       const state = getApp().globalData;
-      this._widget = createWeatherWidget({ platform: wx, client: state.client, subscribeUpdates: state.subscribeUpdates, userId, partnerId, environment: state.env || state.dataMode, locationEnabled: this.data.locationEnabled, direct: createWeatherDirect({ platform: wx }), onChange: patch => { if (this._attached) this.applyWeatherPatch(patch); } });
+      this._widget = createWeatherWidget({ platform: wx, client: state.client, autoRefresh: !state.usesPolling?.(), subscribeUpdates: state.subscribeUpdates, userId, partnerId, environment: state.env || state.dataMode, locationEnabled: this.data.locationEnabled, direct: createWeatherDirect({ platform: wx }), onChange: patch => { if (this._attached) this.applyWeatherPatch(patch); } });
       if (this._shown) this._widget.show();
     },
     onSettings() { this.setData({ settingsOpen: true }); this.triggerEvent('sheetchange', { open: true }); },

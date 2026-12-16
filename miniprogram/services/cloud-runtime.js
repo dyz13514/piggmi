@@ -68,7 +68,7 @@ function createCloudRuntime(platform, config) {
     if (epoch === generation && action === 'profile.get' && result.ok && updates) updates.observe(result.data._updates,result.data._updateTokens);
     if(epoch!==generation)return signedOut();
     return result.ok ? {...result,data:await privatePhotos.resolve(result.data,()=>epoch===generation)} : result;
-  } }, {session,environment:`cloud:${config.env}`,now:config.cacheNow});
+  } }, {session,environment:`cloud:${config.env}`,storage:platform,now:config.cacheNow});
   updates = createUpdateHub({
     client,
     connect(onChange,onError) {

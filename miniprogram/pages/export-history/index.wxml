@@ -1,8 +1,7 @@
 <page-meta page-style="{{pageStyle}}" />
 <view class="page archive-page {{motionClass}}" style="{{themeStyle}}">
   <page-header title="回忆手账" />
-  <view class="filter-tabs choice-track">
-    <view class="choice-highlight {{tab === 'history' ? 'choice-right' : ''}}" />
+  <view class="filter-tabs archive-tabs">
     <button class="filter-button {{tab === 'create' ? 'selected' : ''}}" aria-pressed="{{tab === 'create'}}" data-tab="create" bindtap="onSelectTab" disabled="{{exporting || historyLoading || active}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110">新建手账</button>
     <button class="filter-button {{tab === 'history' ? 'selected' : ''}}" aria-pressed="{{tab === 'history'}}" data-tab="history" bindtap="onSelectTab" disabled="{{exporting || historyLoading || active}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110">导出历史</button>
   </view>
@@ -18,8 +17,7 @@
           <text class="section-title archive-heading">日期范围</text>
           <text class="archive-meta" wx:if="{{dateMode !== 'all'}}">共 {{shownDays}} 天</text>
         </view>
-        <view class="filter-tabs choice-track three-choices">
-          <view class="choice-highlight {{dateMode}}" />
+        <view class="filter-tabs archive-tabs three-choices">
           <button wx:for="{{modes}}" wx:key="key" class="filter-button {{dateMode === item.key ? 'selected' : ''}}" aria-pressed="{{dateMode === item.key}}" data-mode="{{item.key}}" bindtap="onDateMode" disabled="{{exporting}}" hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110">{{item.label}}</button>
         </view>
         <view wx:if="{{dateMode !== 'all'}}" class="date-ticket">

@@ -2,14 +2,49 @@ const { customMood } = require('../../domain/daily.js');
 const { attachTheme, detachTheme } = require('../../services/themes.js');
 const { position } = require('../../services/mood-drawing.js');
 Component({
-  properties: { busy:Boolean, initial: { type:null, value:null } },
-  data: { type:'emoji', emoji:'', label:'', strokes:[], preview:null, error:'' },
+  properties: { busy:Boolean, userId:{ type:String, observer:'loadFavorites' }, initial: { type:null, value:null } },
+  data: { type:'emoji', emoji:'', label:'', strokes:[], preview:null, error:'', favorites:[], managing:false },
   observers: { initial(value) {
     if (value) this.setData({ type:value.type, emoji:value.emoji || '', label:value.label || '', strokes:value.strokes || [], preview:value, error:'' });
   } },
   lifetimes: { attached() { attachTheme(this,wx); }, detached() { detachTheme(this); this._touch = null; } },
   pageLifetimes: { show() { attachTheme(this,wx); } },
   methods: {
+    loadFavorites(userId) {
+      let favorites = [];
+      try {
+        const saved = userId && wx.getStorageSync('piggymi.mood-favorites.' + userId);
+        if (Array.isArray(saved)) favorites = saved.map(customMood);
+      } catch (_) { /* Unavailable local storage leaves the drawing editor usable. */ }
+      this.setData({favorites, managing:false});
+    },
+    writeFavorites(favorites) {
+      if (!this.data.userId || this.data.busy) return;
+      try {
+        wx.setStorageSync('piggymi.mood-favorites.' + this.data.userId, favorites);
+        this.setData({favorites, managing:this.data.managing && !!favorites.length, error:''});
+      } catch (_) { this.setData({error:'常用心情未能保存，请重试。'}); }
+    },
+    onFavorite() {
+      try {
+        const mood = customMood(this.data.preview);
+        const key = JSON.stringify(mood);
+        this.writeFavorites([mood, ...this.data.favorites.filter(item => JSON.stringify(item) !== key)]);
+      } catch (error) { this.setData({error:error.message}); }
+    },
+    onManage() { this.setData({managing:!this.data.managing}); },
+    onPickFavorite(event) {
+      const index = Number(event.currentTarget.dataset.index);
+      if (this.data.busy || !this.data.favorites[index]) return;
+      if (this.data.managing) {
+        this.writeFavorites(this.data.favorites.filter((_, i) => i !== index));
+        return;
+      }
+      this.onEnd();
+      this._touch = null;
+      const mood = this.data.favorites[index];
+      this.update({type:mood.type, label:mood.label, strokes:mood.strokes || [], emoji:mood.emoji || ''});
+    },
     update(patch) {
       this.setData(patch);
       this.setData({ preview:{ type:this.data.type, emoji:this.data.emoji, strokes:this.data.strokes, label:this.data.label }, error:'' });
@@ -50,7 +85,15 @@ Component({
       this._stroke.push(point);
       this.update({ strokes:this.data.strokes.slice(0, -1).concat([this._stroke]) });
     },
-    onEnd() { if (this._touch) this._touch.finished = true; this._stroke = null; },
+    onEnd(event) {
+      const last = event && event.type === 'touchend' && event.changedTouches && event.changedTouches[0];
+      if (this._touch && !this._touch.finished) {
+        if (last && this._touch.ready) this.appendPoint(position(last, this._rect));
+        else if (last) this._touch.touches.push(last);
+        this._touch.finished = true;
+      }
+      this._stroke = null;
+    },
     onUndo() { if (!this.data.busy) { this.onEnd(); this._touch = null; this.update({ strokes:this.data.strokes.slice(0, -1) }); } },
     onClear() { if (!this.data.busy) { this.onEnd(); this._touch = null; this.update({ strokes:[] }); } },
     onSave() {

@@ -28,6 +28,7 @@ python3 scripts/check-package-size.py
 | `miniprogram/services`                                | 客户端状态、缓存、媒体、交互与微信能力                              |
 | `miniprogram/domain`                                  | 本地与云端共用的业务规则，修改源头                                |
 | `cloudfunctions/piggymiApi`                           | 云端身份、事务、媒体权限、天气和通知；domain/data 中包含构建副本           |
+| `cloudfunctions/piggymiExport`                        | 记录导出云函数：装配导出模型、生成内嵌照片的 Word 文档；domain/data 同样是构建副本 |
 | `assets/avatars`                                      | 动物头像原图与生成记录；小程序使用 `miniprogram/images/pair` 中的小图 |
 | `logo.png`                                            | 小程序吉祥物原图，不进入小程序包                                 |
 | `tests`                                               | 本地回归测试与数据库替身，分类见目录内 README                       |

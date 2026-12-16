@@ -11,7 +11,7 @@
     <input id="invite" class="input" value="{{token}}" bindinput="onTokenInput" placeholder="粘贴对方发来的邀请码" maxlength="100" disabled="{{busy}}" />
     <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" class="primary-button" bindtap="onConfirmJoin" loading="{{busy}}" disabled="{{busy || !token}}">立即配对</button>
     <view wx:if="{{preview}}" class="confirmation">
-      <image class="invite-mark" src="/images/ui/link.png" />
+      <image class="theme-icon invite-mark" src="/images/ui/link.png" />
       <view class="section-title">{{preview.inviterNickname}} {{preview.status === 'joined' ? '已与你配对' : '邀请你配对'}}</view>
       <view wx:if="{{preview.reason}}" class="muted">{{preview.reason}}</view>
       <button hover-class="ui-pressed" hover-start-time="0" hover-stay-time="110" wx:if="{{preview.status === 'joined'}}" class="primary-button" bindtap="onEnterSpace">进入我们的空间</button>

@@ -3,7 +3,7 @@ const { dockHidden } = require('../services/dock-visibility.js');
 const { tabs, go, dockSelection, beginDockMove, peekDockMove, takeDockMove, cancelDockMove } = require('../services/navigation.js');
 Component({
   behaviors: [require('../services/motion-behavior.js')],
-  data: { hidden:false, ready:false, selected:0, visualIndex:0, travel:false, switching:false, error:'', tabs },
+  data: { hidden:false, ready:false, selected:0, visualIndex:0, travel:false, switching:false, pressed:false, lightX:50, error:'', tabs },
   lifetimes: {
     attached() {
       this._dockVisible=false;
@@ -20,11 +20,11 @@ Component({
   },
   pageLifetimes: {
     show() { this._dockVisible=true;this.syncFromPage(); },
-    hide() { this._dockVisible=false;this.stopMove();this.setData({travel:false,switching:false}); }
+    hide() { this._dockVisible=false;this.stopMove();this.setData({travel:false,switching:false,pressed:false,lightX:50}); }
   },
   methods: {
     showSelection(index) {this._dockVisible=true;this.syncSelection(index);},
-    hideSelection() {this._dockVisible=false;this.stopMove();this.setData({travel:false,switching:false});},
+    hideSelection() {this._dockVisible=false;this.stopMove();this.setData({travel:false,switching:false,pressed:false,lightX:50});},
     syncFromPage() {
       const pages=typeof getCurrentPages==='function' ? getCurrentPages() : [], page=pages[pages.length-1];
       const route=page && page.route ? '/'+page.route.replace(/^\//,'') : '';
@@ -61,6 +61,21 @@ Component({
       if(this.data.ready && this.data.selected===index && this.data.visualIndex===index)return;
       this.stopMove();this.setData({ready:true,selected:index,visualIndex:index,travel:false,switching:false,error:''});
     },
+    onTabPress(event) {
+      if (this.data.switching || this.data.motionClass==='motion-off') return;
+      const index = Number(event.currentTarget.dataset.index);
+      const pointer = event.touches && event.touches[0];
+      const info = wx.getWindowInfo ? wx.getWindowInfo() : null;
+      let lightX = index < this.data.visualIndex ? 18 : index > this.data.visualIndex ? 82 : 50;
+      if (pointer && info && index === this.data.visualIndex) {
+        const width = info.windowWidth, start = width * 60 / 750, slot = (width - 2 * start) / tabs.length;
+        if (slot > 0 && Number.isFinite(pointer.clientX)) {
+          lightX = Math.round(Math.max(0, Math.min(100, (pointer.clientX - start - slot * index) / slot * 100)));
+        }
+      }
+      this.setData({ pressed:true, lightX });
+    },
+    onTabRelease() { if (this.data.pressed) this.setData({ pressed:false, lightX:50 }); },
     onSelect(event) {
       const index = Number(event.currentTarget.dataset.index);
       if (!tabs[index] || index === this.data.selected || this.data.switching) return;

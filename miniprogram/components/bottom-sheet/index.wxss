@@ -1,14 +1,16 @@
 @import '../../styles/motion.wxss';
 .sheet-layer { position:fixed; inset:0; z-index:2000; }
 .sheet-mask { position:absolute; inset:0; background:rgba(48,37,56,.23); }
-.sheet { position:absolute; bottom:0; left:0; right:0; max-height:88vh; background:var(--sheet,rgba(252,249,252,.97)); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border-radius:var(--radius-sheet,60rpx) var(--radius-sheet,60rpx) 0 0; padding:16rpx var(--space-5,40rpx) calc(32rpx + env(safe-area-inset-bottom)); box-sizing:border-box; box-shadow:0 -12rpx 60rpx rgba(68,43,66,.08); }
+.sheet { position:absolute; bottom:0; left:0; right:0; max-height:88vh; background:var(--page,#fcfafc); border-radius:var(--radius-sheet,60rpx) var(--radius-sheet,60rpx) 0 0; padding:16rpx var(--space-5,40rpx) calc(32rpx + env(safe-area-inset-bottom)); box-sizing:border-box; box-shadow:0 -12rpx 60rpx rgba(68,43,66,.08); }
 .handle { width:70rpx; height:7rpx; border-radius:var(--radius-inner,24rpx); background:var(--line,#ede7ef); margin:0 auto var(--space-3,24rpx); }
 .sheet-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:12rpx; }
-.sheet-title { font-size:var(--text-heading,36rpx); font-weight:600; letter-spacing:-.5rpx; color:var(--ink,#36303d); }
-.close-button.close-button { width:60rpx; height:60rpx; min-width:0; padding:14rpx; margin:0; border-radius:50%; background:var(--secondary-soft,#eee8f2); line-height:1; }
+.sheet-title { font-size:var(--text-section,32rpx); font-weight:600; letter-spacing:normal; color:var(--ink,#36303d); }
+.close-button.close-button { flex-shrink:0;width:var(--touch-target,88rpx); height:var(--touch-target,88rpx); min-width:0; padding:14rpx; margin:0; border-radius:50%; background:transparent; line-height:1; }
 .close-button::after { border:0; }
 .close-icon { width:32rpx; height:32rpx; }
 .sheet-scroll { max-height:65vh; }
+.has-footer .sheet-scroll { max-height:min(58vh,calc(88vh - 268rpx - env(safe-area-inset-bottom))); }
+.sheet-footer { border-top:1rpx solid var(--line,#ede7ef);padding-top:14rpx; }
 
 .sheet { transform:translateY(100%);transition:transform 320ms cubic-bezier(.2,.8,.25,1); }
 .sheet-mask { opacity:0;transition:opacity 240ms ease; }
@@ -23,7 +25,7 @@
 .motion-off .sheet-mask,.motion-off .sheet-title,.motion-off .sheet-copy { opacity:1;transform:none; }
 @media (prefers-reduced-motion:reduce) { .sheet,.sheet-mask,.sheet-title,.sheet-copy { transition:none; } }
 
-@media (prefers-reduced-transparency:reduce) { .sheet { background:var(--page,#fcfafc);backdrop-filter:none;-webkit-backdrop-filter:none; } }
+@media (prefers-reduced-transparency:reduce) { .sheet { background:var(--page,#fcfafc); } }
 @media (prefers-contrast:more) { .sheet { background:var(--page,#fcfafc);border:1rpx solid var(--muted,#8d8295); }.handle { background:var(--muted,#8d8295); } }
 
 .close-icon { filter:var(--icon-filter,none); }

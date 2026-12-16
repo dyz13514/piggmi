@@ -1,6 +1,8 @@
 const {patchEntry,recordKind,presentNames}=require('./cache-patches.js');
-const { today, describeDate } = require('../domain/calendar.js');
-// Memory only: never persist shared/private records or signed photo URLs.
+const { scheduleView, compareUpcoming } = require('../domain/countdown-schedule.js');
+const { today } = require('../domain/calendar.js');
+// Record bodies and signed photo URLs stay in memory. Only the mailbox count
+// may survive a restart, after fresh account, space and revision checks.
 const READS = new Set(['period.get','meeting.get','letter.summary','letter.list','letter.get','profile.get','space.get','wish.list','wish.get','countdown.list','countdown.featured','countdown.get','moment.list','moment.calendar','moment.get','memory.list','memory.get','interaction.list','checkin.list','checkin.calendar','weather.pair']);
 const clone = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 function stable(value) {
@@ -8,14 +10,16 @@ function stable(value) {
   if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(key => [key,stable(value[key])]));
   return value;
 }
-function createReadClient(transport, { session, environment = '', now = () => Date.now(), ttl = 30000, maxEntries = 100, maxBytes = 2 * 1024 * 1024 } = {}) {
+function createReadClient(transport, { session, environment = '', storage, now = () => Date.now(), ttl = 30000, maxEntries = 100, maxBytes = 2 * 1024 * 1024 } = {}) {
+  const countKey = 'piggymi.mailbox-count.v1:' + environment;
+  let letterRevision, verifiedSpace;
   let root = '', spaceId, pairSpaceId, members, bytes = 0, sequence = 0;
   const ownMutations=new Set();
   const entries = new Map(), flights = new Map(), versions = new Map();
   const stats = { reads:0, writes:0, hits:0, joined:0 };
   function sync() {
     const next = JSON.stringify([environment,session.currentUserId(),session.version ? session.version() : 0]);
-    if (next !== root) { root = next; spaceId = undefined; pairSpaceId = undefined; members = undefined; entries.clear(); bytes = 0; sequence++; versions.clear();ownMutations.clear(); }
+    if (next !== root) { root = next; spaceId = undefined; pairSpaceId = undefined; members = undefined; letterRevision = undefined; verifiedSpace = undefined; entries.clear(); bytes = 0; sequence++; versions.clear();ownMutations.clear(); }
     return root;
   }
   const topic = action => action.split('.')[0];
@@ -23,11 +27,22 @@ function createReadClient(transport, { session, environment = '', now = () => Da
   function drop(key) { const entry = entries.get(key); if(entry) {bytes -= entry.size;entries.delete(key);} }
   function invalidate(topics) {
     sync();
+    if (!topics || topics.some(name => ['letter','space','profile'].includes(name))) {
+      if (storage && verifiedSpace) {
+        try { storage.removeStorageSync(countKey); } catch (_) {}
+      }
+      letterRevision = undefined;
+      if (!topics || topics.includes('space')) verifiedSpace = undefined;
+    }
     if (!topics) { sequence++; entries.clear(); bytes=0;return; }
     for (const name of topics) versions.set(name,(versions.get(name)||0)+1);
     for (const [key,entry] of entries) if(topics.includes(entry.topic)) drop(key);
   }
-  function key(action,data) {return JSON.stringify([sync(),spaceId === undefined ? 'unknown' : spaceId,pairSpaceId || null,action,stable(data)]);}
+  function key(action,data) {
+    // Home omits the default owner, while the calendar sends it explicitly.
+    const params = action === 'moment.list' && data?.owner === 'all' ? {...data,owner:undefined} : data;
+    return JSON.stringify([sync(),spaceId === undefined ? 'unknown' : spaceId,pairSpaceId || null,action,stable(params)]);
+  }
   function stash(action,data,result) {
     const cacheKey=key(action,data),size=JSON.stringify(result).length*2;drop(cacheKey);
     if(size>maxBytes || (action.startsWith('letter.') && action!=='letter.summary') || action==='meeting.get') return;
@@ -36,11 +51,11 @@ function createReadClient(transport, { session, environment = '', now = () => Da
   }
   function cached(action,data) {
     const cacheKey=key(action,data),entry=entries.get(cacheKey);
-    if(!entry || now()-entry.savedAt>=ttl || ((action==='period.get' || action==='checkin.list' || action.startsWith('letter.')) && entry.day!==today(now()))) return null;
+    if(!entry || now()-entry.savedAt>=ttl || ((action==='period.get' || action==='checkin.list' || action.startsWith('letter.') || (action==='countdown.list' && (data.cursor || entry.result.data.nextCursor))) && entry.day!==today(now()))) return null;
     entries.delete(cacheKey);entries.set(cacheKey,entry);const result=clone(entry.result);
     if(action.startsWith('countdown.') && result.ok && result.data) {
-      const update=record=>({...record,...describeDate(record.targetDate,now())});
-      if(Array.isArray(result.data.items))result.data.items=result.data.items.map(update);
+      const update=record=>({...record,...scheduleView(record,now())});
+      if(Array.isArray(result.data.items))result.data.items=result.data.items.map(update).sort(compareUpcoming);
       else if(result.data.targetDate)result.data=update(result.data);
     }
     if(!['profile.get','space.get'].includes(action)){
@@ -64,6 +79,10 @@ function createReadClient(transport, { session, environment = '', now = () => Da
     spaceId=next;
     if(paired!==undefined) pairSpaceId=paired;
     if(nextMembers!==undefined) members=nextMembers;
+    if (action === 'profile.get' && result.data._id === session.currentUserId())
+      letterRevision = result.data._updates?.letter;
+    if (action === 'space.get') verifiedSpace = result.data?._id &&
+      JSON.stringify([session.currentUserId(),spaceId,pairSpaceId,members,result.data.relationId || null]);
   }
   function changed(action,data={}) {
     if(action==='profile.update' && data.gender!==undefined)return ['profile','space','period'];
@@ -122,6 +141,19 @@ function createReadClient(transport, { session, environment = '', now = () => Da
       if(!READS.has(action)) return client.call(action,data);
       sync();
       if(!options.force) {const result=cached(action,data);if(result){stats.hits++;return result;}}
+      const countScope = () => storage && action === 'letter.summary' && verifiedSpace &&
+        Number.isSafeInteger(letterRevision) && JSON.stringify([verifiedSpace,letterRevision,today(now())]);
+      const scope = countScope();
+      if (scope && !options.force) {
+        try {
+          const saved = storage.getStorageSync(countKey);
+          const age = now() - saved.at;
+          if (saved.scope === scope && age >= 0 && age < Math.min(ttl,30000) && Number.isSafeInteger(saved.ready) && saved.ready >= 0) {
+            stats.hits++;
+            return {ok:true,data:{ready:saved.ready}};
+          }
+        } catch (_) {}
+      }
       for(let attempt=0;attempt<3;attempt++) {
         const caller=sync(),generation=version(action),flightKey=key(action,data)+'/'+generation;
         let pending=flights.get(flightKey);
@@ -134,6 +166,9 @@ function createReadClient(transport, { session, environment = '', now = () => Da
         if(!result.ok) return clone(result);
         if(version(action)!==generation) continue;
         if(result.ok) stash(action,data,result);
+        if (scope && scope === countScope() && Number.isSafeInteger(result.data?.ready)) {
+          try { storage.setStorageSync(countKey,{scope,at:now(),ready:result.data.ready}); } catch (_) {}
+        }
         return clone(result);
       }
       return {ok:false,error:{code:'CONCURRENT_UPDATE',message:'内容正在更新，请稍后重试。'}};

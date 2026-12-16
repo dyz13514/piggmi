@@ -1,13 +1,13 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { createWeatherService, coordinates, TTL } = require('../cloudfunctions/piggymiApi/weather');
 const { createWeatherWidget, describeWeather, initial } = require('../miniprogram/services/weather-widget');
-const { festivalOn } = require('../miniprogram/services/festivals');
+const { festivalOn, upcomingFestival } = require('../miniprogram/services/festivals');
 const { createHandler } = require('../cloudfunctions/piggymiApi/handler');
 const { database } = require('./cloud-fixture.cjs');
 const NOW = Date.parse('2026-10-16T03:00:00Z');
 function weather(at = NOW) { return { temperature: 28.4, weatherCode: 2, isDay: true, fetchedAt: at, observedAt: at }; }
 function upstream(at = NOW) { return { current: { temperature_2m: 28.4, weather_code: 2, is_day: 1, time: at / 1000 } }; }
-function fixture() {
+function fixture(autoRefresh = true) {
   let time = NOW, granted, privacy = false;
   const saved = new Map(), calls = [], view = { ...initial }, locationCalls = [], city = { id: '1', name: '新加坡', latitude: 1.35, longitude: 103.82 };
   const platform = {
@@ -20,7 +20,7 @@ function fixture() {
   let handler=async(action,data)=>{calls.push({action,data});return {ok:true,data:action==='weather.cities'?{items:[city]}:action==='weather.locate'?{city:{name:'新加坡',latitude:1.3,longitude:103.9}}:weather(time)};};
   const paired={canShare:false,sharing:false,version:null,partnerId:null,partner:{status:'unpaired',weather:null}};
   const client={get call(){return async(action,data)=>['weather.pair','weather.sharing'].includes(action)?{ok:true,data:paired}:handler(action,data);},set call(value){handler=value;}};
-  const widget = createWeatherWidget({ platform, client, userId: 'a', environment: 'test', now: () => time, onChange: patch => Object.assign(view, patch) });
+  const widget = createWeatherWidget({ autoRefresh, platform, client, userId: 'a', environment: 'test', now: () => time, onChange: patch => Object.assign(view, patch) });
   return { widget, platform, client, view, saved, calls, locationCalls, city, tick: value => { time += value; }, grant: value => { granted = value; }, privacy: value => { privacy = value; } };
 }
 test('weather proxy rounds coordinates before external calls, joins requests and expires cache', async () => {
@@ -123,6 +123,9 @@ test('festival labels include lunar dates, new year eve, overlaps and ignore lea
   assert.equal(festivalOn('2026-02-16'), '除夕'); assert.equal(festivalOn('2026-02-17'), '春节');
   assert.equal(festivalOn('2026-06-19'), '端午节'); assert.equal(festivalOn('2026-09-25'), '中秋节');
   assert.equal(festivalOn('2020-10-01'), '中秋节 · 国庆节'); assert.equal(festivalOn('2023-03-22'), '');
+  assert.deepEqual(upcomingFestival('2026-12-22'), { label:'圣诞节', days:3 });
+  assert.equal(upcomingFestival('2026-12-21'), null);
+  assert.deepEqual(upcomingFestival('2026-09-24'), { label:'中秋节', days:1 });
   assert.equal(festivalOn('2026-10-16'), ''); assert.equal(festivalOn('2027-01-01'), '元旦'); assert.equal(festivalOn(null), '');
 });
 test('weather reads do not invalidate couple records in the shared read cache', async () => {
@@ -152,10 +155,10 @@ test('home updates its festival and daily timeline after midnight while still vi
   const file = path.resolve('miniprogram/pages/index/index.js'); let definition;
   vm.runInNewContext(fs.readFileSync(file, 'utf8'), { Date, Page: value => { definition = value; }, wx: platform, getApp: () => app, require: name => require(path.resolve(path.dirname(file), name)), setTimeout: (callback, delay) => { const id = ++nextTimer; timers.set(id, { callback, delay }); return id; }, clearTimeout: id => timers.delete(id) });
   const page = { ...definition, data: structuredClone(definition.data), setData: patch => Object.assign(page.data, patch) };
-  await page.onShow(); assert.equal(page.data.festival, ''); assert.equal(page.data.items.length, 1);
+  await page.onShow(); assert.equal(page.data.festival, ''); assert.equal(page.data.festivalHint, '还有 1 天 · 中秋节'); assert.equal(page.data.items.length, 1);
   const midnight = timers.get(page._midnightTimer); assert.equal(midnight.delay, 1050);
   t.mock.timers.tick(2000); await midnight.callback();
-  assert.equal(page.data.festival, '中秋节'); assert.equal(page.data.timelineDate, '2026-09-25'); assert.equal(page.data.items.length, 0);
+  assert.equal(page.data.festival, '中秋节'); assert.equal(page.data.festivalHint, ''); assert.equal(page.data.timelineDate, '2026-09-25'); assert.equal(page.data.items.length, 0);
   page.onHide(); assert.equal(timers.has(page._midnightTimer), false);
 });
 test('logout removes the signed-in users local weather city and cached reading', () => {
@@ -173,4 +176,21 @@ test('every weather condition resolves a packaged compact glyph, including night
    assert.equal(bytes.subarray(1,4).toString(),'PNG');
  }
  assert.equal(describeWeather(0,false).glyph,'moon');assert.equal(describeWeather(0,true).glyph,'sun');
+});
+
+test('polling environment marks idle weather stale without periodic network access', async t => {
+  t.mock.timers.enable({apis:['setTimeout']});
+  const s = fixture(false);
+  try {
+    await s.widget.show();
+    await s.widget.useCity(s.city);
+    const count = s.calls.length;
+    s.tick(TTL);
+    t.mock.timers.tick(TTL);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(s.calls.length, count);
+    assert.equal(s.view.weather.stale, true);
+    await s.widget.refresh();
+    assert.ok(s.calls.length > count);
+  } finally { s.widget.hide(); }
 });

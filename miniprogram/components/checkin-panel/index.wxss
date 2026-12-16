@@ -39,7 +39,7 @@ button::after { border:0; }
 .checkin-empty { padding:40rpx 0;color:var(--muted-light,#a193aa);font-size:var(--text-body,28rpx);line-height:1.7;text-align:center; }
 .checkin-suggestions { display:flex;justify-content:center;flex-wrap:wrap;gap:var(--space-1-half,12rpx);margin-top:20rpx; }
 .checkin-suggestion.checkin-suggestion { margin:0;padding:10rpx 22rpx;min-width:0;width:auto;border-radius:var(--radius-control,40rpx);background:var(--secondary-soft,#eee8f2);color:var(--secondary-ink,#75637f);font-size:var(--text-caption,22rpx);line-height:1.5; }
-.checkin-error { color:#a06a82;font-size:var(--text-secondary,24rpx);line-height:1.7;margin:14rpx 0; }
+.checkin-error { color:var(--accent-ink,#77415e);font-size:var(--text-secondary,24rpx);line-height:1.7;margin:14rpx 0; }
 .checkin-link.checkin-link { display:inline-block;background:transparent;color:var(--accent,#a36e89);margin:0;padding:0 10rpx;min-width:0;font-size:var(--text-caption,22rpx); }
 .checkin-form { padding:12rpx 0 8rpx; }
 .checkin-input { box-sizing:border-box;padding:20rpx 0;height:94rpx;font-size:var(--text-section,32rpx);border-bottom:1rpx solid var(--line,#ede7ef);color:var(--ink,#36303d); }

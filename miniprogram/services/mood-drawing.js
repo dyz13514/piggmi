@@ -4,7 +4,7 @@ function segments(strokes = []) {
     const a = stroke[i], b = stroke[i + 1] || a;
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (i && !length) continue;
-    lines.push({ key:lines.length, style:`left:${a[0]}%;top:${a[1]}%;width:${Math.max(length, 2.8)}%;transform:rotate(${Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI}deg);` });
+    lines.push({ key:lines.length, style:`left:${a[0]}%;top:${a[1]}%;width:${length + 2.8}%;transform-origin:${140 / (length + 2.8)}% 50%;transform:rotate(${Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI}deg);` });
   }
   return lines;
 }

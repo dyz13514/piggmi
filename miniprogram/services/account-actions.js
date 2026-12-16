@@ -1,3 +1,4 @@
+const { selectedTheme } = require('./themes.js');
 const { clearScope, hide } = require('./page-state.js');
 const invites = require('./invite-state.js');
 function logout(page, platform, app, pages = typeof getCurrentPages === 'function' ? getCurrentPages() : [page]) {
@@ -44,7 +45,7 @@ function confirmDeletion(page,platform,app) {
   const session=app.globalData.session,userId=session.currentUserId(),version=session.version ? session.version() : 0;
   return new Promise(resolve=>platform.showModal({
     title:'注销账号',content:'注销将永久删除你的账号和自己的内容，对方的账号和内容会保留。输入「注销」确认。',
-    editable:true,placeholderText:'注销',confirmText:'永久注销',confirmColor:'#a26075',
+    editable:true,placeholderText:'注销',confirmText:'永久注销',confirmColor: selectedTheme(platform).colors.accentInk,
     success(result) {
       if(!result.confirm || typeof result.content!=='string' || result.content.trim()!=='注销') {resolve();return;}
       if(page._visible===false || session.currentUserId()!==userId || (session.version ? session.version() : 0)!==version) {resolve();return;}

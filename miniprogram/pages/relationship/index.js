@@ -1,3 +1,4 @@
+const { selectedTheme } = require('../../services/themes.js');
 const { avatar } = require('../../services/presentation.js');
 const { share } = require('../../services/invite-state.js');
 const { touch } = require('../../services/feedback.js');
@@ -23,7 +24,7 @@ Page({
       this.setData({ invite: null });
       return loadOverview(this,{force:true});
     });
-    if (wx.showModal) return wx.showModal({ title:'解除配对', content:'解除后你们将看不到对方的记录，两边已保存的内容都会保留。', confirmText:'解除配对', confirmColor:'#a26075', success:res => { if (res.confirm) run(); } });
+    if (wx.showModal) return wx.showModal({ title:'解除配对', content:'解除后你们将看不到对方的记录，两边已保存的内容都会保留。', confirmText:'解除配对', confirmColor: selectedTheme(wx).colors.accentInk, success:res => { if (res.confirm) run(); } });
     return run();
   },
   onGoHome() { wx.switchTab({ url: '/pages/index/index' }); }

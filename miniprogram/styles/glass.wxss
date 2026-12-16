@@ -1,0 +1,46 @@
+/* Shared finish for compact controls. Photos can add a sampled lens beneath their icons. */
+.glass-menu {
+  position:absolute;top:calc(100% + 8rpx);right:0;z-index:202;
+  box-sizing:border-box;width:296rpx;max-width:80vw;max-height:49vh;overflow-y:auto;
+  padding:8rpx;border-radius:32rpx;color:var(--ink,#36303d);
+  background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,0) 57%),var(--glass-menu-fill,rgba(252,250,252,.59));
+  -webkit-backdrop-filter:blur(4px) saturate(1.12);
+  backdrop-filter:blur(4px) saturate(1.12);
+  border:1rpx solid rgba(77,62,78,.19);
+  box-shadow:inset 0 0 0 3rpx rgba(255,255,255,.55),inset 5rpx 5rpx 9rpx rgba(255,255,255,.8),inset -5rpx -7rpx 11rpx rgba(56,43,61,.22),0 8rpx 24rpx rgba(56,43,61,.15);
+  transform-origin:top right;
+  animation:glass-menu-open 200ms cubic-bezier(.2,.75,.24,1) both;
+}
+.glass-menu-dismiss { position:fixed;inset:0;z-index:200; }
+.glass-menu-row.glass-menu-row {
+  display:flex;align-items:center;gap:16rpx;width:100%;min-width:0;min-height:var(--touch-target,88rpx);height:auto;
+  margin:0;padding:14rpx 20rpx;border-radius:20rpx;box-sizing:border-box;
+  background:transparent;color:var(--ink,#36303d);text-align:left;font-weight:400;
+  font-size:var(--text-body,30rpx);line-height:1.45;white-space:normal;
+}
+.glass-menu-row.ui-pressed { background:var(--selected,#f0e4ee); }
+.glass-menu-label { flex:1;min-width:0;overflow-wrap:anywhere; }
+.glass-menu-icon { width:32rpx;height:32rpx;flex-shrink:0; }
+.glass-round.glass-round {
+  display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+  width:var(--touch-target,88rpx);height:var(--touch-target,88rpx);min-width:0;
+  margin:0;padding:0;border-radius:50%;
+}
+.glass-round.glass-round,.glass-control.glass-control {
+  color:var(--accent-ink,#77415e);
+  background:linear-gradient(152deg,rgba(255,255,255,.32),transparent 64%),var(--glass-dock,rgba(252,250,252,.34));
+  border:1rpx solid rgba(77,62,78,.14);
+  box-shadow:inset 0 0 0 3rpx rgba(255,255,255,.48),inset 4rpx 4rpx 7rpx rgba(255,255,255,.8),inset -4rpx -5rpx 8rpx rgba(56,43,61,.22);
+}
+@keyframes glass-menu-open {
+  from { opacity:0;transform:translateY(-8rpx) scale(.88,.78); }
+  to { opacity:1;transform:translateY(0) scale(1); }
+}
+.motion-off .glass-menu { animation:none; }
+@media (prefers-reduced-motion:reduce) { .glass-menu { animation:none; } }
+@media (prefers-reduced-transparency:reduce) {
+  .glass-menu,.glass-round.glass-round,.glass-control.glass-control { background:var(--surface,#fff);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none; }
+}
+@media (prefers-contrast:more) {
+  .glass-menu,.glass-round.glass-round,.glass-control.glass-control { background:var(--surface,#fff);border-color:var(--muted-strong,#756b7e);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none; }
+}

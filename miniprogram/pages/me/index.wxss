@@ -44,7 +44,9 @@
 .we-memo {padding:24rpx 28rpx;background:var(--accent-pale,#f8f1f5);border-radius:var(--radius-card,48rpx);font-size:var(--text-body,28rpx);line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:22rpx;color:var(--muted,#8d8295);}
 .we-memo-title {font-size:var(--text-body,28rpx);color:var(--secondary-ink,#75637f);margin-bottom:6rpx;}
 .we-footer {display:block;text-align:center;color:var(--muted-light,#a193aa);font-size:var(--text-caption,22rpx);margin:32rpx 0 12rpx;white-space:pre-wrap;}
-.settings-row {padding:26rpx 0;}
+.settings-row {min-height:92rpx;box-sizing:border-box;padding:20rpx 4rpx;gap:16rpx;}
+.settings-row .settings-icon {flex-shrink:0;margin:0;}
+.settings-row .row-body {min-width:0;text-align:left;}
 
 .we-page-title {display:flex;align-items:center;gap:var(--space-2,16rpx);}.we-title-symbol {font-size:42rpx;line-height:1;}.profile-inline {padding:20rpx 24rpx 28rpx;background:var(--accent-pale,#f8f1f5);border-radius:var(--radius-inner,24rpx);margin:0 0 18rpx;}.profile-inline-avatar {display:flex;align-items:center;gap:var(--space-3,24rpx);margin-bottom:22rpx;}.profile-inline-avatar>image {width:112rpx;height:112rpx;border-radius:50%;}.profile-inline .text-button {margin:0;padding:6rpx 0;text-align:left;}.profile-inline .input {background:var(--page,#fcfafc);}.profile-inline .primary-button {margin-bottom:0;}
 
@@ -57,3 +59,5 @@
 .notify-entry-note {display:block;margin-top:5rpx;font-size:var(--text-caption,22rpx);line-height:1.5;color:var(--muted-light,#a193aa);font-weight:400;}
 
 .notify-module-footer {display:flex;align-items:center;justify-content:space-between;gap:var(--space-2,16rpx);}.notify-module-footer .notify-status {padding:0 0 12rpx;flex:1;min-width:0;}.notify-single.notify-single {width:auto;min-width:0;flex-shrink:0;margin:0;padding:6rpx 0 12rpx;font-size:var(--text-caption,22rpx);line-height:1.6;color:var(--accent,#a36e89);}
+.notify-other.notify-other { display:flex;align-items:center;justify-content:space-between;width:100%;min-height:76rpx;color:var(--muted-strong,#756b7e);border-top:1rpx solid var(--line,#ede7ef); }
+.notify-result { display:block;margin-top:14rpx;color:var(--accent-ink,#77415e);line-height:1.55; }

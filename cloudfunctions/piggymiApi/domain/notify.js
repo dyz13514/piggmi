@@ -5,7 +5,7 @@ const { findUser } = require('./profile.js');
 const { DomainError } = require('./errors.js');
 const templates = require('./notify-templates.js');
 const MODULES = ['journal', 'comment', 'interaction', 'wish', 'countdown', 'period'];
-const LABELS = { journal: '日常与回忆', comment: '评论', interaction: '想你／抱抱', wish: '心愿', countdown: '纪念日', period: '经期提醒' };
+const LABELS = { journal: '日常与回忆', comment: '评论与点赞', interaction: '想你／抱抱', wish: '心愿', countdown: '纪念日', period: '经期提醒' };
 const QUOTA_CAP = 25;
 const LOG_LIMIT = 20;
 const MERGE_WINDOW = 30 * 60 * 1000; // 想你／抱抱：短时间重复操作合并，避免连发。
@@ -71,15 +71,21 @@ async function configure(store, context, data) {
 async function grant(store, context, data) {
   // 微信端 requestSubscribeMessage 的结果由客户端回报；配额只是本地估算，
   // 真正发送失败（43101 未授权）时会自动清零并引导重新订阅。
-  const grants = data && data.grants;
+  const grants = data && data.grants, requestId = data && data.requestId;
+  if (requestId !== undefined && (typeof requestId !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(requestId))) {
+    throw new DomainError('INVALID_INPUT', '订阅请求标识无效。');
+  }
   if (!Array.isArray(grants) || grants.length > MODULES.length || grants.some(item => !item || !MODULES.includes(item.module) || !['accept', 'reject', 'ban', 'filter'].includes(item.result))) throw new DomainError('INVALID_INPUT', '订阅结果无效。');
   return store.transaction(state => {
     const user = findUser(state, context), quota = quotaFor(user);
+    const requests = Array.isArray(user.notifyGrantRequests) ? user.notifyGrantRequests : [];
+    if (requestId && requests.includes(requestId)) return view(user);
     const versions={...(user.notifyGrantVersions || {})};
     for (const item of grants) if (item.result === 'accept') {
       quota[item.module]=Math.min(quota[item.module]+1,QUOTA_CAP);
       versions[item.module]=(Number.isSafeInteger(versions[item.module]) ? versions[item.module] : 0)+1;
     }
+    if (requestId) user.notifyGrantRequests = [...requests, requestId].slice(-60);
     user.notifyGrantVersions=versions;
     user.notifyQuota = quota;
     return view(user);

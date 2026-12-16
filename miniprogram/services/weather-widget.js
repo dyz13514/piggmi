@@ -35,7 +35,7 @@ function point(value) {
 // `direct` is an optional Open-Meteo fallback used while the cloud function is still
 // undeployed. When the cloud proxy answers UNKNOWN_ACTION the widget keeps working
 // instead of showing "service pending".
-function createWeatherWidget({ platform, client, userId, partnerId, environment = '', onChange, now = () => Date.now(), direct = null, locationEnabled = true, subscribeUpdates }) {
+function createWeatherWidget({ platform, client, userId, partnerId, environment = '', onChange, now = () => Date.now(), direct = null, locationEnabled = true, subscribeUpdates, autoRefresh = true }) {
   const key = `piggymi.weather.v1:${environment}:${userId}`;
   let settingsPending = false,pairAfterLocation=false;
   let visible = false, generation = 0, busy = false, searchGeneration = 0, timer, updatesStop, initializing = false, pairDirty = false, pairRefreshing = false, pairValue = null, pairSerial = 0, shareVersion = null, sharingAvailable = false, sharingBusy = false,defaultSharing=false,canShare=false, prefs = { mode: 'off' }, saved = null;
@@ -216,7 +216,7 @@ function createWeatherWidget({ platform, client, userId, partnerId, environment 
   }
   function schedule() {
     if (timer) clearTimeout(timer);
-    timer = setTimeout(() => { if (visible) { if(pairValue)applyPair(pairValue);load(); loadPair(true, true); schedule(); } }, TTL);
+    timer = setTimeout(() => { if (visible) { if(pairValue)applyPair(pairValue);if(!autoRefresh){render(true);return;}load(); loadPair(true, true); schedule(); } }, TTL);
     if (timer && timer.unref) timer.unref();
   }
   return {

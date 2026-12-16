@@ -1,5 +1,5 @@
 const TOPICS = new Set(['profile', 'space', 'moment', 'memory', 'wish', 'countdown', 'checkin', 'weather','letter','couple','period']);
-function createUpdateHub({ client, connect, onMissing }) {
+function createUpdateHub({ client, connect, onMissing, liveTTL = () => Infinity }) {
   const listeners = new Set();
   let versions = null, watcher = null, timer = null, serial = 0;
   let paused = false, offline = false, connected = false, attempts = 0;
@@ -65,7 +65,7 @@ function createUpdateHub({ client, connect, onMissing }) {
           return;
         }
         observe(document._updates,document._updateTokens);
-        connected = true; attempts = 0; client.setTTL(Infinity);
+        connected = true; attempts = 0; client.setTTL(liveTTL());
         emit({ connected: true, topics: [] });
       }, () => { if (ticket === serial) failed(); });
       if (!handle) throw Error('Updates unavailable');
