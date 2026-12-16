@@ -29,7 +29,6 @@ async function resolveFiles(cloud, value) {
   visit(copy, urls); return copy;
 }
 function createHandler({ cloud, db, env, appId, weather = createWeatherService(), notify = createDispatcher({ cloud, db }) }) {
-  const files = process.env.CLOUDBASE_APIKEY ? require('./private-storage').storage(env) : cloud;
   const repository = createCloudStore(db);
   const deps = { env, cityByName:name=>require('./weather-city.js').byName(name),clock: { now: () => Date.now() }, ids: { newId: () => crypto.randomUUID(), newToken: () => crypto.randomBytes(18).toString('hex').toUpperCase() } };
   return async event => {
@@ -39,17 +38,7 @@ function createHandler({ cloud, db, env, appId, weather = createWeatherService()
       if (!event || typeof event !== 'object' || Array.isArray(event) || typeof event.action !== 'string') throw new DomainError('INVALID_INPUT', '请求格式无效。');
       const { action } = event, data = event.data || {};
       if (!data || typeof data !== 'object' || Array.isArray(data)) throw new DomainError('INVALID_INPUT', '请求格式无效。');
-      if (action === 'identity.get') return { ok: true, data: { userId, watchOpenid: wxContext.OPENID, apiVersion: 2, updatesVersion: 1, poll: files !== cloud } };
-      if (action === 'updates.read') {
-        const result = await db.collection('piggymi_users').where({_id:userId}).limit(1).get();
-        const user = result.data[0];
-        return {ok:true,data:user ? {_updates:user._updates || {},_updateTokens:user._updateTokens || {}} : null};
-      }
-      if (action === 'interactions.latest') {
-        const result = await db.collection('piggymi_interactions').where({toId:userId}).orderBy('createdAt','desc').limit(1).get();
-        const item = result.data[0];
-        return {ok:true,data:item ? {_id:item._id,toId:userId,createdAt:item.createdAt,readAt:item.readAt} : null};
-      }
+      if (action === 'identity.get') return { ok: true, data: { userId, watchOpenid: wxContext.OPENID, apiVersion: 2, updatesVersion: 1 } };
       if (action === 'weather.refresh') {
         const context = { userId };
         const plan = await repository.execute(userId, 'weather.target', {}, store => weatherSharing.refreshPlan(store, context, deps), wxContext.OPENID);
@@ -79,11 +68,8 @@ function createHandler({ cloud, db, env, appId, weather = createWeatherService()
       if (!MEDIA.has(action) && !createActions(null, null, null).has(action)) throw new DomainError('UNKNOWN_ACTION', '这项操作尚未开放。');
       const value = await repository.execute(userId, action, data, store => MEDIA.has(action) ? mediaAction(store, { userId }, action, data, deps) : createActions(store, { userId }, deps).call(action, data), wxContext.OPENID);
       // 业务事务提交成功后再派发微信通知；通知失败不影响主操作结果。
-      if (files !== cloud && (action === 'avatar.prepare' || action === 'media.prepare')) {
-        Object.assign(value, await files.prepare(value.cloudPath));
-      }
       if (NOTIFY_ACTIONS.has(action)) await notify.afterAction({ action, data, result: value, userId });
-      return { ok: true, data: await resolveFiles(files, value) };
+      return { ok: true, data: await resolveFiles(cloud, value) };
     } catch (error) {
       if (error instanceof DomainError) return { ok: false, error: { code: error.code, message: error.message.replace(/本地/g, '云端') } };
       console.error('piggymiApi failed', error.code || error.errCode || error.name || 'Error');

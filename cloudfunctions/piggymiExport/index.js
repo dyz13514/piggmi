@@ -6,7 +6,7 @@ const { assemble } = require('./domain/export.js');
 const { hydrateAll } = require('./export-store.js');
 const { exportDirectory, manageExports } = require('./export-history.js');
 const { buildDocument, imageInfo } = require('./docx-builder.js');
-const env = 'pigmi-d0g5ht6yl81820c77';
+const env = 'piggymi-d3g7ycx1a7f9defd7';
 const appId = 'wx939892de89dfca16';
 // 单次导出上限保护云函数内存与 60 秒超时；超出时提示清理而不是半途失败。
 const LIMITS = { photos: 240, bytes: 96 * 1024 * 1024 };
@@ -42,10 +42,9 @@ async function loadImages(cloudSdk, photos) {
 exports.main = async (event = {}) => {
   const isHistory = !!event.action && event.action !== 'generate';
   try {
-    const files = process.env.CLOUDBASE_APIKEY ? require('./private-storage').storage(env) : cloud;
     const userId = userIdentity(cloud.getWXContext());
     if (isHistory) {
-      const data = await manageExports(files === cloud ? getHistoryStorage : () => files, userId, event);
+      const data = await manageExports(getHistoryStorage, userId, event);
       return { ok: true, data };
     }
     const parts = [...selection(event.parts)].sort();
@@ -56,7 +55,7 @@ exports.main = async (event = {}) => {
     if (model.photos.length > LIMITS.photos) {
       return { ok: false, error: { code: 'EXPORT_TOO_LARGE', message: `这次导出需要嵌入 ${model.photos.length} 张照片，超过单次 ${LIMITS.photos} 张的上限。请缩短日期段或减少所选内容。` } };
     }
-    const images = await loadImages(files, model.photos);
+    const images = await loadImages(cloud, model.photos);
     let bytes = 0;
     for (const buffer of images.values()) bytes += buffer.length;
     if (bytes > LIMITS.bytes) {
@@ -66,13 +65,13 @@ exports.main = async (event = {}) => {
     // 每次生成保留独立副本，文件名同时为历史列表提供日期范围。
     const prefix = range ? `${range.startDate}_${range.endDate}` : 'all';
     const name = `${prefix}-${crypto.randomBytes(32).toString('hex')}.docx`;
-    const uploaded = await files.uploadFile({
+    const uploaded = await cloud.uploadFile({
       cloudPath: exportDirectory(userId) + name,
       fileContent: document
     });
     return {
       ok: true, data: {
-        fileID: uploaded.fileID, url: uploaded.url, size: document.length, generatedLabel: model.generatedLabel,
+        fileID: uploaded.fileID, size: document.length, generatedLabel: model.generatedLabel,
         stats: model.stats, skippedPhotos: model.photos.length - images.size
       }
     };

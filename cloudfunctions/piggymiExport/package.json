@@ -6,6 +6,6 @@
   "dependencies": {
     "@cloudbase/manager-node": "5.10.8",
     "docx": "^9.0.0",
-    "wx-server-sdk": "5.0.1-beta.1"
+    "wx-server-sdk": "4.0.2"
   }
 }

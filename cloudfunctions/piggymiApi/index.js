@@ -1,7 +1,7 @@
 const cloud = require('wx-server-sdk');
 const { createHandler } = require('./handler.js');
 const { runTimer } = require('./notify-timer.js');
-const env = 'pigmi-d0g5ht6yl81820c77';
+const env = 'piggymi-d3g7ycx1a7f9defd7';
 cloud.init({ env });
 exports.main = async event => {
   // 定时触发器（config.json）每天早晨运行通知提醒；没有微信身份，与普通动作分开处理。
