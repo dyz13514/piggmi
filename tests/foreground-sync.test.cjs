@@ -30,7 +30,7 @@ test('one foreground request survives remount, ignores signout and background re
   assert.equal(events.length,1);
 });
 
-test('steady idle polling uses six checks per minute and responds faster after writes',async t=>{
+test('foreground checks stop after 30 seconds, then resume on writes or manual refresh',async t=>{
   t.mock.timers.enable({apis:['setTimeout','Date']});
   const times=[];
   const poll=createCloudPoll(async ({action})=>{
@@ -39,14 +39,20 @@ test('steady idle polling uses six checks per minute and responds faster after w
   });
   for(const action of ['updates.read','interactions.latest'])poll.subscribe(action,()=>{},assert.fail);
   async function advance(n){await settle();for(let i=0;i<n;i++){t.mock.timers.tick(1000);await settle();}}
-  await advance(60); times.length=0;
   await advance(60);
-  assert.equal(times.length,6);
+  assert.equal(times.length,5);
+  times.length=0;
+  await advance(3600);
+  assert.equal(times.length,0);
   poll.activity('interaction.send');poll.activity('moment.create');
   await advance(5);
-  assert.equal(times.length,8);
+  assert.equal(times.length,2);
   await advance(10);
-  assert.equal(times.length,11);
+  assert.equal(times.length,4);
+  await advance(60);
+  assert.equal(times.length,5);
+  poll.refresh();await settle();
+  assert.equal(times.length,7);
   poll.reset();
 });
 
@@ -77,7 +83,7 @@ test('quick switches do not restart checks, a remote change shortens the next in
   version++;
   t.mock.timers.tick(2000);await settle();
   assert.equal(calls,2);
-  t.mock.timers.tick(10000);await settle();
+  t.mock.timers.tick(15000);await settle();
   assert.equal(calls,3);
   handle.close();
   t.mock.timers.tick(60000);await settle();

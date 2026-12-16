@@ -120,3 +120,57 @@ test('native failures retain the actual error and a save retry reuses the origin
  assert.equal(saves[0].requestId,saves[1].requestId);
  assert.equal(page.data.notify.savePending,false);
 });
+
+test('PG checks due reminders after 08:30 only for the current pair, once even on concurrent opens',async()=>{
+ const db=setup(),date='2026-12-15';
+ const record={_id:'c',spaceId:'sa',targetDate:date,title:'Test',deletedAt:null};
+ db.records.set('piggymi_countdowns/c',record);
+ const {remindOnOpen}=require('../cloudfunctions/piggymiApi/notify-timer');
+ const messages=[];
+ const cloud={openapi:{subscribeMessage:{async send(p){messages.push(p);return {errCode:0};}}}};
+ const args={cloud,db,userId:'a',items:[record],now:Date.parse(date+'T00:30:00Z')};
+ await remindOnOpen({...args,now:args.now-1});
+ await remindOnOpen({...args,items:[{...record,targetDate:'2026-12-16'}]});
+ await remindOnOpen({...args,userId:'outsider'});
+ assert.equal(messages.length,0);
+ await Promise.all([remindOnOpen(args),remindOnOpen({...args,userId:'b'})]);
+ await remindOnOpen(args);
+ assert.deepEqual(messages.map(m=>m.touser),['ob']);
+});
+
+test('PG sends one JSON request, preserves quota on explicit failure and never retries ambiguous responses', async t=>{
+ const previous=process.env.CLOUDBASE_APIKEY;
+ process.env.CLOUDBASE_APIKEY='fixture';
+ t.after(()=>{ if(previous===undefined)delete process.env.CLOUDBASE_APIKEY;else process.env.CLOUDBASE_APIKEY=previous; });
+ const db=setup(),calls=[];
+ const cloud={async callOpenAPI(request){
+   calls.push(request);
+   if(calls.length===1)throw Object.assign(new Error('permission denied'),{errCode:-501001});
+   return calls.length===2 ? {result:{errcode:0}} : {};
+ }};
+ const dispatch=createDispatcher({cloud,db});
+ const quota=()=>db.records.get('piggymi_users/b').notifyQuota.journal;
+ await dispatch.afterAction(event('denied'));assert.equal(quota(),3);
+ const sent=await dispatch.afterAction(event('success'));assert.ok(sent.sent);
+ assert.equal(calls[1].api,'subscribeMessage.send');
+ assert.equal(calls[1].data.touser,'ob');
+ assert.ok(calls[1].data.template_id);
+ assert.equal(calls[1].data.data.thing2.value,'A发布了新的日常：Test');
+ assert.equal(quota(),2);
+ await dispatch.afterAction(event('unknown'));await dispatch.afterAction(event('unknown'));
+ assert.equal(calls.length,3);assert.equal(quota(),1);
+});
+
+test('direct HTTPS shares token acquisition and sends only the WeChat fields',async()=>{
+ const {directSender}=require('../cloudfunctions/piggymiApi/notify-sender');
+ const calls=[];
+ const send=directSender('app','fixture',async (url,data)=>{
+   calls.push({url,data});
+   return url.endsWith('stable_token') ? {access_token:'test-token',expires_in:7200} : {errcode:0};
+ });
+ const payload={templateId:'template',page:'home',miniprogramState:'formal',data:{},touser:'recipient',private:'excluded'};
+ await Promise.all([send(payload),send(payload)]);
+ assert.equal(calls.length,3);
+ assert.equal(calls[0].data.force_refresh,false);
+ assert.deepEqual(calls[1].data,{template_id:'template',page:'home',miniprogram_state:'formal',data:{},touser:'recipient'});
+});

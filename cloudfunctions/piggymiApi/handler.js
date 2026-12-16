@@ -82,6 +82,13 @@ function createHandler({ cloud, db, env, appId, weather = createWeatherService()
       if (files !== cloud && (action === 'avatar.prepare' || action === 'media.prepare')) {
         Object.assign(value, await files.prepare(value.cloudPath));
       }
+      if (files !== cloud && action === 'countdown.list') {
+        try {
+          await require('./notify-timer.js').remindOnOpen({cloud, db, userId, items:value.items});
+        } catch (_) {
+          console.error('piggymiApi reminder check failed');
+        }
+      }
       if (NOTIFY_ACTIONS.has(action)) await notify.afterAction({ action, data, result: value, userId });
       return { ok: true, data: await resolveFiles(files, value) };
     } catch (error) {

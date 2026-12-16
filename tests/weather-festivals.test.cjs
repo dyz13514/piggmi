@@ -7,7 +7,7 @@ const { database } = require('./cloud-fixture.cjs');
 const NOW = Date.parse('2026-10-16T03:00:00Z');
 function weather(at = NOW) { return { temperature: 28.4, weatherCode: 2, isDay: true, fetchedAt: at, observedAt: at }; }
 function upstream(at = NOW) { return { current: { temperature_2m: 28.4, weather_code: 2, is_day: 1, time: at / 1000 } }; }
-function fixture() {
+function fixture(autoRefresh = true) {
   let time = NOW, granted, privacy = false;
   const saved = new Map(), calls = [], view = { ...initial }, locationCalls = [], city = { id: '1', name: '新加坡', latitude: 1.35, longitude: 103.82 };
   const platform = {
@@ -20,7 +20,7 @@ function fixture() {
   let handler=async(action,data)=>{calls.push({action,data});return {ok:true,data:action==='weather.cities'?{items:[city]}:action==='weather.locate'?{city:{name:'新加坡',latitude:1.3,longitude:103.9}}:weather(time)};};
   const paired={canShare:false,sharing:false,version:null,partnerId:null,partner:{status:'unpaired',weather:null}};
   const client={get call(){return async(action,data)=>['weather.pair','weather.sharing'].includes(action)?{ok:true,data:paired}:handler(action,data);},set call(value){handler=value;}};
-  const widget = createWeatherWidget({ platform, client, userId: 'a', environment: 'test', now: () => time, onChange: patch => Object.assign(view, patch) });
+  const widget = createWeatherWidget({ autoRefresh, platform, client, userId: 'a', environment: 'test', now: () => time, onChange: patch => Object.assign(view, patch) });
   return { widget, platform, client, view, saved, calls, locationCalls, city, tick: value => { time += value; }, grant: value => { granted = value; }, privacy: value => { privacy = value; } };
 }
 test('weather proxy rounds coordinates before external calls, joins requests and expires cache', async () => {
@@ -176,4 +176,21 @@ test('every weather condition resolves a packaged compact glyph, including night
    assert.equal(bytes.subarray(1,4).toString(),'PNG');
  }
  assert.equal(describeWeather(0,false).glyph,'moon');assert.equal(describeWeather(0,true).glyph,'sun');
+});
+
+test('polling environment marks idle weather stale without periodic network access', async t => {
+  t.mock.timers.enable({apis:['setTimeout']});
+  const s = fixture(false);
+  try {
+    await s.widget.show();
+    await s.widget.useCity(s.city);
+    const count = s.calls.length;
+    s.tick(TTL);
+    t.mock.timers.tick(TTL);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(s.calls.length, count);
+    assert.equal(s.view.weather.stale, true);
+    await s.widget.refresh();
+    assert.ok(s.calls.length > count);
+  } finally { s.widget.hide(); }
 });

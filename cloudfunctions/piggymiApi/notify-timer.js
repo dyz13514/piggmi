@@ -61,22 +61,43 @@ async function runTimer({ cloud, db, clock = { now: () => Date.now() } }) {
     const spaceIds = [...new Set([space._id, ...members.map(member => member.pairSpaceId).filter(Boolean)])];
     const events = spaceIds.flatMap(id => scheduled.get(id) || []);
     for (const event of events) for (const recipient of members) {
-      const outcome=await deliver({cloud,db,recipientId:recipient._id,event,now,
-        validate:async transaction=>{
-          const context=await partnerContext(transaction,recipient._id);
-          if(!context || [...context.space.memberIds].sort().join('/')!==pairKey)return false;
-          const record=await readDoc(transaction,'countdowns',event.recordId);
-          const ids=[context.actor.spaceId,context.actor.pairSpaceId];
-          return !!(record && ids.includes(record.spaceId) && countdownEvents(record,date).some(next=>next.key===event.key));
-        },
-        makePayload:()=>{
-          const payload=templates.build(event.module,{thing:event.thing,date:event.date});
-          return payload ? {templateId:templates.templates[event.module].id,page:templates.pageFor(event.module,''),data:payload,miniprogramState:templates.miniprogramState} : null;
-        }
-      });
+      const outcome = await sendReminder({cloud,db,now,date,pairKey,event,recipient});
       if(outcome.sent)sent++;
     }
   }
   return { ok: true, date, sent };
 }
-module.exports = { runTimer, countdownEvents };
+async function sendReminder({cloud,db,now,date,pairKey,event,recipient}) {
+  return deliver({cloud,db,recipientId:recipient._id,event,now,
+    validate:async transaction=>{
+      const context=await partnerContext(transaction,recipient._id);
+      if(!context || [...context.space.memberIds].sort().join('/')!==pairKey)return false;
+      const record=await readDoc(transaction,'countdowns',event.recordId);
+      const ids=[context.actor.spaceId,context.actor.pairSpaceId];
+      return !!(record && ids.includes(record.spaceId) && countdownEvents(record,date).some(next=>next.key===event.key));
+    },
+    makePayload:()=>{
+      const payload=templates.build(event.module,{thing:event.thing,date:event.date});
+      return payload ? {templateId:templates.templates[event.module].id,page:templates.pageFor(event.module,''),data:payload,miniprogramState:templates.miniprogramState} : null;
+    }
+  });
+}
+
+// V2 has no timer triggers. Only consider records returned by the authenticated
+// list operation. No global scan, no client-supplied recipient or date.
+async function remindOnOpen({cloud, db, userId, items, now = Date.now()}) {
+  const date = today(now);
+  if (now < Date.parse(date + 'T08:30:00+08:00')) return;
+  const events = items.flatMap(record => countdownEvents(record, date).map(event => ({...event, recordId:record._id})));
+  if (!events.length) return;
+  const context = await partnerContext(db, userId);
+  if (!context) return;
+  const pairKey = [...context.space.memberIds].sort().join('/');
+  const notify = require('./domain/notify.js');
+  for (const recipient of [context.actor, context.partner]) {
+    if (!notify.moduleEnabled(recipient,'countdown') || !notify.quotaFor(recipient).countdown) continue;
+    const event = events.find(item => !notify.hasKey(recipient, item.key));
+    if (event) await sendReminder({cloud,db,now,date,pairKey,event,recipient});
+  }
+}
+module.exports = { runTimer, countdownEvents, remindOnOpen };

@@ -1,6 +1,7 @@
 // Reserve quota and the dedup key atomically. Never call WeChat inside a retried transaction.
 const notify = require('./domain/notify.js');
 const { PREFIX } = require('./cloud-store.js');
+const { senderFor, failureKind } = require('./notify-sender.js');
 const { randomUUID } = require('node:crypto');
 async function readUser(db, id) {
   const result = await db.collection(PREFIX + 'users').doc(id).get();
@@ -27,8 +28,8 @@ async function updateUser(db, id, operation) {
   }
 }
 async function deliver({cloud,db,recipientId,event,now,validate,makePayload}) {
-  const api=cloud && cloud.openapi && cloud.openapi.subscribeMessage;
-  if(!api || typeof api.send!=='function')return {sent:false,code:'NO_OPENAPI'};
+  const api=senderFor(cloud);
+  if(!api)return {sent:false,code:'NO_OPENAPI'};
   const token=randomUUID();
   const reservation=await updateUser(db,recipientId,async(user,transaction)=>{
     if(!user._openid || !notify.moduleEnabled(user,event.module) || notify.quotaFor(user)[event.module]<=0)return null;
@@ -42,31 +43,35 @@ async function deliver({cloud,db,recipientId,event,now,validate,makePayload}) {
     return {payload:{...payload,touser:user._openid},grantVersion:(user.notifyGrantVersions || {})[event.module] || 0};
   });
   if(!reservation)return {sent:false,code:'SKIPPED'};
-  let outcome;
+  let outcome, reason = 'REJECTED';
   try {
-    const result=await api.send(reservation.payload);
-    const code=result && (result.errCode ?? result.errcode);
-    outcome=Number(code) ? {sent:false,code:Number(code)} : {sent:true};
+    const result = await api.send(reservation.payload);
+    const raw = result?.errCode ?? result?.errcode;
+    const code = /^-?\d+$/.test(String(raw)) ? Number(raw) : NaN;
+    if (!Number.isSafeInteger(code)) throw new Error('Malformed response');
+    outcome = code === 0 ? {sent:true} : {sent:false,code};
   } catch(error) {
-    const code=Number(error && (error.errCode ?? error.errcode ?? error.code));
-    outcome={sent:false,code:Number.isFinite(code) && code!==0 ? code : 'SEND_UNCERTAIN'};
+    reason = failureKind(error);
+    const code = Number(error?.errCode ?? error?.errcode ?? error?.code);
+    outcome = {sent:false,code:Number.isSafeInteger(code) && code !== 0 ? code : 'SEND_UNCERTAIN'};
   }
   if(outcome.sent)return outcome;
   // A numeric WeChat rejection did not deliver. Refund using the latest user snapshot;
   // a network timeout is ambiguous, so retain the reservation to prevent duplicate sends.
+  const refund = reason === 'TOKEN' || (typeof outcome.code === 'number' && !['TIMEOUT','NETWORK'].includes(reason));
   await updateUser(db,recipientId,user=>{
     if(!notify.logFor(user).some(entry=>entry && entry.token===token))return null;
     const quota=notify.quotaFor(user);
-    if(outcome.code===43101){
+    if(outcome.code===43101 && reason!=='TOKEN'){
       const newlyGranted=Math.max(0,((user.notifyGrantVersions || {})[event.module] || 0)-reservation.grantVersion);
       quota[event.module]=Math.min(quota[event.module],newlyGranted);
     }
-    else if(typeof outcome.code==='number')quota[event.module]=Math.min(notify.QUOTA_CAP,quota[event.module]+1);
+    else if(refund)quota[event.module]=Math.min(notify.QUOTA_CAP,quota[event.module]+1);
     user.notifyQuota=quota;
-    user.notifyLog=typeof outcome.code==='number' ? notify.logFor(user).filter(entry=>entry.token!==token) : notify.logFor(user).map(entry=>entry.token===token ? {...entry,state:'uncertain'} : entry);
+    user.notifyLog=refund ? notify.logFor(user).filter(entry=>entry.token!==token) : notify.logFor(user).map(entry=>entry.token===token ? {...entry,state:'uncertain'} : entry);
     return true;
   });
-  console.error('piggymiApi notification send failed',event.module,outcome.code);
+  console.error('piggymiApi notification send failed',event.module,outcome.code,api.channel,reason);
   return outcome;
 }
 module.exports={deliver};

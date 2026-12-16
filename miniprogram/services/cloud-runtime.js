@@ -72,6 +72,7 @@ function createCloudRuntime(platform, config) {
     return result.ok ? {...result,data:await privatePhotos.resolve(result.data,()=>epoch===generation)} : result;
   } }, {session,environment:`cloud:${config.env}`,storage:platform,now:config.cacheNow});
   updates = createUpdateHub({
+    liveTTL: () => identity && identity.poll ? 30000 : Infinity,
     client,
     connect(onChange,onError) {
       if (!identity || identity.updatesVersion !== 1 || !platform.cloud.database) return null;
@@ -136,7 +137,8 @@ function createCloudRuntime(platform, config) {
     catch (error) { onError(error); return { close() {} }; }
   }
   return { client, session, presentationImages, login, logout, ensureReady, agreeToTerms, watchInteractions,
-    subscribeUpdates:listener=>identity && identity.updatesVersion===1 && platform.cloud.database ? updates.subscribe(listener) : ()=>{},pauseUpdates:()=>{ polling.pause(); updates.pause(); },resumeUpdates:()=>{ polling.resume(); updates.resume(); },reconnectUpdates:()=>updates.reconnect(),
+    subscribeUpdates:listener=>identity && identity.updatesVersion===1 && platform.cloud.database ? updates.subscribe(listener) : ()=>{},pauseUpdates:()=>{ polling.pause(); updates.pause(); },resumeUpdates:()=>{ polling.resume(); updates.resume(); },reconnectUpdates:()=>{polling.refresh();updates.reconnect();},
+    usesPolling:()=>!!identity?.poll,
     ...createCloudMedia({ platform, client, session }) };
 }
 module.exports = { createCloudRuntime };
