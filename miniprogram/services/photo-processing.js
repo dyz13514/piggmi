@@ -7,7 +7,7 @@ async function fileSize(platform,path,fallback) {
   if(Number.isFinite(fallback) && fallback>0)return fallback;
   throw new DomainError('MEDIA_SIZE_UNKNOWN','暂时无法确认照片大小，请重新选择。');
 }
-async function preparePhoto(platform,file,{avatar=false,sealed=false,active=()=>true}={}) {
+async function preparePhoto(platform,file,{avatar=false,sealed=false,active=()=>true,onCompress}={}) {
   if(!active())return null;
   const limit=sealed ? 160*1024 : avatar ? 512*1024 : MB,target=sealed ? 110*1024 : avatar ? 160*1024 : 500*1024,longEdge=sealed ? 1100 : avatar ? 800 : 1600;
   const path=file.tempFilePath,size=await fileSize(platform,path,file.size);
@@ -18,6 +18,7 @@ async function preparePhoto(platform,file,{avatar=false,sealed=false,active=()=>
   if(!Number.isFinite(info.width) || !Number.isFinite(info.height) || info.width<=0 || info.height<=0)throw Error('Invalid image dimensions');
   if(size<=target && Math.max(info.width,info.height)<=longEdge)return {tempFilePath:path,size};
   if(!platform.compressImage)throw new DomainError('MEDIA_UNAVAILABLE','当前环境无法压缩照片，请选择较小的照片。');
+  if (active() && onCompress) onCompress();
   let best;
   for(const [index,quality] of [78,64,50].entries()) {
     if(!active())return null;

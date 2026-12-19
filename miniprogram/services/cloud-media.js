@@ -3,19 +3,24 @@ const { preparePhoto } = require('./photo-processing.js');
 const invoke = (target, method, options) => new Promise((resolve, reject) => target[method]({ ...options, success: resolve, fail: reject }));
 function createCloudMedia({ platform, client, session }) {
   let uploadBatch = 0;
-  // The cap belongs to this runtime, not to a single picker batch.
-  const queue = [];
-  let running = 0;
-  function pump() {
-    while (running < 2 && queue.length) {
-      const { job, resolve, reject } = queue.shift();
-      running++;
-      job().then(resolve,reject).finally(() => { running--; pump(); });
+  let diagnostics = false;
+  try { diagnostics = platform.getAccountInfoSync?.()?.miniProgram?.envVersion === 'develop'; }
+  catch (_) { /* Diagnostics are optional. */ }
+  // Independent limits shared by all editor batches, including single retries.
+  function createQueue(limit) {
+    const queue = [];
+    let running = 0;
+    function pump() {
+      while (running < limit && queue.length) {
+        const { job, resolve, reject } = queue.shift();
+        running++;
+        job().then(resolve,reject).finally(() => { running--; pump(); });
+      }
     }
+    return job => new Promise((resolve,reject) => { queue.push({job,resolve,reject}); pump(); });
   }
-  function enqueue(job) {
-    return new Promise((resolve,reject) => { queue.push({job,resolve,reject}); pump(); });
-  }
+  const transfer = createQueue(2);
+  const confirmPhoto = createQueue(2);
   async function retryTransient(operation, active, report, label) {
     for (let attempt = 0; active(); attempt++) {
       try { return await operation(); }
@@ -48,14 +53,37 @@ function createCloudMedia({ platform, client, session }) {
       return result.tempFiles;
     } catch (error) { if (/cancel/i.test(error.errMsg || '')) return []; throw new DomainError('MEDIA_PICK_FAILED', '照片选择失败，请重试。'); }
   }
-  async function upload(prefix, file, active, report = () => {}, preparedId = () => {}) {
+  async function upload(prefix, file, active, report = () => {}, editor) {
+    const started = Date.now();
+    let preparation, prepareMs;
+    function prepare() {
+      if (!preparation && active()) {
+        const start = Date.now();
+        // Compression can still fail. Always collect the allocated ID for cleanup.
+        preparation = call(prefix + '.prepare').then(value => {
+          prepareMs = Date.now() - start;
+          if (editor) editor.prepared.add(value.id);
+          return { value };
+        }, error => ({ error }));
+      }
+    }
     report({uploadState:'processing',uploadLabel:'正在处理',progress:0});
-    const processed=await preparePhoto(platform,file,{avatar:prefix==='avatar',active});
-    if(!processed || !active())return null;
-    report({uploadState:'preparing',uploadLabel:'准备上传'});
-    const prepared = await call(`${prefix}.prepare`);
-    preparedId(prepared.id);
-    if (!active()) return null;
+    let processed, processMs;
+    try {
+      processed = await preparePhoto(platform,file,{avatar:prefix==='avatar',active,onCompress:editor && prepare});
+      if (!processed || !active()) return null;
+      processMs = Date.now() - started;
+      report({uploadState:'preparing',uploadLabel:'准备上传'});
+      prepare();
+    } finally {
+      // Wait for an in-flight allocation even on cancellation or compression failure.
+      if (preparation) await preparation;
+    }
+    if (!active() || !preparation) return null;
+    const result = await preparation;
+    if (result.error) throw result.error;
+    const prepared = result.value;
+    const transferStart = Date.now();
     const filePath=processed.tempFilePath;
     const uploaded = await retryTransient(() => new Promise((resolve,reject) => {
       report({uploadState:'uploading',uploadLabel:'正在上传',progress:0});
@@ -66,13 +94,25 @@ function createCloudMedia({ platform, client, session }) {
       if(task && typeof task.then === 'function')task.then(resolve,reject);
     }), active, report, "重试上传");
     if (!uploaded || !active()) return null;
+    const transferEnd = Date.now();
     const confirm = () => {
       report({uploadState:'confirming',uploadLabel:'正在确认',progress:99});
       return call(`${prefix}.complete`, { id: prepared.id, fileID: uploaded.fileID });
     };
     // media.complete accepts the same id + fileID again. Never repeat prepare
     // automatically: it allocates a new media record on every call.
-    return prefix === 'media' ? retryTransient(confirm,active,report,'重试确认') : confirm();
+    const finish = async () => {
+      if (!active()) return null;
+      const value = prefix === 'media' ? await retryTransient(confirm,active,report,'重试确认') : await confirm();
+      if (editor && value && diagnostics) {
+        const end = Date.now();
+        console.info('[照片上传耗时 ms]', {processMs,prepareMs,uploadMs:transferEnd-transferStart,
+          confirmWithQueueMs:end-transferEnd,totalMs:end-started});
+      }
+      return value;
+    };
+    // Returning the function releases the transfer slot before waiting for confirmation.
+    return editor ? finish : finish();
   }
   return {
     photos: {
@@ -90,28 +130,42 @@ function createCloudMedia({ platform, client, session }) {
           let blockedDomain;
           const emit = () => {if(active())options.onChange(rows.map(row => ({...row})));};
           emit();
-          await Promise.all(files.map((file,index) => enqueue(async () => {
+          await Promise.all(files.map(async (file,index) => {
             const present = () => active() && (!options.present || options.present(index));
             if (!present()) return;
             const report = patch => {
               if (!present()) return;
+              if (patch.uploadState === 'confirming' && rows[index].uploadState === 'confirming') return;
+              if (patch.progress !== undefined && !patch.uploadState) {
+                const row = rows[index];
+                if (row.uploadState !== 'uploading' || patch.progress <= row.progress) return;
+              }
               rows[index] = {...rows[index],...patch};
               emit();
             };
             try {
-              if (blockedDomain) throw blockedDomain;
-              const value = await upload('media',file,present,report,id => prepared.add(id));
+              const finish = await transfer(async () => {
+                if (!present()) return null;
+                if (blockedDomain) throw blockedDomain;
+                try { return await upload('media',file,present,report,{prepared}); }
+                catch (error) {
+                  if (error?.code === 'MEDIA_DOMAIN_BLOCKED') blockedDomain = error;
+                  throw error;
+                }
+              });
+              if (!finish || !present()) return;
+              report({uploadState:'confirming',uploadLabel:'正在确认',progress:99});
+              const value = await confirmPhoto(finish);
               if (value && present()) {
                 completed.add(value._id);
                 rows[index] = {...value,path:file.tempFilePath,remotePath:value.path,uploadState:'ready',progress:100};
                 emit();
               }
             } catch (error) {
-              if (error && error.code === 'MEDIA_DOMAIN_BLOCKED') blockedDomain = error;
               report({uploadState:'failed',uploadLabel:'上传失败，点此重试',uploadCode:error?.code || '',
                 uploadError:error instanceof DomainError ? error.message : '照片上传未完成，请检查网络后重试。'});
             }
-          })));
+          }));
           const abandoned=[...prepared].filter(id => !active() || !completed.has(id));
           if(abandoned.length)await call('media.discard',{ids:abandoned}).catch(() => {});
           return active() ? rows : [];

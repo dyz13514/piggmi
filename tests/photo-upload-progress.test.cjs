@@ -14,7 +14,7 @@ function setup(count=5) {
   }}};
   const client={async call(action,data){calls.push({action,data});if(action==='media.prepare')return {ok:true,data:{id:`media-${++sequence}`,cloudPath:`photo/${sequence}.jpg`}};if(action==='media.complete')return {ok:true,data:{_id:data.id,path:`https://cloud/${data.id}`}};return {ok:true,data:true};}};
   const media=createCloudMedia({platform,client,session:{currentUserId:()=> 'user-a',version:()=>1}});
-  return {media,jobs,calls,snapshots,files,active:()=>active,leave(){active=false;},peak:()=>peak,inFlight:()=>inFlight};
+  return {media,client,platform,jobs,calls,snapshots,files,active:()=>active,leave(){active=false;},peak:()=>peak,inFlight:()=>inFlight};
 }
 test('local previews precede uploads; the two-worker queue preserves selection order and reports real progress',async()=>{
   const s=setup();const pending=s.media.photos.choose(5,s.active,{onChange:rows=>s.snapshots.push(rows)});
@@ -227,4 +227,63 @@ test('a blocked WeChat request domain stops allocating uploads for the rest of t
   assert.equal(f.counts.prepare,2);
   assert.equal(f.counts.put,2);
   assert.equal(f.counts.complete,0);
+});
+
+test('slow confirmations leave both upload slots available and remain bounded',async()=>{
+  const s=setup(5),call=s.client.call,release=[];
+  s.client.call=async(action,data)=>{
+    if(action==='media.complete')await new Promise(resolve=>release.push(resolve));
+    return call(action,data);
+  };
+  const pending=s.media.photos.choose(5,s.active,{onChange:rows=>s.snapshots.push(rows)});
+  await tick();
+  s.jobs[0].finish();s.jobs[1].finish();await tick();
+  assert.equal(release.length,2);
+  assert.equal(s.jobs.length,4);
+  s.jobs[2].finish();s.jobs[3].finish();await tick();
+  s.jobs[4].finish();await tick();
+  assert.equal(release.length,2);
+  assert.ok(s.snapshots.at(-1).every(row=>row.uploadState==='confirming'));
+  release[1]();release[0]();await tick();
+  release[2]();release[3]();await tick();
+  release[4]();
+  const rows=await pending;
+  assert.deepEqual(rows.map(r=>r.path),s.files.map(f=>f.tempFilePath));
+  assert.ok(rows.every(r=>r.uploadState==='ready'));
+});
+
+test('compression overlaps allocation and failed compression cleans up a late allocation',async()=>{
+  const s=setup(1),call=s.client.call;
+  let allocate,compress;
+  s.platform.getImageInfo=o=>o.success({width:3200,height:2000});
+  s.platform.compressImage=o=>{compress=o;};
+  s.client.call=async(action,data)=>{
+    if(action==='media.prepare')await new Promise(resolve=>{allocate=resolve;});
+    return call(action,data);
+  };
+  const pending=s.media.photos.choose(1,s.active,{onChange(){}});
+  await tick();
+  assert.equal(typeof allocate,'function');
+  assert.ok(compress);
+  for(let i=0;i<3;i++){compress.fail(Error('failed'));await tick();}
+  allocate();
+  assert.equal((await pending)[0].uploadState,'failed');
+  assert.equal(s.jobs.length,0);
+  assert.deepEqual(s.calls.at(-1),{action:'media.discard',data:{ids:['media-1']}});
+});
+
+test('compressed upload reuses its early allocation and ignores stale progress',async()=>{
+  const s=setup(1);
+  s.platform.getImageInfo=o=>o.success({width:3200,height:2000});
+  s.platform.compressImage=o=>o.success({tempFilePath:'small.jpg'});
+  const pending=s.media.photos.choose(1,s.active,{onChange:rows=>s.snapshots.push(rows)});
+  await tick();
+  assert.equal(s.jobs[0].path,'small.jpg');
+  s.jobs[0].progress(51);
+  const events=s.snapshots.length;
+  s.jobs[0].progress(51);s.jobs[0].progress(23);
+  assert.equal(s.snapshots.length,events);
+  s.jobs[0].finish();
+  assert.equal((await pending)[0].uploadState,'ready');
+  assert.deepEqual(s.calls.map(c=>c.action),['media.prepare','media.complete']);
 });
